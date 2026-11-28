@@ -1,10 +1,10 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 const ARTIFACTS = {
   elements: { zh: "\u5143\u7D20\u4E4B\u5FC3", en: "Heart of Elements", level: 150, targets: ["crystal_fire", "crystal_water", "crystal_wood", "crystal_metal", "crystal_earth"], job: "elementalist", color: "#ffbf65" },
-  void: { zh: "\u865A\u7A7A\u65AD\u5203", en: "Blade of the Void", level: 170, targets: ["emptyking", "starbound_heart", "sky_sovereign"], job: "voidsword", color: "#c086ff" },
-  abyss: { zh: "\u6DF1\u6E0A\u4E4B\u5FC3", en: "Abyssal Heart", level: 170, targets: ["blight_lord", "immaculate_judge", "furnace_regent"], job: "abyssal", color: "#ff577c" },
-  hourglass: { zh: "\u6C38\u6052\u6C99\u6F0F", en: "Eternal Hourglass", level: 190, targets: ["hourglass_regent", "thunder_warden", "frost_crowned"], job: "chrono", color: "#67e9ed" },
-  crown: { zh: "\u4E0D\u673D\u738B\u51A0", en: "Immortal Crown", level: 210, targets: ["buried_marshal", "sky_sovereign", "frost_crowned"], job: "", color: "#ffe491" },
+  void: { zh: "\u865A\u7A7A\u65AD\u5203", en: "Blade of the Void", level: 150, targets: ["emptyking", "starbound_heart", "sky_sovereign"], job: "voidsword", color: "#c086ff" },
+  abyss: { zh: "\u6DF1\u6E0A\u4E4B\u5FC3", en: "Abyssal Heart", level: 150, targets: ["blight_lord", "immaculate_judge", "furnace_regent"], job: "abyssal", color: "#ff577c" },
+  hourglass: { zh: "\u6C38\u6052\u6C99\u6F0F", en: "Eternal Hourglass", level: 150, targets: ["hourglass_regent", "thunder_warden", "frost_crowned"], job: "chrono", color: "#67e9ed" },
+  crown: { zh: "\u4E0D\u673D\u738B\u51A0", en: "Immortal Crown", level: 200, targets: ["buried_marshal", "sky_sovereign", "frost_crowned"], job: "", color: "#ffe491" },
   origin: { zh: "\u8D77\u6E90", en: "The Origin", level: 270, targets: ["hourglass_regent", "starbound_heart", "sky_sovereign"], job: "", color: "#fff7d6" },
   divinity: { zh: "\u7834\u788E\u795E\u683C", en: "Shattered Divinity", level: 240, targets: ["hourglass_regent", "buried_marshal", "sky_sovereign", "starbound_heart", "furnace_regent"], job: "", color: "#f8ace9" }
 };
@@ -26,13 +26,14 @@ function artifactRequirement(stage) {
   return stage === 0 ? 1 : 0;
 }
 function originEligible(p) {
-  return Object.keys(ARTIFACTS).filter((id) => id !== "origin").every((id) => p.artifacts?.[id]?.stage === 4) && Object.values(p.mastery || {}).filter((skill) => skill.level >= ARTIFACT_ROUTES.origin.mastery).length >= 4 && Object.values(p.secrets || {}).filter((value) => value === 2).length >= 3;
+  return Object.keys(ARTIFACTS).filter((id) => id !== "origin" && p.artifacts?.[id]?.stage === 4).length >= 2 && Object.values(p.mastery || {}).filter((skill) => skill.level >= ARTIFACT_ROUTES.origin.mastery).length >= 4 && Object.values(p.secrets || {}).filter((value) => value === 2).length >= 3;
 }
-function completeArtifactTrial(p, id, expectedStage) {
+function completeArtifactTrial(p, id, expectedStage, legacy = false) {
   const spec = Object.hasOwn(ARTIFACTS, id) ? ARTIFACTS[id] : null, record = spec && p.artifacts?.[id];
-  if (!spec || !record || record.stage !== expectedStage || !canStartArtifactTrial(p, id)) return false;
+  if (!spec || !record || record.stage !== expectedStage || !legacy && !canStartArtifactTrial(p, id)) return false;
   record.stage++;
-  record.marks = {};
+  record.tasks = {};
+  record.revision = 2;
   return true;
 }
 const ARTIFACT_ROUTES = {
@@ -49,12 +50,37 @@ function artifactMasteryRequirement(id, stage) {
 }
 function artifactClueFound(p, id) {
   if (!Object.hasOwn(ARTIFACTS, id)) return false;
-  return id === "origin" ? p.secrets?.sanctum === 2 && originEligible(p) : p.level >= ARTIFACTS[id].level || p.secrets?.[ARTIFACT_ROUTES[id].clue] === 2;
+  return !!p.artifacts?.[id]?.stage || !!p.artifacts?.[id]?.clue || (id === "origin" ? p.secrets?.sanctum === 2 && originEligible(p) : p.secrets?.[ARTIFACT_ROUTES[id].clue] === 2);
+}
+function artifactMastery(p, id) {
+  const ids = { elements: ["prism", "judgment", "erosion", "siphon"], void: ["voidslash", "riftassault", "voiddomain", "execution"], abyss: ["abysstouch", "devour", "descent", "avatar"], hourglass: ["temporalrift", "chronoshift", "rewind", "stasis"] };
+  return Math.max(0, ...Object.entries(p.mastery || {}).filter(([skill]) => !ids[id] || ids[id].includes(skill)).map(([, v]) => v.level));
 }
 function canStartArtifactTrial(p, id) {
   if (!Object.hasOwn(ARTIFACTS, id) || !artifactClueFound(p, id)) return false;
   const spec = ARTIFACTS[id], record = p.artifacts?.[id], stage = record?.stage || 0;
-  return p.level >= spec.level && stage < 4 && (stage > 0 || (record?.trail || 0) >= ARTIFACT_TRAILS[id].length) && Object.values(p.mastery || {}).some((skill) => skill.level >= artifactMasteryRequirement(id, stage)) && spec.targets.every((kind) => (record?.marks[kind] || 0) >= artifactRequirement(stage));
+  if (p.level < spec.level || stage >= 4) return false;
+  if (stage === 0 && record?.legacy?.ready) return true;
+  return (stage > 0 || (record?.trail || 0) >= ARTIFACT_TRAILS[id].length) && artifactMastery(p, id) >= artifactMasteryRequirement(id, stage) && (id !== "origin" || originEligible(p));
+}
+function migrateArtifacts(p) {
+  if (p.artifactRevision === 2) return false;
+  const oldLevels = { elements: 150, void: 170, abyss: 170, hourglass: 190, crown: 210, divinity: 240, origin: 270 };
+  for (const id of Object.keys(ARTIFACTS)) {
+    const old = p.artifacts?.[id], discovered = !!old || p.secrets?.[ARTIFACT_ROUTES[id].clue] === 2 || id !== "origin" && p.level >= oldLevels[id];
+    if (!discovered) continue;
+    const record = (p.artifacts ??= {})[id] ??= { stage: 0, marks: {} }, marks = { ...record.marks }, trail = record.trail || 0;
+    const done = ARTIFACTS[id].targets.filter((kind) => (marks[kind] || 0) >= 1).length;
+    const ready = trail >= ARTIFACT_TRAILS[id].length && done === ARTIFACTS[id].targets.length && Math.max(0, ...Object.values(p.mastery || {}).map((v) => v.level)) >= ARTIFACT_ROUTES[id].mastery;
+    record.clue = true;
+    record.revision = 2;
+    record.legacy = { trail, marks, ready, credit: Math.min(1, (Math.min(1, trail) + done) / (1 + ARTIFACTS[id].targets.length)) };
+    record.tasks ??= {};
+    record.tasks.legacy = done;
+    if (ready) record.trail = Math.max(1, record.trail || 0);
+  }
+  p.artifactRevision = 2;
+  return true;
 }
 const ARTIFACT_COMBAT = {
   survivalCooldown: 18e4,
@@ -96,11 +122,13 @@ export {
   ARTIFACT_STAGES,
   ARTIFACT_TRAILS,
   artifactClueFound,
+  artifactMastery,
   artifactMasteryRequirement,
   artifactRequirement,
   artifactStage,
   artifactTrailPoint,
   canStartArtifactTrial,
   completeArtifactTrial,
+  migrateArtifacts,
   recordArtifactVictory
 };

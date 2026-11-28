@@ -1,3 +1,4 @@
+import {ARTIFACT_CHALLENGES,ARTIFACT_ELEMENTS} from './ancient-artifact-trials.js';
 import {prepareAncientAudio,resumeAncientAudio,stopAncientAudio} from './ancient-audio.js';
 import {entryTimer,entryStage,yieldEntry} from './ancient-entry-performance.js';
 import {createMapLoading} from './ancient-map-loading.js';
@@ -12,7 +13,7 @@ import {tutorialContext,tutorialEvent,openTutorialManager} from './smart-onboard
 import {buildAuthorityScene} from './ancient-authority-scene.js';
 import {createAuthorityTokens} from './ancient-authority-ui.js';
 import {previewArtifact} from './ancient-artifact-model.js';
-import {ARTIFACTS,ARTIFACT_TRAILS,ARTIFACT_ROUTES,ARTIFACT_STAGES,artifactMasteryRequirement,artifactRequirement,artifactClueFound,canStartArtifactTrial} from './ancient-artifacts.js';
+import {ARTIFACTS,ARTIFACT_TRAILS,ARTIFACT_ROUTES,ARTIFACT_STAGES,artifactMastery,artifactMasteryRequirement,artifactRequirement,artifactClueFound,canStartArtifactTrial} from './ancient-artifacts.js';
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 import {formatAncientNumber} from './ancient-number-format.js';
 import {createAncientSkinUI} from './ancient-skin-ui.js?v=20261111-skin-polish-1';
@@ -286,12 +287,13 @@ async function trackArtifact(id,point){
  trackedArtifact=point?{...point,id}:undefined;
  updateArtifactMarker();
 }
+function renderArtifactAttunement(parent){const run=dungeonUI.getRun();if(run?.status!=='active'||run.artifact?.id!=='elements')return;node('h3',L('五行调谐','Elemental attunement'),parent);for(const [i,element]of ARTIFACT_ELEMENTS.entries())button(L(['火','水','木','金','土'][i],element),async()=>{await dungeonUI.act('artifactAttune',{element});renderPanel()},parent).disabled=run.artifact.attunement===element;}
 let closeArtifactPreview;
 function drawPanel(){closeArtifactPreview?.();closeArtifactPreview=undefined;if(view!=='skins'||!profile||active&&!paused)skinUI.dispose();marketUI.dispose();collectionUI.dispose();stoneworkUI.dispose();roughShopUI.dispose();dailyShopUI.dispose();researchUI.dispose();trialUI.dispose();const panel=$('ancientPanel');panel.replaceChildren();$('ancientHeader').hidden=false;nav();if(!profile){identity();if(!accountSession())loginPanel();else{const loading=node('section','',panel);loading.className='ancientCard';node('h2',L('Ancient Age','Ancient Age'),loading);accountPanel(loading);node('p',busy?L('正在加载存档…','Loading save…'):L('存档暂未加载','Save not loaded'),loading);button(busy?L('加载中…','Loading…'):L('重新连接','Retry connection'),()=>void action('profile'),loading).disabled=busy;}return}identity();if(active&&!paused)return;const card=node('section','',panel);card.className='ancientCard';card.setAttribute('data-gramm','false');card.setAttribute('data-enable-grammarly','false');if(view!=='lobby'){const close=button('×',()=>{questUI.dismiss();if(active){paused=false;view='pause';renderPanel();quickbar.update();lock()}else{view='lobby';renderPanel()}},card);close.className='ancientPanelClose';close.setAttribute('aria-label',L('关闭','Close'));}
  const panelTheme={bag:'equipment',skills:'profession',professions:'profession',maps:'atlas',shop:'store',friends:'social',invite:'social',party:'social',online:'social'}[view];
  if(panelTheme)card.dataset.theme=panelTheme;
  if(view==='lobby'){card.classList.add('ancientLobby');node('small','ASTRIFT // ANCIENT AGE',card).className='ancientEyebrow';node('h1',L('远古世纪','ANCIENT AGE'),card);accountPanel(card);questUI.renderSummary(card)}
- else if(view==='menu'){node('h2',L('已暂停','Paused'),card);node('p',L('从上方分类直接选择功能。','Choose a function directly from the groups above.'),card);}
+ else if(view==='menu'){node('h2',L('已暂停','Paused'),card);node('p',L('从上方分类直接选择功能。','Choose a function directly from the groups above.'),card);renderArtifactAttunement(card);}
  else if(view==='skins'){skinUI.render(card,{profile,english:en(),action,account:accountSession()?.name})}
  else if(view==='workshop'){renderWorkshopBrowser(card,{call:activityRequest,en})}
  else if(view==='market'){marketUI.render(card)}
@@ -320,7 +322,7 @@ function drawPanel(){closeArtifactPreview?.();closeArtifactPreview=undefined;if(
   };
   const grid=node('div','',card);grid.className='ancientGrid';
   for(const [id,spec] of Object.entries(ARTIFACTS)){
-   if(id==='origin'&&!artifactClueFound(profile,id))continue;
+
    const item=node('article','',grid);item.className='weaponCard';
    const title=node('strong',L(spec.zh,spec.en),item);title.classList.add('ancientArtifactTitle');
    const icon=node('span',['✧','◈','❖','⌛','♛','✷','◇'][Object.keys(ARTIFACTS).indexOf(id)],item);icon.className='ancientArtifactIcon';
@@ -334,16 +336,16 @@ function drawPanel(){closeArtifactPreview?.();closeArtifactPreview=undefined;if(
    node('p',stage?L(...ARTIFACT_STAGES[stage-1]):L('尚未获得','Undiscovered'),item);
    if(stage<4&&artifactClueFound(profile,id)){
     const route=ARTIFACT_ROUTES[id];
-    const mastery=Math.max(0,...Object.values(profile.mastery||{}).map(skill=>skill.level));
-    node('small',L('角色等级 ','Character level ')+profile.level+' / '+spec.level+' · '+L('最高技能精通 ','Highest skill mastery ')+mastery+' / '+artifactMasteryRequirement(id,stage),item);
+    const mastery=artifactMastery(profile,id);
+    node('small',L('角色等级 ','Character level ')+profile.level+' / '+spec.level+' · '+L('对应技能精通 ','Relevant skill mastery ')+mastery+' / '+artifactMasteryRequirement(id,stage),item);
     node('small',L('试炼限时 ','Trial time limit ')+route.minutes+L(' 分钟',' min'),item);
     if(id==='abyss')node('small',L('试炼内血瓶和食物无法回血。','Potions and food cannot heal during this trial.'),item);
    }
-   if(stage||artifactClueFound(profile,id))for(const target of spec.targets){if(stage===0)node('small',L(...(names[target]||[target,target]))+' · '+Math.min(record?.marks[target]||0,artifactRequirement(stage))+' / '+artifactRequirement(stage),item);}
-   else node('small',L('达到角色等级后自动解锁线索：','Clue unlocks automatically at character level ')+spec.level,item);
-   if(stage&&['elements','divinity','origin'].includes(id))node('small',L('觉醒试炼中须使用不同技能 · ','Distinct skills required during awakening · ')+(id==='elements'?3:4),item);
-   if(stage&&id==='hourglass')node('small',L('觉醒试炼中须成功回溯一次','Use Time Rewind successfully during awakening trials'),item);
-   if(stage&&id==='crown')node('small',L('觉醒试炼中须在低于35%生命时承受 ','Survive ') + stage*3 + L('次攻击',' hits below 35% health during the trial'),item);
+   node('small',L('发现地点：','Discovery site: ')+ARTIFACT_ROUTES[id].clue,item);
+   if(!artifactClueFound(profile,id))node('small',L('探索该地图隐藏遗迹，发现神器线索。等级不会自动解锁。','Explore the map’s hidden relic to discover the clue. Level alone does not reveal it.'),item);
+   if(id==='origin')node('small',L('270级 · 任意2件神化神器 · 4个技能精通15级 · 完成3处隐藏探索（含圣域）','Level 270 · Any 2 Divine artifacts · 4 mastery skills at 15 · 3 hidden discoveries including Sanctum'),item);
+   if(stage<4){node('p',L(...ARTIFACT_CHALLENGES[id][stage]),item);node('small',L('沉睡：发现与初试 · 觉醒：专属任务 · 超越：高难挑战 · 神化：最终守护者','Dormant: discovery · Awakened: dedicated objectives · Transcendent: hard challenge · Divine: final guardian'),item);}
+   if(record?.legacy)node('small',L('旧进度已保留：','Previous progress retained: ')+Math.round(record.legacy.credit*100)+'%'+(record.legacy.ready?L(' · 已解锁初次试炼',' · Initial trial unlocked'):''),item);
    if(stage)node('p',L(...descriptions[id]),item);
    if(!stage&&artifactClueFound(profile,id)){
     const total=ARTIFACT_TRAILS[id].length,found=Math.min(record?.trail||0,total);
@@ -366,7 +368,7 @@ function drawPanel(){closeArtifactPreview?.();closeArtifactPreview=undefined;if(
 
    if(id==='divinity'&&stage>=2)node('small',L('元素窃取传播，次元终结追加三斩，深渊化身释放侵蚀，时间静止扩大三米。','Siphon spreads, Execution adds three cuts, Avatar releases corruption, and Chronostasis expands by three meters.'),item);
    if(stage){const equipped=profile.artifactEquipped===id;button(equipped?L('卸下','Unequip'):L('装备','Equip'),()=>void action('equipArtifact',{id:equipped?'':id}),item);}
-   if(artifactClueFound(profile,id)&&stage<4)button(stage?L('进入觉醒试炼','Enter awakening trial'):L('进入神器试炼','Enter artifact trial'),async()=>{
+   if(artifactClueFound(profile,id)&&stage<4)button(L('进入挑战：','Enter challenge: ')+L(...ARTIFACT_CHALLENGES[id][stage]),async()=>{
     try{
      const current=await activityRequest('dungeonState');
      const run=current.dungeonState?.run;

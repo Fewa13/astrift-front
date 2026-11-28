@@ -30,7 +30,17 @@ export function releasableSkeletons(p:AncientProfile,state:{reserve:number[];res
  const reserve=(state.reserveCount||0)+state.reserve.length;
  return Math.max(0,Math.min(reserve,skeletonLimit(masteryLevel(p,'raiseSkeleton'))-active));
 }
-export const masteryCost=(id:string,level:number)=>Math.ceil((25+level*level*12)*(1+(growth[id]||0)*4));
+export const masteryExponent:Readonly<Record<string,number>>={prism:1.6,voidslash:1.5,abysstouch:1.4,temporalrift:1.5,raiseSkeleton:1.8};
+export const masteryCost=(id:string,level:number)=>Math.ceil((25+12*Math.pow(level,masteryExponent[id]??2))*(1+(growth[id]||0)*4));
+export const contributionMasterySkills=['prism','voidslash','abysstouch','temporalrift'] as const;
+export type MasteryDamage=Record<string,Record<string,number>>;
+export function recordMasteryDamage(target:{masteryDamage?:MasteryDamage},owner:string,id:string|undefined,actual:number){
+ if(!id||!contributionMasterySkills.includes(id as typeof contributionMasterySkills[number])||!Number.isFinite(actual)||actual<=0)return;
+ const damage=target.masteryDamage??={};if(!Object.hasOwn(damage,owner))Object.defineProperty(damage,owner,{value:{},enumerable:true,writable:true,configurable:true});const skills=damage[owner];skills[id]=(skills[id]||0)+actual;
+}
+export function contributedMastery(target:{maxHp:number;masteryDamage?:MasteryDamage},owner:string){
+ return target.masteryDamage&&Object.hasOwn(target.masteryDamage,owner)?contributionMasterySkills.filter(id=>(target.masteryDamage?.[owner]?.[id]||0)>=target.maxHp*.2):[];
+}
 export const masteryPower=(p:AncientProfile,id:string)=>1+(growth[id]||0)*Math.min(99,masteryLevel(p,id)-1);
 export function masteryReward(player:number,monster:number,boss:boolean,elite:boolean){
  const difference=monster-player;

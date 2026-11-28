@@ -1,20 +1,39 @@
-import assert from 'node:assert/strict';
-import {build} from 'esbuild';
-const built=await build({stdin:{contents:`export * from './src/ancient-artifacts';export {newAncientProfile} from './src/ancient-rules';`,resolveDir:process.cwd()},bundle:true,write:false,platform:'node',format:'esm'});
-const {ARTIFACTS,ARTIFACT_ROUTES,ARTIFACT_TRAILS,artifactMasteryRequirement,artifactClueFound,canStartArtifactTrial,recordArtifactVictory,completeArtifactTrial,newAncientProfile}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
-for(const [id,spec] of Object.entries(ARTIFACTS)){
- assert.equal(ARTIFACT_TRAILS[id].length,1);
+import assert from 'node:assert/strict';import {balanceFixture} from './ancient-balance-fixture.mjs';
+const {M,server,player,enemy,db}=await balanceFixture();
+const skills={elements:'prism',void:'voidslash',abyss:'abysstouch',hourglass:'temporalrift',crown:'spacefracture',divinity:'spacefracture'};
+for(const [id,spec]of Object.entries(M.ARTIFACTS)){
  if(id==='origin')continue;
- const p=newAncientProfile();p.level=spec.level-1;assert.equal(artifactClueFound(p,id),false);
- p.secrets={[ARTIFACT_ROUTES[id].clue]:2};assert(artifactClueFound(p,id),'old discoveries still count');
- p.secrets={};p.level=spec.level;assert(artifactClueFound(p,id),'required level directly reveals ordinary clues');
- p.mastery={test:{level:ARTIFACT_ROUTES[id].mastery,points:0}};
- for(const kind of spec.targets){recordArtifactVictory(p,kind,.34);assert(!p.artifacts?.[id]?.marks[kind]);recordArtifactVictory(p,kind,1);}
- assert(!canStartArtifactTrial(p,id),'a real relic inspection remains required');
- p.artifacts[id].trail=3;assert(canStartArtifactTrial(p,id),'old multi-trace progress is retained');
- assert(completeArtifactTrial(p,id,0));assert.equal(p.artifacts[id].stage,1);assert(!completeArtifactTrial(p,id,0),'reward cannot be repeated');
- for(let stage=1;stage<=3;stage++){const required=artifactMasteryRequirement(id,stage);assert.equal(required,ARTIFACT_ROUTES[id].mastery+stage*3);p.artifacts[id].stage=stage;p.mastery.test.level=required-1;assert(!canStartArtifactTrial(p,id));p.mastery.test.level=required;assert(canStartArtifactTrial(p,id));}
+ const p=M.newAncientProfile();p.level=300;p.mastery={firebolt:{level:100,points:0}};assert(!M.artifactClueFound(p,id),'levels never reveal new clues');p.secrets={[M.ARTIFACT_ROUTES[id].clue]:2};assert(M.artifactClueFound(p,id));p.artifacts={[id]:{stage:0,trail:1,marks:{}}};if(spec.job)assert(!M.canStartArtifactTrial(p,id),'ordinary mastery cannot unlock a profession artifact');p.mastery[skills[id]]={level:100,points:0};assert(M.canStartArtifactTrial(p,id));assert(M.completeArtifactTrial(p,id,0));assert(!M.completeArtifactTrial(p,id,0));for(let stage=1;stage<4;stage++){assert(M.canStartArtifactTrial(p,id));assert(M.completeArtifactTrial(p,id,stage));assert.equal(p.artifacts[id].stage,stage+1);}
+ const rosters=Array.from({length:4},(_,stage)=>JSON.stringify([0,1,2].map(phase=>M.artifactEncounter(id,stage,phase))));assert.equal(new Set(rosters).size,4,'distinct encounters at all four stages');
 }
-const p=newAncientProfile();p.level=ARTIFACTS.origin.level;p.mastery=Object.fromEntries([0,1,2,3].map(i=>['skill'+i,{level:ARTIFACT_ROUTES.origin.mastery,points:0}]));p.secrets={sanctum:2,forest:2,city:2};assert(!artifactClueFound(p,'origin'));
-p.artifacts=Object.fromEntries(Object.keys(ARTIFACTS).filter(id=>id!=='origin').map(id=>[id,{stage:4,marks:{}}]));assert(artifactClueFound(p,'origin'));
-console.log('PASS: level-unlocked clues, old discoveries/trails preserved, one trace, one victory per boss, contribution and trial gates, exactly-once ownership and hidden Origin conditions.');
+{
+ const p=M.newAncientProfile();delete p.artifactRevision;Object.assign(p,{level:270,mastery:{firebolt:{level:100,points:32}},artifacts:{void:{stage:0,trail:3,marks:{emptyking:1,starbound_heart:1,sky_sovereign:1}},abyss:{stage:0,trail:1,marks:{blight_lord:1}},crown:{stage:3,trail:1,marks:{buried_marshal:1}}},coins:1234});const before=structuredClone(p);assert(M.migrateArtifacts(p));assert.equal(p.artifacts.void.legacy.ready,true);assert(M.canStartArtifactTrial(p,'void'),'completed legacy preconditions grant entry without retraining');assert.equal(p.artifacts.abyss.tasks.legacy,1);assert(p.artifacts.abyss.legacy.credit>0&&p.artifacts.abyss.legacy.credit<1);assert.equal(p.artifacts.crown.stage,3);assert.deepEqual(p.artifacts.void.marks,before.artifacts.void.marks);assert.equal(p.coins,1234);assert.deepEqual(p.mastery,before.mastery);const once=JSON.stringify(p);assert(!M.migrateArtifacts(p));assert.equal(JSON.stringify(p),once);
+}
+{
+ const p=M.newAncientProfile();p.level=270;p.mastery=Object.fromEntries(['voidslash','execution','riftassault','voiddomain'].map(id=>[id,{level:15,points:1}]));p.secrets={sanctum:2,forest:2,city:2};p.artifacts={void:{stage:4,marks:{}},abyss:{stage:4,marks:{}},origin:{stage:0,marks:{},trail:1}};assert(M.artifactClueFound(p,'origin'));assert(M.canStartArtifactTrial(p,'origin'));p.artifacts.abyss.stage=3;assert(!M.canStartArtifactTrial(p,'origin'));p.artifacts.abyss.stage=4;p.level=269;assert(!M.canStartArtifactTrial(p,'origin'));
+}
+// Real server: wrong job, elemental resistance/attunement, recorded effective hits and ownership/reconnect.
+{
+ const f=player('artifact-real','elementalist',200);f.p.mastery.prism.level=30;f.p.secrets={forest:2};f.p.artifacts={elements:{stage:0,trail:1,marks:{}}};server.save(f.actor.name,f.p);const result=await server.command(f.actor.name,'startArtifactTrial',{id:'elements'});assert(result.ok);const run=server.dungeons().get(f.actor.name);assert.equal(run.artifact.revision,2);f.actor.map=run.map;run.joined=[f.actor.name];server.dungeons().save(run);
+ const monsters=server.dungeonSpawn(run,0);const water=monsters.find(m=>m.kind==='crystal_water');assert(water);assert.equal(server.damageMonster(f.ws,f.actor,water,1e30,'body',f.actor.name,'skill','prism',monsters),0);assert((await server.command(f.actor.name,'artifactAttune',{element:'water'})).ok);assert(server.damageMonster(f.ws,f.actor,water,1e30,'body',f.actor.name,'skill','prism',monsters)>0);assert(server.dungeons().get(f.actor.name).artifact.evidence.elements.includes('water'));
+ assert(!(await server.command(f.actor.name,'artifactAttune',{element:'invalid'})).ok);
+ const latest=server.dungeons().get(f.actor.name);latest.stage=2;latest.artifact.evidence.elements=['fire','water','wood','metal','earth'];server.dungeons().save(latest);server.completeDungeon(latest);assert.equal(server.read(f.actor.name).artifacts.elements.stage,1);server.completeDungeon(latest);assert.equal(server.read(f.actor.name).artifacts.elements.stage,1);
+ const f2=player('artifact-incomplete','voidsword',200);f2.p.mastery.voidslash.level=30;f2.p.secrets={starfall:2};f2.p.artifacts={void:{stage:0,trail:1,marks:{}}};server.save(f2.actor.name,f2.p);assert((await server.command(f2.actor.name,'startArtifactTrial',{id:'void'})).ok);const incomplete=server.dungeons().get(f2.actor.name);incomplete.stage=2;server.dungeons().save(incomplete);server.completeDungeon(incomplete);assert.equal(server.read(f2.actor.name).artifacts.void.stage,0,'missing combo evidence never grants ownership');assert.equal(server.dungeons().get(f2.actor.name).reason,'objectives');
+}
+
+{
+ const f=player('ward-proof','voidsword',200);f.p.mastery.voidslash.level=30;f.p.secrets={starfall:2};f.p.artifacts={void:{stage:0,trail:1,marks:{}}};server.save(f.actor.name,f.p);assert((await server.command(f.actor.name,'startArtifactTrial',{id:'void'})).ok);const run=server.dungeons().get(f.actor.name);f.actor.map=run.map;const m=server.dungeonSpawn(run,0)[0];server.damageMonster(f.ws,f.actor,m,1e50,'body',f.actor.name,'skill','voidslash',[m]);assert(m.hp>0,'unmarked guardian remains alive even after all damage modifiers');f.actor.skillRuntime={cooldowns:{},effects:{},mode:1,lastAux:0,fusion:{map:run.map,marks:{[m.id]:{stacks:1,until:Date.now()+10000}},energy:0}};server.damageMonster(f.ws,f.actor,m,1e50,'body',f.actor.name,'skill','voidslash',[m]);assert.equal(m.hp,0);assert.equal(server.dungeons().get(f.actor.name).artifact.evidence.combos,1);
+ assert([0,1,2].flatMap(phase=>M.artifactEncounter('void',3,phase)).length>=5,'Divine combo goal remains attainable by overlevelled players');
+}
+{
+ const f=player('altar-proof','voidsword',200);f.p.mastery.voidslash.level=30;f.p.secrets={frostcourt:2};f.p.artifacts={crown:{stage:1,trail:1,marks:{}}};server.save(f.actor.name,f.p);assert((await server.command(f.actor.name,'startArtifactTrial',{id:'crown'})).ok);const run=server.dungeons().get(f.actor.name);f.actor.map=run.map;f.actor.x=0;f.actor.z=32;const m=server.dungeonSpawn(run,0)[0],world={map:run.map,monsters:[m],tick:Date.now()};server.damageMonster(f.ws,f.actor,m,1e50,'body',f.actor.name,'skill','voidslash',[m]);assert(m.hp>0);const now=Date.now();for(let i=0;i<=51;i++)server.dungeonTick(run,world,[{ws:f.ws,p:f.actor}],now+i*200);assert.equal(server.dungeons().get(f.actor.name).artifact.evidence.defenses[0],10000);server.damageMonster(f.ws,f.actor,m,1e50,'body',f.actor.name,'skill','voidslash',[m]);assert.equal(m.hp,0,'completed defense removes the ward');
+}
+{
+ for(let i=0;i<102;i++){const p=M.newAncientProfile();delete p.artifactRevision;p.level=200;p.coins=12345;p.artifacts={void:{stage:2,marks:{emptyking:1}}};db.prepare('INSERT INTO ancient_profiles VALUES(?,?)').run('offline-migration-'+i,JSON.stringify(p));}
+ const before=server.auditArtifacts();assert(before.profiles>=102);let count=0,result;do{result=server.migrateArtifactProfiles();count+=result.processed;}while(result.more);assert.equal(count,102);assert.equal(server.migrateArtifactProfiles().processed,0);assert.equal(db.prepare('SELECT count(*) AS n FROM ancient_artifact_migration_backup').get().n,102);const saved=JSON.parse(db.prepare('SELECT data FROM ancient_profiles WHERE name=?').get('offline-migration-0').data);assert.equal(saved.artifacts.void.stage,2);assert.equal(saved.coins,12345);assert.equal(saved.artifactRevision,2);
+}
+
+{
+ const f=player('rewind-proof','chrono',200);f.p.mastery.temporalrift.level=30;f.p.secrets={dunes:2};f.p.artifacts={hourglass:{stage:1,marks:{}}};server.save(f.actor.name,f.p);assert((await server.command(f.actor.name,'startArtifactTrial',{id:'hourglass'})).ok);const run=server.dungeons().get(f.actor.name);f.actor.map=run.map;f.actor.skills=f.p.skills;f.actor.skillRuntime={cooldowns:{},effects:{},mode:1,lastAux:0};const cast=()=>server.webSocketMessage(f.ws,JSON.stringify({type:'skill',id:'rewind',direction:[0,0,1]}));await cast();await cast();assert(!server.dungeons().get(f.actor.name).artifact.rewound,'no-op reflow is not challenge evidence');f.actor.skillRuntime.cooldowns.rewind=0;await cast();f.actor.z=14;await cast();assert(server.dungeons().get(f.actor.name).artifact.rewound,'a real position rewind is challenge evidence');
+}
+console.log('PASS artifacts: exploration + matching mastery, two-Divine Origin, 28 distinct encounters, partial/full legacy migration and idempotence, unchanged currency/ownership/mastery, real server elemental attunement/resistance, objective gates and exactly-once reward.');db.close();

@@ -8,3 +8,11 @@ Ancient Age — Lobby & Mobile Fixes
 - Combat touch controls appear only during live gameplay with a living player and a ready connection. Lobby, loading, pause, inventory, death and disconnect transitions clear held input. HUD editing previews layout without gameplay input.
 - Preserved map-loading progress and cancellation, and prevented old map/account requests from restoring outdated state.
 - Old connection-error panels now dismiss after a successful reconnection.
+
+Profession Mastery, Authority Balance & Artifact Challenges
+- Changed only five mastery growth exponents: Prismatic Bolt 1.6, Void Slash 1.5, Abyssal Touch 1.4, Temporal Rift 1.5, Raise Skeleton 1.8. Other skills retain quadratic costs; skeleton limits and attack efficiency are unchanged.
+- The four fusion primary skills can earn mastery on a kill after dealing at least 20% of monster maximum health as actual damage, once per skill per monster. Direct kills remain eligible; consumed abyss marks and Void Slash's dedicated artifact rifts now retain credit.
+- Authority base damage multiplier: 60 to 40, with this update's time/space skill adjustments. Unlocks, level caps, mobility, visuals and earned progression are retained. Fixed overlapping space Q/C domains and expired-mark empowered finishers.
+- Seven artifact routes now use exploration and distinct four-stage encounters/objectives: elemental attunement, void combinations, abyssal healing/survival, timed rewind, crown altar defense, divine shards and the Origin final challenge.
+- The first four profession artifacts require level 150; Immortal Crown requires 200. Origin requires level 270, any two Divine artifacts, four mastery skills at level 15 and hidden exploration, rather than all six other Divine artifacts.
+- Legacy clues, boss marks, partial prerequisites, unlocked trials, ownership and all earned artifact stages are preserved through migration.

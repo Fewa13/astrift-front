@@ -26,7 +26,7 @@ function state(a:Actor,map:string){
  if(r.fusion?.map!==map)r.fusion={map,marks:{},energy:0};
  return r.fusion;
 }
-function heal(a:Actor,amount:number){a.hp=Math.min(a.maxHp||100,a.hp+amount)}
+function heal(a:Actor,amount:number,c:SkillContext){const before=a.hp;a.hp=Math.min(a.maxHp||100,a.hp+amount);c.healing?.(Math.max(0,a.hp-before));}
 function dot(m:SkillMonster,a:Actor,id:string,amount:number,now:number,seconds:number){
  m.dots=(m.dots||[]).filter(d=>d.until>now&&(d.owner!==a.name||d.skillId!==id)).slice(-7);
  m.dots.push({owner:a.name,skillId:id,damage:amount,next:now+1000,until:now+(seconds+1)*1000});
@@ -91,7 +91,7 @@ export function castFusion(a:Actor,p:AncientProfile,id:string,direction:unknown,
  const abyssForm=id==='avatar'&&p.artifactEquipped==='abyss'&&artifact>=3;
 
  const healing=(amount:number,victims:SkillMonster[])=>{
-  const before=a.hp;heal(a,amount);
+  const before=a.hp;heal(a,amount,c);
   if(a.hp>before&&p.artifactEquipped==='abyss'&&artifactStage(p)>=2){
    runtime(a).effects.abyssHealing={until:now+ARTIFACT_COMBAT.abyssHealingDuration,level:1};
    a.hp-= (a.hp-before)*.15;
@@ -224,7 +224,7 @@ export function castFusion(a:Actor,p:AncientProfile,id:string,direction:unknown,
    const rules=ARTIFACT_COMBAT;
    for(const m of area(target,rules.voidRiftRadius)){
     m.strikes??=[];
-    for(let i=0;i<rules.voidRiftTicks&&m.strikes.length<64;i++)m.strikes.push({owner:a.name,skillId:'artifact:void',at:now+(i+1)*rules.voidRiftInterval,damage:body*rules.voidRiftDamage});
+    for(let i=0;i<rules.voidRiftTicks&&m.strikes.length<64;i++)m.strikes.push({owner:a.name,skillId:'artifact:voidslash',at:now+(i+1)*rules.voidRiftInterval,damage:body*rules.voidRiftDamage});
    }
    c.fx('artifact-void',target.x,target.z,rules.voidRiftRadius);
   }
@@ -247,7 +247,8 @@ export function castFusion(a:Actor,p:AncientProfile,id:string,direction:unknown,
  }
  if(id==='devour'){
   delete f.marks[target.id];target.dots=target.dots?.filter(d=>d.owner!==a.name||d.skillId!=='abysstouch');
-  const damage=c.damage(target,body*(3+stacks*.9));healing(damage*.35,[target]);f.energy=Math.min(100,f.energy+stacks*8);
+  if(stacks)(target.masteryMarks??={})[a.name+':abysstouch:devour']={owner:a.name,id:'abysstouch',until:now+1000};
+  const damage=c.damage(target,body*(3+stacks*.9));if(target.masteryMarks)delete target.masteryMarks[a.name+':abysstouch:devour'];healing(damage*.35,[target]);f.energy=Math.min(100,f.energy+stacks*8);
   if(target.hp<=0&&stacks)for(const m of area(target,7)){f.marks[m.id]={stacks:1,until:now+6000};dot(m,a,'abysstouch',body*.26,now,5);}
   fx(target,5);
  }
@@ -281,7 +282,7 @@ export function tickFusion(a:Actor,p:AncientProfile,c:SkillContext,now:number,dt
   m.slow=zone.id==='stasis'?.85:.35;m.slowUntil=now+1100;
   if(zone.id==='descent'){
    m.weak=Math.min(.5,.12+.05*Math.floor((8000-zone.until+now)/1000));m.weakUntil=now+1100;
-   const actual=c.damage(m,zone.body*(1.95-a.hp/(a.maxHp||100)),undefined,'descent');heal(a,actual*.3);
+   const actual=c.damage(m,zone.body*(1.95-a.hp/(a.maxHp||100)),undefined,'descent');heal(a,actual*.3,c);
    if(m.hp<=0)f.energy=Math.min(100,f.energy+10);
   }
  }

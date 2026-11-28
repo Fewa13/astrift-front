@@ -1,8 +1,9 @@
+import {newArtifactEvidence} from './ancient-artifact-trials';
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 import {DUNGEON_TIERS,type DungeonRun} from './ancient-dungeon';
 import {newDungeonMechanisms} from './ancient-dungeon-mechanisms';
 import {huntDefinition,huntLevel,huntQuality,HUNT_SLOTS,type HuntSlot} from './ancient-hunts';
-import type {AncientProfile} from './ancient-rules';
+import {ancientMaxHealth,type AncientProfile} from './ancient-rules';
 import type {AncientParty} from './ancient-party';
 export class AncientDungeonStore{
  constructor(private sql:SqlStorage,private profile:(name:string)=>AncientProfile,private party:(name:string)=>AncientParty|undefined,private online:()=>Map<string,string>,private alive:(name:string)=>boolean){
@@ -61,7 +62,12 @@ export class AncientDungeonStore{
   if(error)return error;
   const run=this.get(name)!;
   delete run.ascensionJob;
-  run.artifact={id,stage};
+  const p=this.profile(name);run.artifact={id,stage,revision:2,evidence:newArtifactEvidence(),legacyCredit:stage===0?(p.artifacts?.[id]?.tasks?.legacy||0):0,healthGoal:Math.ceil(ancientMaxHealth(p.level)*(.15+stage*.05)),attunement:'fire'};
+  if(stage===0&&p.artifacts?.[id]?.legacy){const legacy=p.artifacts[id]!.legacy!,e=run.artifact.evidence!;
+   if(id==='elements')e.elements=Object.keys(legacy.marks).filter(k=>k.startsWith('crystal_')&&legacy.marks[k]>0).map(k=>k.slice(8));
+   if(id==='abyss')e.healed=run.artifact.healthGoal!*legacy.credit;
+   if(id==='hourglass')run.stage=Math.min(2,Math.floor(legacy.credit*2));
+  }
   run.tier='artifact';
   run.level=level;
   run.expires=run.started+minutes*60000;

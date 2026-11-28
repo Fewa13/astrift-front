@@ -238,7 +238,7 @@ function gainXP(p, amount, applyBoost = true) {
 }
 function newAncientProfile() {
   const weapon = { id: crypto.randomUUID(), gun: "R6", quality: 1, level: 1, stars: 1 };
-  const p = { growthVersion: 1, level: 1, xp: 0, coins: 0, potions: {}, materials: { wood: 20, stone: 15, bone: 10, core: 0 }, weapons: [weapon], equipped: weapon.id };
+  const p = { artifactRevision: 2, growthVersion: 1, level: 1, xp: 0, coins: 0, potions: {}, materials: { wood: 20, stone: 15, bone: 10, core: 0 }, weapons: [weapon], equipped: weapon.id };
   ensureAncientGear(p);
   return p;
 }

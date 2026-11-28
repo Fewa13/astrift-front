@@ -2,15 +2,15 @@
 import type {AncientProfile} from './ancient-rules';
 export const ARTIFACTS={
  elements:{zh:'元素之心',en:'Heart of Elements',level:150,targets:['crystal_fire','crystal_water','crystal_wood','crystal_metal','crystal_earth'],job:'elementalist',color:'#ffbf65'},
- void:{zh:'虚空断刃',en:'Blade of the Void',level:170,targets:['emptyking','starbound_heart','sky_sovereign'],job:'voidsword',color:'#c086ff'},
- abyss:{zh:'深渊之心',en:'Abyssal Heart',level:170,targets:['blight_lord','immaculate_judge','furnace_regent'],job:'abyssal',color:'#ff577c'},
- hourglass:{zh:'永恒沙漏',en:'Eternal Hourglass',level:190,targets:['hourglass_regent','thunder_warden','frost_crowned'],job:'chrono',color:'#67e9ed'},
- crown:{zh:'不朽王冠',en:'Immortal Crown',level:210,targets:['buried_marshal','sky_sovereign','frost_crowned'],job:'',color:'#ffe491'},
+ void:{zh:'虚空断刃',en:'Blade of the Void',level:150,targets:['emptyking','starbound_heart','sky_sovereign'],job:'voidsword',color:'#c086ff'},
+ abyss:{zh:'深渊之心',en:'Abyssal Heart',level:150,targets:['blight_lord','immaculate_judge','furnace_regent'],job:'abyssal',color:'#ff577c'},
+ hourglass:{zh:'永恒沙漏',en:'Eternal Hourglass',level:150,targets:['hourglass_regent','thunder_warden','frost_crowned'],job:'chrono',color:'#67e9ed'},
+ crown:{zh:'不朽王冠',en:'Immortal Crown',level:200,targets:['buried_marshal','sky_sovereign','frost_crowned'],job:'',color:'#ffe491'},
  origin:{zh:'起源',en:'The Origin',level:270,targets:['hourglass_regent','starbound_heart','sky_sovereign'],job:'',color:'#fff7d6'},
  divinity:{zh:'破碎神格',en:'Shattered Divinity',level:240,targets:['hourglass_regent','buried_marshal','sky_sovereign','starbound_heart','furnace_regent'],job:'',color:'#f8ace9'},
 };
 export type ArtifactId=keyof typeof ARTIFACTS;
-export type ArtifactRecord={stage:number;trail?:number;marks:Record<string,number>};
+export type ArtifactRecord={stage:number;trail?:number;marks:Record<string,number>;revision?:number;clue?:boolean;legacy?:{trail:number;marks:Record<string,number>;ready:boolean;credit:number};tasks?:Record<string,number>};
 export const ARTIFACT_STAGES=[['沉睡','Dormant'],['觉醒','Awakened'],['超越','Transcendent'],['神化','Divine']];
 export function artifactStage(p:AncientProfile){return p.artifactEquipped?p.artifacts?.[p.artifactEquipped]?.stage||0:0}
 export function recordArtifactVictory(p:AncientProfile,kind:string,share:number){
@@ -25,14 +25,14 @@ export function recordArtifactVictory(p:AncientProfile,kind:string,share:number)
 }
 export function artifactRequirement(stage:number){return stage===0?1:0}
 function originEligible(p:AncientProfile){
- return Object.keys(ARTIFACTS).filter(id=>id!=='origin').every(id=>p.artifacts?.[id as ArtifactId]?.stage===4)
+ return Object.keys(ARTIFACTS).filter(id=>id!=='origin'&&p.artifacts?.[id as ArtifactId]?.stage===4).length>=2
   &&Object.values(p.mastery||{}).filter(skill=>skill.level>=ARTIFACT_ROUTES.origin.mastery).length>=4
   &&Object.values(p.secrets||{}).filter(value=>value===2).length>=3;
 }
-export function completeArtifactTrial(p:AncientProfile,id:ArtifactId,expectedStage:number){
+export function completeArtifactTrial(p:AncientProfile,id:ArtifactId,expectedStage:number,legacy=false){
  const spec=Object.hasOwn(ARTIFACTS,id)?ARTIFACTS[id]:null, record=spec&&p.artifacts?.[id];
- if(!spec||!record||record.stage!==expectedStage||!canStartArtifactTrial(p,id))return false;
- record.stage++;record.marks={};return true;
+ if(!spec||!record||record.stage!==expectedStage||!legacy&&!canStartArtifactTrial(p,id))return false;
+ record.stage++;record.tasks={};record.revision=2;return true;
 }
 
 export const ARTIFACT_ROUTES:Record<ArtifactId,{clue:string;mastery:number;minutes:number;guardian:string;final:string}>={
@@ -47,15 +47,36 @@ export const ARTIFACT_ROUTES:Record<ArtifactId,{clue:string;mastery:number;minut
 export function artifactMasteryRequirement(id:ArtifactId,stage:number){return ARTIFACT_ROUTES[id].mastery+Math.max(0,Math.min(3,stage))*3}
 export function artifactClueFound(p:AncientProfile,id:ArtifactId){
  if(!Object.hasOwn(ARTIFACTS,id))return false;
- return id==='origin'?p.secrets?.sanctum===2&&originEligible(p):p.level>=ARTIFACTS[id].level||p.secrets?.[ARTIFACT_ROUTES[id].clue]===2;
+ return !!p.artifacts?.[id]?.stage||!!p.artifacts?.[id]?.clue||(id==='origin'?p.secrets?.sanctum===2&&originEligible(p):p.secrets?.[ARTIFACT_ROUTES[id].clue]===2);
+}
+export function artifactMastery(p:AncientProfile,id:ArtifactId){
+ const ids:Record<string,string[]>={elements:['prism','judgment','erosion','siphon'],void:['voidslash','riftassault','voiddomain','execution'],abyss:['abysstouch','devour','descent','avatar'],hourglass:['temporalrift','chronoshift','rewind','stasis']};
+ return Math.max(0,...Object.entries(p.mastery||{}).filter(([skill])=>!ids[id]||ids[id].includes(skill)).map(([,v])=>v.level));
 }
 export function canStartArtifactTrial(p:AncientProfile,id:ArtifactId){
  if(!Object.hasOwn(ARTIFACTS,id)||!artifactClueFound(p,id))return false;
  const spec=ARTIFACTS[id],record=p.artifacts?.[id],stage=record?.stage||0;
- return p.level>=spec.level&&stage<4
-  &&(stage>0||(record?.trail||0)>=ARTIFACT_TRAILS[id].length)
-  &&Object.values(p.mastery||{}).some(skill=>skill.level>=artifactMasteryRequirement(id,stage))
-  &&spec.targets.every(kind=>(record?.marks[kind]||0)>=artifactRequirement(stage));
+ if(p.level<spec.level||stage>=4)return false;
+ if(stage===0&&record?.legacy?.ready)return true;
+ return (stage>0||(record?.trail||0)>=ARTIFACT_TRAILS[id].length)
+  &&artifactMastery(p,id)>=artifactMasteryRequirement(id,stage)
+  &&(id!=='origin'||originEligible(p));
+}
+// A profile revision and archived evidence make migration repeatable and preserve every earned stage.
+export function migrateArtifacts(p:AncientProfile){
+ if(p.artifactRevision===2)return false;
+ const oldLevels:Record<ArtifactId,number>={elements:150,void:170,abyss:170,hourglass:190,crown:210,divinity:240,origin:270};
+ for(const id of Object.keys(ARTIFACTS) as ArtifactId[]){
+  const old=p.artifacts?.[id],discovered=!!old||p.secrets?.[ARTIFACT_ROUTES[id].clue]===2||(id!=='origin'&&p.level>=oldLevels[id]);
+  if(!discovered)continue;
+  const record=((p.artifacts??={})[id]??={stage:0,marks:{}}),marks={...record.marks},trail=record.trail||0;
+  const done=ARTIFACTS[id].targets.filter(kind=>(marks[kind]||0)>=1).length;
+  const ready=trail>=ARTIFACT_TRAILS[id].length&&done===ARTIFACTS[id].targets.length&&Math.max(0,...Object.values(p.mastery||{}).map(v=>v.level))>=ARTIFACT_ROUTES[id].mastery;
+  record.clue=true;record.revision=2;record.legacy={trail,marks,ready,credit:Math.min(1,(Math.min(1,trail)+done)/(1+ARTIFACTS[id].targets.length))};
+  // Existing boss effort becomes permanent stage-I task progress, never a second reward.
+  record.tasks??={};record.tasks.legacy=done;if(ready)record.trail=Math.max(1,record.trail||0);
+ }
+ p.artifactRevision=2;return true;
 }
 
 export const ARTIFACT_COMBAT={

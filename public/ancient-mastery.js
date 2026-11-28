@@ -49,7 +49,19 @@ function releasableSkeletons(p, state, now = Date.now()) {
   const reserve = (state.reserveCount || 0) + state.reserve.length;
   return Math.max(0, Math.min(reserve, skeletonLimit(masteryLevel(p, "raiseSkeleton")) - active));
 }
-const masteryCost = (id, level) => Math.ceil((25 + level * level * 12) * (1 + (growth[id] || 0) * 4));
+const masteryExponent = { prism: 1.6, voidslash: 1.5, abysstouch: 1.4, temporalrift: 1.5, raiseSkeleton: 1.8 };
+const masteryCost = (id, level) => Math.ceil((25 + 12 * Math.pow(level, masteryExponent[id] ?? 2)) * (1 + (growth[id] || 0) * 4));
+const contributionMasterySkills = ["prism", "voidslash", "abysstouch", "temporalrift"];
+function recordMasteryDamage(target, owner, id, actual) {
+  if (!id || !contributionMasterySkills.includes(id) || !Number.isFinite(actual) || actual <= 0) return;
+  const damage = target.masteryDamage ??= {};
+  if (!Object.hasOwn(damage, owner)) Object.defineProperty(damage, owner, { value: {}, enumerable: true, writable: true, configurable: true });
+  const skills = damage[owner];
+  skills[id] = (skills[id] || 0) + actual;
+}
+function contributedMastery(target, owner) {
+  return target.masteryDamage && Object.hasOwn(target.masteryDamage, owner) ? contributionMasterySkills.filter((id) => (target.masteryDamage?.[owner]?.[id] || 0) >= target.maxHp * 0.2) : [];
+}
 const masteryPower = (p, id) => 1 + (growth[id] || 0) * Math.min(99, masteryLevel(p, id) - 1);
 function masteryReward(player, monster, boss, elite) {
   const difference = monster - player;
@@ -72,11 +84,15 @@ export {
   FUSION_DAMAGE_MULTIPLIER,
   FUSION_DAMAGE_SCALE,
   awardMastery,
+  contributedMastery,
+  contributionMasterySkills,
   fusionDamageMultiplier,
   masteryCost,
+  masteryExponent,
   masteryLevel,
   masteryPower,
   masteryReward,
+  recordMasteryDamage,
   releasableSkeletons,
   skeletonAttackEfficiency,
   skeletonFormation,
