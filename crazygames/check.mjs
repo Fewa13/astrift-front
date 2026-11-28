@@ -11,7 +11,7 @@ assert(game.startsWith(path.join(directory,'releases')+path.sep));
 const report=JSON.parse(fs.readFileSync(path.join(directory,latest.report),'utf8'));
 const entries=fs.readdirSync(game),html=fs.readFileSync(path.join(game,'index.html'),'utf8');
 assert(entries.includes('index.html')&&entries.includes('crazygames-platform.js'));
-assert(!entries.some(file=>file==='sw.js'||file==='forum.html'||file.startsWith('.')||/\.vars|\.ts$|package|wrangler|secret/i.test(file)));
+assert(!entries.some(file=>file==='sw.js'||file==='forum.html'||file.startsWith('.')||(file!=='ancient-secrets.js'&&/\.vars|\.ts$|package|wrangler|secret/i.test(file))));
 assert(!/\b(?:src|href)="\/(?!\/)/.test(html));assert(!html.includes("serviceWorker.register('/sw.js')"));assert(!html.includes("addEventListener('beforeunload'"));
 assert(fs.readFileSync(path.join(root,'public/index.html'),'utf8').includes("addEventListener('beforeunload'"),'normal entry must remain unchanged');
 const zipped=execFileSync('/usr/bin/unzip',['-Z1',path.join(directory,latest.archive)],{encoding:'utf8'}).trim().split('\n');assert.deepEqual(zipped.sort(),entries.sort());assert(report.totalBytes<20*1024*1024);

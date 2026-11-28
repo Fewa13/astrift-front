@@ -314,3 +314,5 @@ body:has(#menu:not(.active)) #openWorld{display:none}
 .ancientIgnitionArt{height:clamp(96px,16vw,180px);margin-bottom:14px;border-radius:6px;background:#152635 url("./world-entry-ancient.webp") center 48%/cover no-repeat}
 .ancientIgnitionScrolls{display:grid;gap:7px;margin-top:10px}
 .ancientIgnitionScrolls button{width:100%;text-align:left}
+
+#ancientMobile[hidden]{display:none!important}

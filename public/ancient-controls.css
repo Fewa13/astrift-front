@@ -6,3 +6,7 @@
 .ancientEquipmentCompare{margin:12px 0;padding:10px;border:1px solid #52798266;border-radius:7px;background:#10263288;display:grid;gap:6px;min-width:0}.ancientEquipmentCompare>small{color:#a9c3c7;font-size:11px}.ancientEquipmentCompare table{width:100%;border-collapse:collapse;font-size:12px}.ancientEquipmentCompare td{padding:5px 2px;border-bottom:1px solid #688d951f}.ancientEquipmentCompare td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}.ancientEquipmentCompare .gain{color:#8de1b3}.ancientEquipmentCompare .loss{color:#f1a18d}.ancientEquipmentCompare p{margin:3px 0;font-size:12px}
 
 .ancientGearDetailHeading{display:flex;align-items:center;gap:10px}.ancientInventoryDetail .ancientGearDetailHeading .ancientGearIcon{width:36px!important;height:36px!important;flex:0 0 36px}.ancientGearDetailHeading h3{margin:0}.ancientEquipmentCompare summary{font-size:12px;cursor:pointer}.ancientInventoryDetail>details>summary{font-size:12px;cursor:pointer}
+
+.ancientLayoutEditing #ancientMobile button{pointer-events:none!important}
+/* Visible combat controls own their hit targets above the navigation toolbar. */
+body.ancientPage #ancientMobile,html[data-mobile-ui=true] body.ancientPage #ancientMobile{z-index:32}

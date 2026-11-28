@@ -22,6 +22,7 @@ export function networkReport(input,error){
  try{const url=new URL(raw,page?.href||'https://play.astrift.com');if(raw.startsWith('/api/')&&globalThis.window?.__ASTRIFT_API_ORIGIN__)url.host=new URL(window.__ASTRIFT_API_ORIGIN__).host;endpoint=url.origin+url.pathname}catch{endpoint='Unknown endpoint'}
  return ['ASTRIFT · 网络诊断 / Network diagnostics','时间 / Time: '+new Date().toISOString(),'页面来源 / Page origin: '+(page?.origin||'unknown'),'请求地址 / Endpoint: '+endpoint,'浏览器错误 / Browser error: '+String(error?.name||'Error')+': '+String(error?.message||'Unknown error').slice(0,300),'网络状态 / Browser network status: '+(globalThis.navigator?.onLine===false?'离线 / Offline':'在线（不代表服务器可达） / Online (server reachability unknown)'),'', '可能原因：网络或扩展拦截、DNS、连接故障、服务器不可用或 CORS。','Possible causes: network/extension filtering, DNS, connection failure, server outage or CORS.','浏览器没有向游戏公开具体原因，无法仅凭 Failed to fetch 确认。','The browser does not expose the underlying cause to the game. Failed to fetch alone cannot identify it.','本报告不包含账号、密码、验证码、登录令牌或请求内容。','No account details, passwords, verification codes, tokens or request bodies are included.'].join('\n');
 }
+export function clearNetworkFailure(){const panel=globalThis.document?.getElementById('astriftNetworkFailure');if(panel&&!panel.hidden)panel.hidden=true;}
 export function showNetworkFailure(input,error){
  const report=networkReport(input,error);if(!globalThis.document?.body)return report;
  try{
@@ -81,6 +82,7 @@ export async function diagnosticFetch(input,init={},fetchImpl=(...args)=>fetch(.
    if(invalid){lastError=Error('服务器响应无效');if(i+1<targets.length)continue;throw lastError}
    if(registration&&retry&&i>0&&typeof response.clone==='function'){let data;try{data=await response.clone().json()}catch{}if(data?.error==='账号名已被使用'){const recovered=await recoverRegistration(targets[i],init,body,fetchImpl);if(recovered)return recovered}}
    if(retry)rememberBackend(new URL(String(targets[i])).origin);
+   if(response.ok)clearNetworkFailure();
    return response;
   }catch(error){
    if(init.signal?.aborted||error?.name==='AbortError'&&!controller.signal.aborted)throw error;

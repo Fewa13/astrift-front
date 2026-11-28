@@ -13,10 +13,11 @@ if(typeof config.sdkEnabled!=='boolean')throw Error('Invalid SDK setting');
 const backend=new URL(config.backendOrigin);if(backend.protocol!=='https:'||backend.pathname!=='/'||backend.search||backend.hash||backend.username||backend.password)throw Error('backendOrigin must be an HTTPS origin');
 
 const source=path.join(root,'public'),sourceHashes={};
-const files=fs.readdirSync(source,{withFileTypes:true}).filter(entry=>entry.isFile()&&/\.(html|css|js|txt)$/.test(entry.name)&&!['sw.js','forum.html'].includes(entry.name)).map(entry=>entry.name).sort();
+const files=fs.readdirSync(source,{withFileTypes:true}).filter(entry=>entry.isFile()&&/\.(html|css|js|txt|json|webp|png|svg|ico|mp3)$/.test(entry.name)&&!['sw.js','forum.html'].includes(entry.name)).map(entry=>entry.name).sort();
 const compiled=new Map();
 for(const name of files){
   const original=fs.readFileSync(path.join(source,name));sourceHashes[name]=createHash('sha256').update(original).digest('hex');
+  if(!/\.(html|css|js|txt|json)$/.test(name)){compiled.set(name,original);continue;}
   let content=original.toString();
   if(name==='index.html'){
     content=content.replace(/<script id="astriftExitGuard">[\s\S]*?<\/script>/,'');
