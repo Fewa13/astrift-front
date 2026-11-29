@@ -1,3 +1,4 @@
+import {FUSION_BASE,pveBalanceText} from './ancient-combat-balance.js';
 import {mobileDevice} from './mobile-ui.js';
 import {setTouchButtonContent,skillTouchIcon} from './touch-icons.js';
 import {renderAuthorityPanel} from './ancient-authority-ui.js';
@@ -45,21 +46,21 @@ export function createAncientSkillUI({getProfile,getPlayer,en,action,cast,slot,r
   consumeSoul:['持续期间击杀符合等级条件的敌人，永久强化骷髅，并按吞噬强度获得精通。','Qualifying kills permanently strengthen your skeletons and grant mastery based on the strength gained.'],
   necropolis:['至少3只骷髅在场时，可将全部在场骷髅合成一只巨型骷髅。继承总生命上限的125%和总攻击的90%，继续占用原有名额。','Fuse all active skeletons into one giant at a minimum of three. It inherits 125% of their total max HP and 90% of their combined attack.'],
   prism:['单体 420% 攻击，概率触发多种元素，连锁余震造成75%伤害。立即回复实伤7.5%，减伤20%持续4秒。','420% single-target damage with elemental procs and a 75% Arc Echo. Heal 7.5% of damage and gain 20% reduction for 4s.'],
-  judgment:['目标周围12米造成510%攻击，概率触发元素，回复实伤10%，减伤35%持续4秒。','510% damage within 12m of the target, elemental procs, 10% healing and 35% reduction for 4s.'],
-  erosion:['立即造成240%攻击，随后7秒内目标受伤+20%、攻击和移速−15%，每秒造成28%攻击。','Deal 240% damage immediately. For 7s: target takes 20% more damage, loses 15% attack and speed, and takes 28% attack per second.'],
-  siphon:['持续6秒，主目标每秒受到110%攻击伤害，距离自己最近的另外两只怪物各承受主目标25%的窃取伤害。实际伤害的18.75%回复生命。','For 6s, deal 110% attack per second to the selected target and 25% of that damage to each of the two nearest other monsters. Heal for 18.75% of damage dealt.'],
+  judgment:[`目标周围12米造成${FUSION_BASE.judgment*100}%攻击，概率触发元素，回复实伤10%，减伤35%持续4秒。`,`${FUSION_BASE.judgment*100}% damage within 12m of the target, elemental procs, 10% healing and 35% reduction for 4s.`],
+  erosion:[`立即造成${FUSION_BASE.erosion.hit*100}%攻击，随后7秒内目标受伤+20%、攻击和移速−15%，每秒造成${FUSION_BASE.erosion.tick*100}%攻击。`,`Deal ${FUSION_BASE.erosion.hit*100}% damage immediately. For 7s: target takes 20% more damage, loses 15% attack and speed, and takes ${FUSION_BASE.erosion.tick*100}% attack per second.`],
+  siphon:[`持续6秒，主目标每秒受到${FUSION_BASE.siphon*100}%攻击伤害，距离自己最近的另外两只怪物各承受主目标25%的窃取伤害。实际伤害的18.75%回复生命。`,`For 6s, deal ${FUSION_BASE.siphon*100}% attack per second to the selected target and 25% of that damage to each of the two nearest other monsters. Heal for 18.75% of damage dealt.`],
   voidslash:['主目标600%攻击，周围4米受到65%溅射。标记目标，再次命中引爆为1000%。近处可自动选敌。','600% damage with 65% splash within 4m. Mark the target; the next hit detonates for 1000%. Nearby targets can be acquired automatically.'],
   riftassault:['一次突袭至目标身后，沿途550%攻击并留下印记。身后受阻时自动尝试目标前方，无目标可向前突进。','Dash once behind the target for 550% path damage and a mark. Fall back to its front if blocked, or dash forward with no target.'],
   voiddomain:['跟随自身12米领域持续8秒，每秒125%攻击，敌人减速35%，自身伤害+40%、移速+30%。','A 12m field follows you for 8s, dealing 125% damage per second. Enemies slow by 35%; gain 40% damage and 30% speed.'],
-  execution:['连续五斩，每斩220%，期间短暂无敌。8米范围爆发400%，每层印记额外200%。','Five cuts for 220% each with brief invulnerability, then a 400% burst within 8m plus 200% per mark.'],
+  execution:[`连续五斩，每斩${FUSION_BASE.execution.cut*100}%，期间短暂无敌。8米范围爆发${FUSION_BASE.execution.burst*100}%，每层印记额外${FUSION_BASE.execution.mark*100}%。常规单印记完整命中3750%基础倍率。`,`Five cuts for ${FUSION_BASE.execution.cut*100}% each with brief invulnerability, then a ${FUSION_BASE.execution.burst*100}% burst within 8m plus ${FUSION_BASE.execution.mark*100}% per mark. A standard single-mark combo totals 3750% base scaling.`],
   abysstouch:['360%攻击，侵蚀最多叠5层，每层每秒26%。','360% damage and up to five corruption stacks, each dealing 26% per second.'],
-  devour:['吞噬侵蚀，300%攻击加每层90%，回血35%；击杀传播。','Consume corruption for 300% plus 90% per stack. Heal 35% and spread on kill.'],
+  devour:[`吞噬侵蚀，${FUSION_BASE.devour.hit*100}%攻击加每层${FUSION_BASE.devour.mark*100}%，回血35%；击杀传播。`,`Consume corruption for ${FUSION_BASE.devour.hit*100}% plus ${FUSION_BASE.devour.mark*100}% per stack. Heal 35% and spread on kill.`],
   descent:['消耗12%最大生命，生成8秒领域，压低敌方攻击并汲取生命。','Spend 12% max HP for an 8s field that weakens enemies and drains life.'],
   avatar:['消耗30深渊能量。化身持续10秒，持续失血并强化侵蚀与吸血。','Spend 30 Abyssal Energy. Transform for 10s, losing health while empowering corruption and lifesteal.'],
   temporalrift:['主目标480%攻击，6米内65%溅射。重复命中引爆为800%，降低攻击和移动。近处可自动选敌。','480% damage with 65% splash within 6m. Repeated hits detonate for 800% and weaken and slow the target. Nearby targeting assistance.'],
   chronoshift:['一次向前跃迁20米，起点7米范围造成340%攻击，落点8米范围造成260%攻击。','Shift forward 20m once. Deal 340% damage within 7m of departure and 260% within 8m of arrival.'],
   rewind:['立即恢复20%最大生命并造成8米范围280%攻击，然后记录状态。低于35%血量或窗口结束自动回溯，也可再次主动回溯；回溯时起点与返回位置各造成一次8米范围280%攻击伤害。','Heal 20% max HP and deal 280% damage within 8m, then record your state. Rewind automatically below 35% HP or at expiry, or recast manually. Rewinding deals one 280% damage hit within 8m at both departure and return positions.'],
-  stasis:['冻结14米内普通怪物4秒并延后结算伤害，每秒造成210%攻击。首领大幅减速。','Freeze regular enemies within 14m for 4s and bank damage, dealing 210% attack per second. Bosses are heavily slowed.'],
+  stasis:[`冻结14米内普通怪物4秒并延后结算伤害，每秒造成${FUSION_BASE.stasis*100}%攻击，完整命中2000%。首领大幅减速。`,`Freeze regular enemies within 14m for 4s and bank damage, dealing ${FUSION_BASE.stasis*100}% attack per second (2000% over all four ticks). Bosses are heavily slowed.`],
  };
  const fusionTypes={
   raiseSkeleton:['召唤','Summon'],unleashLegion:['召唤','Summon'],consumeSoul:['增益','Buff'],necropolis:['召唤','Summon'],
@@ -127,7 +128,7 @@ export function createAncientSkillUI({getProfile,getPlayer,en,action,cast,slot,r
    }
   });
  }
- function renderProfessions(card){
+ function renderProfessions(card){el('p',pveBalanceText(en()),card);
   const p=getProfile(), refresh=()=>{if(card.isConnected)open('professions')};
   el('h2',L('职业','Professions'),card);
   const currentJob=PROFESSIONS[p.profession],currentRoute=selectedRoute(p);
@@ -236,7 +237,7 @@ export function createAncientSkillUI({getProfile,getPlayer,en,action,cast,slot,r
  }
  function render(card){
   const p=getProfile(),job=PROFESSIONS[p.profession];
-  el('h2',L('技能','Skills'),card);
+  el('h2',L('技能','Skills'),card);el('p',pveBalanceText(en()),card);
   if(!job){btn(L('选择职业','Choose profession'),()=>open('professions'),card);return}
   const list=el('div','',card);list.className='ancientSkillList';
   const route=selectedRoute(p);

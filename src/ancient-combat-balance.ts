@@ -1,0 +1,11 @@
+// Shared base coefficients. Growth, gear, mastery and artifacts are applied by their existing paths.
+export const FUSION_BASE={execution:{cut:4.5,burst:8,mark:7,cuts:5},stasis:5,judgment:8.5,erosion:{hit:4,tick:.6},siphon:2.5,devour:{hit:5,mark:1.5}} as const;
+export const LEVEL_PRESSURE=[[0,1,1],[5,1.3,.8],[10,1.8,.55],[15,2.6,.35],[20,4,.2],[25,6,.12],[30,9,.06],[40,16,.02],[50,25,.01]] as const;
+export const MONSTER_GROWTH=[[100,1,1],[150,1.1,1.2],[200,1.3,1.5],[220,1.5,1.8],[240,1.8,2.2],[260,2.2,2.8],[280,2.8,3.5],[300,3.5,4.5]] as const;
+function interpolate(table:readonly (readonly number[])[],value:number,column:number){if(!Number.isFinite(value))value=0;if(value<=table[0][0])return table[0][column];for(let i=1;i<table.length;i++){const a=table[i-1],b=table[i];if(value===b[0])return b[column];if(value<b[0])return a[column]+(b[column]-a[column])*(value-a[0])/(b[0]-a[0]);}return table.at(-1)![column];}
+export function levelPressure(playerLevel:number,monsterLevel:number,enabled=true){const gap=Math.max(0,monsterLevel-playerLevel);return {incoming:enabled?interpolate(LEVEL_PRESSURE,gap,1):1,outgoing:enabled?interpolate(LEVEL_PRESSURE,gap,2):1};}
+export function monsterGrowth(level:number){return {health:interpolate(MONSTER_GROWTH,level,1),damage:interpolate(MONSTER_GROWTH,level,2)};}
+export const DEFENSIVE_JOBS=new Set(['warrior','stonewright','paladin','stoneguard','winterwarden']);
+export function reductionCap(job?:string,advancement?:string,temporary=false){return temporary?.9:DEFENSIVE_JOBS.has(advancement||'')||DEFENSIVE_JOBS.has(job||'')?.8:.7;}
+export function cappedIncoming(raw:number,reduced:number,cap:number){return Math.max(raw*(1-cap),reduced);}
+export function pveBalanceText(en=false){return en?'Higher-level monsters deal more damage and take less damage (same / +10 / +20 / +50 levels: incoming ×1 / ×1.8 / ×4 / ×25; outgoing ×1 / ×0.55 / ×0.2 / ×0.01). Permanent reduction caps: 70%, defensive professions 80%, temporary defense 90%. Brief invulnerability and finite shields remain. Fixed-rule trials retain their own balance; community creators can disable level pressure.':'高等级怪物造成更高伤害并承受更低伤害（同级 / 越10 / 越20 / 越50级：承伤×1 / ×1.8 / ×4 / ×25；输出×1 / ×0.55 / ×0.2 / ×0.01）。常驻总减伤上限70%，防御职业80%，临时防御90%；保留短时无敌与有限护盾。固定机制试炼沿用独立平衡，社区作者可关闭等级压制。';}

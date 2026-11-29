@@ -1,3 +1,4 @@
+import {FUSION_BASE} from './ancient-combat-balance';
 import {SKILL_CONTACT} from './ancient-skill-flight';
 import {ancientHitbox} from './ancient-hitboxes';
 import {passiveLevel} from './ancient-fusion-passives';
@@ -187,7 +188,7 @@ export function castFusion(a:Actor,p:AncientProfile,id:string,direction:unknown,
    }
   };
   for(const m of victims){
-   const amount=body*(id==='judgment'?5.1:4.2);
+   const amount=body*(id==='judgment'?FUSION_BASE.judgment:4.2);
    total+=c.damage(m,amount);
    debuff(m,amount);
    const next=area(m,evolved?12:10).filter(v=>!direct.has(v.id)&&!echoed.has(v.id)).slice(0,evolved?2:1);
@@ -199,9 +200,9 @@ export function castFusion(a:Actor,p:AncientProfile,id:string,direction:unknown,
   }
   healing(total*(id==='judgment'?.10:.075),victims);r.effects.prism={until:now+4000,level:id==='judgment'?35:20};fx(target,id==='judgment'?12:2);
  }
- if(id==='erosion'){c.damage(target,body*2.4);(target.masteryMarks??={})[a.name]={owner:a.name,id,until:now+7000};Object.assign(target,{vulnerable:.2,vulnerableUntil:now+7000,weak:.15,weakUntil:now+7000,slow:.15,slowUntil:now+7000});dot(target,a,id,body*.28,now,7);fx(target,3);}
+ if(id==='erosion'){c.damage(target,body*FUSION_BASE.erosion.hit);(target.masteryMarks??={})[a.name]={owner:a.name,id,until:now+7000};Object.assign(target,{vulnerable:.2,vulnerableUntil:now+7000,weak:.15,weakUntil:now+7000,slow:.15,slowUntil:now+7000});dot(target,a,id,body*FUSION_BASE.erosion.tick,now,7);fx(target,3);}
  if(id==='siphon'){
-  const primaryDamage=body*1.1;
+  const primaryDamage=body*FUSION_BASE.siphon;
   dot(target,a,id,primaryDamage,now,6);
   const nearby=area(origin,60).filter(m=>m!==target&&m.kind!=='player')
    .sort((left,right)=>Math.hypot(left.x-a.x,left.z-a.z)-Math.hypot(right.x-a.x,right.z-a.z))
@@ -235,9 +236,9 @@ export function castFusion(a:Actor,p:AncientProfile,id:string,direction:unknown,
  if(id==='execution'){
   r.effects.execution={level:1,until:now+1100};
   target.strikes??=[];
-  for(let i=0;i<(divine?8:5)&&target.strikes.length<64;i++)target.strikes.push({skillId:id,owner:a.name,at:now+i*180,damage:body*2.2});
+  for(let i=0;i<(FUSION_BASE.execution.cuts+(divine?3:0))&&target.strikes.length<64;i++)target.strikes.push({skillId:id,owner:a.name,at:now+i*180,damage:body*FUSION_BASE.execution.cut});
   delete f.marks[target.id];
-  for(const m of area(target,8))c.damage(m,body*(4+stacks*2));
+  for(const m of area(target,8))c.damage(m,body*(FUSION_BASE.execution.burst+stacks*FUSION_BASE.execution.mark));
   fx(target,6);
   if(divine)c.fx('artifact-divinity',target.x,target.z,9);
  }
@@ -248,7 +249,7 @@ export function castFusion(a:Actor,p:AncientProfile,id:string,direction:unknown,
  if(id==='devour'){
   delete f.marks[target.id];target.dots=target.dots?.filter(d=>d.owner!==a.name||d.skillId!=='abysstouch');
   if(stacks)(target.masteryMarks??={})[a.name+':abysstouch:devour']={owner:a.name,id:'abysstouch',until:now+1000};
-  const damage=c.damage(target,body*(3+stacks*.9));if(target.masteryMarks)delete target.masteryMarks[a.name+':abysstouch:devour'];healing(damage*.35,[target]);f.energy=Math.min(100,f.energy+stacks*8);
+  const damage=c.damage(target,body*(FUSION_BASE.devour.hit+stacks*FUSION_BASE.devour.mark));if(target.masteryMarks)delete target.masteryMarks[a.name+':abysstouch:devour'];healing(damage*.35,[target]);f.energy=Math.min(100,f.energy+stacks*8);
   if(target.hp<=0&&stacks)for(const m of area(target,7)){f.marks[m.id]={stacks:1,until:now+6000};dot(m,a,'abysstouch',body*.26,now,5);}
   fx(target,5);
  }
@@ -276,7 +277,7 @@ export function tickFusion(a:Actor,p:AncientProfile,c:SkillContext,now:number,dt
  for(const m of skillAreaTargets(zone.point as SkillMonster,zone.radius,c)){
   if(zone.id==='stasis'){
    if(!m.frozenUntil&&m.kind!=='player'&&!isAncientBoss(m.kind))m.frozenUntil=zone.until;
-   c.damage(m,zone.body*2.1,undefined,'stasis');
+   c.damage(m,zone.body*FUSION_BASE.stasis,undefined,'stasis');
   }
   if(zone.id==='voiddomain')c.damage(m,zone.body*1.25,undefined,'voiddomain');
   m.slow=zone.id==='stasis'?.85:.35;m.slowUntil=now+1100;
