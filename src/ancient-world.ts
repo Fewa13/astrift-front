@@ -65,7 +65,7 @@ import {chooseBranch} from './ancient-branches';
 import {mobRespawnDelay,safeMobRespawn,tribeRespawnFloor} from './ancient-population';
 import {AncientResearch} from './ancient-research';
 import {AncientProfessionTrials} from './ancient-profession-trials';
-import {setTestSkillLevels,setTestPlayerLevel,supplyTestBossCards,restoreTestProfessions} from './ancient-test-skills';
+import {setTestSkillLevels,setTestPlayerLevel,supplyTestBossCards,restoreTestProfessions,setTestHoly} from './ancient-test-skills';
 import {AncientFriends} from './ancient-friends';
 import {DUNGEON_CONTROLS,useDungeonMechanism,dungeonPuzzleGate} from './ancient-dungeon-mechanisms';
 import {AncientVisits,ANCIENT_MAP_LEVELS} from './ancient-visits';
@@ -655,14 +655,14 @@ private read(name:string,preview=0){const id=preview||this.previewId(name);if(id
     if(error&&action!=='trialInput')return fail(error);const state=store.state(name);store.settle(name,p);this.save(name,p);const current=store.read(name);return {ok:true,profile:p,trialState:{...state,run:current?store.view(current):null,effects:[...effects,...state.effects],error}};
    });
   }
-  if(name==='admintest'&&action==='profile'){
-   const marker='adminProfessionRestoreV1';
+  if(name==='admintest'&&action==='profile'&&!this.previewId(name)){
+   const marker='adminProfessionRestoreV2';
    this.ctx.storage.transactionSync(()=>{
     const sql=this.ctx.storage.sql;
     if(sql.exec('SELECT name FROM ancient_abilities WHERE name=?',marker).toArray().length)return;
-    restoreTestProfessions(name,p);
+    const backup=JSON.stringify(p);restoreTestProfessions(name,p);
     this.save(name,p);
-    sql.exec('INSERT INTO ancient_abilities VALUES(?,?)',marker,'1');
+    sql.exec('INSERT INTO ancient_abilities VALUES(?,?)',marker,backup);
    });
   }
   if(name==='admintest'&&action==='profile'&&!this.ctx.storage.sql.exec<{data:string}>('SELECT data FROM ancient_abilities WHERE name=?','adminBossCards20261015').toArray()[0]){
@@ -733,6 +733,8 @@ private read(name:string,preview=0){const id=preview||this.previewId(name);if(id
   if(action.startsWith('party')){const parties=this.parties(),error=parties.command(name,action,data);if(error)return fail(error);if(action!=='partyState')for(const ws of this.allSockets())this.send(ws,{type:'partyChanged'});return {ok:true,profile:p,partyState:parties.state(name)}}
   if(action==='chooseBranch'){const error=this.ctx.storage.transactionSync(()=>{const fresh=this.read(name),error=chooseBranch(fresh,String(data.job||''),String(data.id||''));if(error)return error;this.save(name,fresh);return null;});if(error)return fail(error);Object.assign(p,this.read(name));}
   else if(action==='testPlayerLevel'){const error=setTestPlayerLevel(name,p,data.level);if(error)return fail(error);this.save(name,p);this.ctx.storage.sql.exec('INSERT INTO ancient_abilities VALUES(?,?) ON CONFLICT(name) DO UPDATE SET data=excluded.data',name,JSON.stringify({cooldowns:{},effects:{},mode:1,lastAux:0}));}
+  else if(action==='testHoly'){const error=setTestHoly(name,p,data.holy);if(error)return fail(error);this.ctx.storage.sql.exec('INSERT INTO ancient_abilities VALUES(?,?) ON CONFLICT(name) DO UPDATE SET data=excluded.data',name,JSON.stringify({cooldowns:{},effects:{},mode:1,lastAux:0}));}
+  else if(action==='testProfessions'){if(!restoreTestProfessions(name,p))return fail('AdminTest only');}
   else if(action==='testBossCards'){const error=supplyTestBossCards(name,p);if(error)return fail(error);this.save(name,p)}
   else if(action==='testSkillLevels'){const error=setTestSkillLevels(name,p,data.levels);if(error)return fail(error);this.ctx.storage.sql.exec('INSERT INTO ancient_abilities VALUES(?,?) ON CONFLICT(name) DO UPDATE SET data=excluded.data',name,JSON.stringify({cooldowns:{},effects:{},mode:1,lastAux:0}));}
   else if(action==='artifactTrail'){
@@ -889,7 +891,7 @@ const key=String(data.key||'meal:grilled'),food=Object.hasOwn(LEISURE_FOODS,key)
   else if(action!=='profile')return fail('操作无效');
   if(!action.startsWith('test'))advanceQuest(p,{kind:action});this.save(name,p);
   // Keep the equipped copy authoritative on every connected session.
-  for(const ws of this.allSockets()){const a=this.readSocket(ws) as Player|null;if(a?.name===name){const next=p.weapons.find(w=>w.id===p.equipped)!;if(a.weapon.id!==next.id)a.ammo=GUNS[next.gun].mag;a.weapon={...next};a.profession=p.profession;a.holy=isHoly(p);a.skills={...p.skills};if(action==='testSkillLevels'||action==='testPlayerLevel'||action==='chooseProfession'||action==='fuseProfession'||action==='chooseAdvancement'||action==='useSupply'&&data.id==='rollback'){const world=this.world(a.map||'tribe');clearPendingSkillDamage(name,world.monsters);this.persist(world);a.skillRuntime={cooldowns:{},effects:{},mode:1,lastAux:0};}const previousHp=a.hp;this.syncQuestHealth(a,p);if(action==='equipGear')a.hp=Math.min(a.hp,previousHp);this.persistHealth(a);this.persistAbilities(a);this.writeSocket(ws,a);this.send(ws,{type:"skillState",profession:a.profession,holy:a.holy,skills:a.skills});this.send(ws,{type:'profile',profile:p})}}
+  for(const ws of this.allSockets()){const a=this.readSocket(ws) as Player|null;if(a?.name===name){const next=p.weapons.find(w=>w.id===p.equipped)!;if(a.weapon.id!==next.id)a.ammo=GUNS[next.gun].mag;a.weapon={...next};a.profession=p.profession;a.holy=isHoly(p);a.skills={...p.skills};if(action==='testHoly'||action==='testProfessions'||action==='testSkillLevels'||action==='testPlayerLevel'||action==='chooseProfession'||action==='fuseProfession'||action==='chooseAdvancement'||action==='useSupply'&&data.id==='rollback'){const world=this.world(a.map||'tribe');clearPendingSkillDamage(name,world.monsters);this.persist(world);a.skillRuntime={cooldowns:{},effects:{},mode:1,lastAux:0};}const previousHp=a.hp;this.syncQuestHealth(a,p);if(action==='equipGear')a.hp=Math.min(a.hp,previousHp);this.persistHealth(a);this.persistAbilities(a);this.writeSocket(ws,a);this.send(ws,{type:"skillState",profession:a.profession,holy:a.holy,skills:a.skills});this.send(ws,{type:'profile',profile:p})}}
   return {ok:true,profile:p};
  }
  private combatPolicy(map='tribe'){

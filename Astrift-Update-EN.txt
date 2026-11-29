@@ -40,3 +40,6 @@ The Terminus of Eternity environment redesign
 
 Community map keyboard fix
 - Physical letter keys such as G and H now reach registered MapScript handlers even without a normal game-action binding. Pause, text entry, menus and gameplay eligibility remain guarded; repeated and modified shortcuts are filtered.
+
+Test tools
+- The test account can restore all ordinary Holy, fusion and authority professions, and toggle its current profession's Holy state in Test. The setting persists across refreshes; regular player progression is unchanged.

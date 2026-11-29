@@ -29,12 +29,22 @@ export function restoreTestProfessions(name:string,p:AncientProfile){
  p.fusedJobs??={};
  p.consumedJobs??={};
  for(const [job,definition] of Object.entries(PROFESSIONS)){
-  if(isAuthorityJob(job))continue;
   delete p.consumedJobs[job];
+  if(isAuthorityJob(job)){const progress=(p.authority??={})[job]??={tokens:[]};progress.submitted=true;progress.unlocked=true;for(const id of definition.skills){(p.skills??={})[id]=Math.max(6,p.skills?.[id]||0);(p.mastery??={})[id]??={level:1,points:0};}continue;}
   const progress=p.ascension.jobs[job]??={permit:true,step:3,count:0,holy:true};
   Object.assign(progress,{permit:true,step:3,holy:true});
   if(Object.hasOwn(PROFESSION_FUSIONS,job))p.fusedJobs[job]=true;
-  else for(const id of definition.skills)(p.skills??={})[id]=Math.max(6,p.skills?.[id]||0);
+  for(const id of definition.skills){(p.skills??={})[id]=Math.max(6,p.skills?.[id]||0);if(Object.hasOwn(PROFESSION_FUSIONS,job))(p.mastery??={})[id]??={level:1,points:0};}
  }
  return true;
+}
+
+export function setTestHoly(name:string,p:AncientProfile,value:unknown):string|null{
+ if(name!=='admintest')return 'AdminTest only';
+ if(typeof value!=='boolean')return 'Holy state must be true or false';
+ if(!p.profession||!Object.hasOwn(PROFESSIONS,p.profession))return 'Choose a profession first';
+ p.ascension??={day:'',attempts:0,jobs:{}};
+ const progress=p.ascension.jobs[p.profession]??={permit:true,step:3,count:0,holy:false};
+ progress.holy=value;
+ return null;
 }

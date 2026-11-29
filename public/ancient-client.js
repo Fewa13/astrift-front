@@ -251,6 +251,13 @@ const bossKind=k=>['memory_severer','first_witness','buried_marshal','hourglass_
 function bossDown(id){const a=monsters.get(id);if(!a||a.deathAt||!bossKind(a.data.kind))return;a.deathAt=performance.now();a.deathOrigin=a.mesh.position.clone();a.deathScale=a.mesh.scale.clone();a.label.visible=false;a.data={...a.data,hp:0};}
 const hitFeedback=createAncientHitFeedback(scene,camera,{en,resolve:id=>monsters.get(id),job:()=>me?.profession||profile?.profession});
 function renderTestSkills(card){
+ node('h2',L('职业测试','Profession testing'),card);
+ node('p',L('当前职业：','Current profession: ')+(PROFESSIONS[profile?.profession]?L(PROFESSIONS[profile.profession].name,PROFESSIONS[profile.profession].en):L('未选择','None')),card);
+ button(L('补齐全部职业（含权柄）','Restore all professions (including authority)'),()=>void action('testProfessions'),card).disabled=busy;
+ const holyLabel=node('label','',card);holyLabel.style.cssText='display:flex;align-items:center;gap:12px;margin:16px 0';
+ const holy=node('input','',holyLabel);holy.type='checkbox';holy.style.cssText='width:20px;height:20px;flex:0 0 20px;accent-color:#8ddcca';holy.checked=isHoly(profile);holy.disabled=busy||!profile.profession;holy.setAttribute('aria-label',L('当前职业为圣级','Current profession is Holy'));node('span',L('当前职业为圣级','Current profession is Holy'),holyLabel);
+ holy.onchange=()=>{holy.disabled=true;void action('testHoly',{holy:holy.checked})};
+
  node('h2',L('玩家等级','Player level'),card);const level=node('input','',card);level.type='number';level.min='1';level.step='1';level.required=true;level.value=profile.level;level.setAttribute('aria-label',L('玩家等级','Player level'));
  button(L('应用玩家等级','Apply player level'),()=>{if(level.reportValidity())void action('testPlayerLevel',{level:Number(level.value)})},card).disabled=busy;
  button(L('补齐所有BOSS变身卡至999张','Restock all boss cards to 999'),()=>void action('testBossCards'),card).disabled=busy;
