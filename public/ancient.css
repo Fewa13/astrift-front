@@ -318,3 +318,4 @@ body:has(#menu:not(.active)) #openWorld{display:none}
 #ancientMobile[hidden]{display:none!important}
 
 #ancientArtifactResonance{position:fixed;left:50%;bottom:28%;transform:translateX(-50%);z-index:35;display:grid;gap:7px;justify-items:center;max-width:70vw;text-align:center;color:#ffe5a9;text-shadow:0 1px 5px #07151f;pointer-events:none;font-size:13px}#ancientArtifactResonance[hidden]{display:none!important}#ancientArtifactResonance button{pointer-events:auto;min-height:40px;padding:9px 18px;background:#102b31ed;border:1px solid #b9d2a3;color:#f6f0ce;border-radius:3px}
+html[data-mobile-ui=true] #ancientArtifactResonance{bottom:auto;top:calc(var(--ancient-toolbar-bottom,110px) + 3px);display:flex;align-items:center;justify-content:center;gap:8px;max-width:56vw;font-size:12px}html[data-mobile-ui=true] #ancientArtifactResonance button{min-height:32px;padding:5px 10px;flex-shrink:0}
