@@ -16,3 +16,9 @@ Map selection, quest and tower fixes
 - Rebuilt Official maps as separate, level-ordered entries with scrolling on desktop and mobile. Fixed Terminus covering other map controls and blocking selection.
 - The Final Watch and the pre-220 frontline patrol now accept both Oathguards and Executioners in Area 4, excluding other areas and bosses. Existing counts are preserved. Corrected similar mixed frontlines in Skyreach and Duskglass, and show the eligible enemy names in both languages.
 - Removed repetitive per-floor rune rotation requirements and their interaction objects from Trial Tower. Defeat the floor enemy to advance. All 100 combat floors, bosses, earned rewards, best-floor records and reconnection progress remain.
+
+Code Help full reference
+- Documented expression aliases, direct function calls, scientific notation, full-line comments, naming and value limits. Clarified subtraction spacing and the 128-operation execution budget.
+- All 55 copyable examples are standalone compilable programs, including complete UI parents and event blocks.
+- Added a bilingual full reference and /codehelp.txt, readable without JavaScript, covering 21 event types, 22 gameplay extension commands and all argument orders. Both help views provide Copy All.
+- Clarified event fields, live UI item aliases and current server limits. MapScript language and gameplay behavior are unchanged.

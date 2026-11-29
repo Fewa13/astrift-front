@@ -1,0 +1,1187 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Astrift · Full MapScript Reference</title><link rel="stylesheet" href="/codehelp.css"></head><body><header><a href="/codehelp">Code Help</a><strong>完整语法参考 / Full MapScript Reference</strong><button type="button" id="copy-all">复制完整手册 / Copy All</button><a href="/codehelp.txt">TXT</a><span id="copy-status" role="status"></span></header><div class="layout"><aside><nav><a href="#syntax-index">指令索引 / Syntax index</a><a href="#optics">Light puzzles / 光线反射机关</a><a href="#furniture">Furniture, gardening &amp; cooking / 家具、种植与料理</a><a href="#start">Start &amp; examples / 入门与示例</a><a href="#events">Events / 事件</a><a href="#ui">Text, live data &amp; buttons / 文字、数据与按钮 UI</a><a href="#variables">Variables &amp; live data / 变量与实时数据</a><a href="#logic">Logic, functions &amp; math / 判断、函数与计算</a><a href="#items">Items, messages &amp; tasks / 物品、消息与任务</a><a href="#world">Players, monsters &amp; objects / 玩家、怪物与物体</a><a href="#npc">NPCs, saving &amp; publishing / NPC、保存与发布</a><a href="#errors">Errors &amp; limits / 错误与限制</a><a href="#game-events">Interaction &amp; combat events / 交互与战斗事件</a><a href="#checkpoints">Checkpoints &amp; death rules / 检查点与死亡规则</a><a href="#scene-feedback">Scene, effects &amp; sound / 场景、特效与音效</a><a href="#rounds">Rounds, stages &amp; outcomes / 回合、阶段与胜负</a><a href="#map-stats">Map-only character stats / 本图角色属性</a><a href="#input-controls">Inputs, choices &amp; progress / 输入、选择与进度条</a><a href="#craft-loot">Crafting &amp; weighted loot / 制作配方与掉落表</a><a href="#syntax-details">Syntax &amp; expressions / 语法细节与表达式</a><a href="#event-context">All 21 events &amp; fields / 全部21种事件及属性</a><a href="#runtime-details">Execution, limits &amp; unsupported features / 运行规则、限制与不支持项</a></nav></aside><main id="reference"><h1>Full MapScript Reference / 完整语法参考</h1><p class="note">21 event types · 22 gameplay extension commands. All content is readable without JavaScript. 全文无需执行JavaScript即可阅读。Copy All includes both languages and all examples.</p><section id="syntax-index"><h2>全部指令及参数顺序 / Command signatures</h2><p>[] = 可选 / optional; | = 择一 / alternatives; ... = 重复 / repetition. These marks are documentation notation, not literal code.</p><pre>item id &quot;中文&quot; &quot;English&quot;
+recipe id outputItem quantity ingredientItem quantity ...
+loot id item quantity weight ...
+when event arguments ... / end
+function name [parameter ...] / end
+let name expression
+save name expression
+set name expression
+add name expression
+shared name expression
+addshared name expression
+if expression / else if expression / else / end
+repeat expression / end
+call functionName [expression ...] [-&gt; resultName]
+return [expression]
+give itemId quantity
+take itemId quantity
+message &quot;中文&quot; &quot;English&quot;
+teleport X feetY Z
+heal amount
+spawn kind level X feetY Z
+show objectId
+hide objectId
+open objectId
+close objectId
+move objectId X Y Z
+task id &quot;中文&quot; &quot;English&quot;
+complete id
+untask id
+panel id X% Y% width% height% &quot;中文&quot; &quot;English&quot;
+text id panelId &quot;中文&quot; &quot;English&quot;
+button id panelId &quot;中文&quot; &quot;English&quot;
+uishow id
+uihide id
+uiremove id
+checkpoint X feetY Z
+clearcheckpoint
+deathitems keep|clear
+deathloss itemId count
+effect id kind X Y Z seconds
+stopeffect id
+sound id kind X Y Z volume pitch seconds
+stopsound id
+sky &quot;#RRGGBB&quot;
+fog &quot;#RRGGBB&quot; density
+environmentreset
+round phaseId seconds
+stage number
+nextstage
+resetround
+stat speed|jump|health|damage value
+resetstats
+craft recipeId count
+roll lootId count
+input id panelId text|number|check|select &quot;中文&quot; &quot;English&quot; default
+option inputId value &quot;中文&quot; &quot;English&quot;
+progress id panelId value maximum &quot;中文&quot; &quot;English&quot;</pre></section><section id="optics"><h2>Light puzzles / 光线反射机关</h2><article><h3>Light emitter → Mirror → Light receiver → Light gate</h3><p lang="zh">在地图编辑器「模型 → 交互道具」点击「放置完整反射机关」，在空地放下4件联动道具。试玩时对准镜子按交互键，每次旋转45°。接收器亮绿后打开关联机关门，光移开后关闭；门下有人时会等待让开再关闭。也可分别放置组件，选中接收器，在属性中选择关联机关门。光源的发光面决定射出方向，组件中心高度应对齐。真实墙壁会挡光；普通装饰壁镜不参与机关。</p><p lang="en">In the map editor: Models → Interactive → Place complete light puzzle, then click open ground to place 4 linked objects. Aim at the mirror and use Interact to rotate 45°. The receiver turns green and opens its linked gate when lit, and closes when unlit; occupied gates wait for players to clear them. You can also place components separately and link a receiver to a gate in its properties. Aim the emitter using its luminous face and align component center heights. Walls block beams; decorative wall mirrors are not puzzle mirrors.</p></article></section><section id="furniture"><h2>Furniture, gardening &amp; cooking / 家具、种植与料理</h2><article><h3>when sit / stand / lie / plant / water / harvest / cook [any|id]</h3><p lang="zh">准星对准家具按交互键：坐下、躺下、种植或做饭。移动、跳跃或再次交互起身；床不会回血。温室每个位置独立种植，种子免费，成熟作物由本图玩家共享收获；只有种植者或图主能清除。食材和料理在背包「本图物品」，不同地图隔离。料理可在灶台或背包食用，恢复比例生命，共用15秒食用间隔。断线不会重置生长或重复给料理。</p><p lang="en">Aim at furniture and use Interact to sit, lie down, plant or cook. Move, jump or interact again to stand. Beds do not heal. Greenhouse slots grow independently with free seeds; ripe crops can be harvested by map players. Only the planter or owner can clear crops. Ingredients and meals stay in Inventory → Map items and are isolated between maps. Eat at a station or from the inventory; meals heal a percentage of HP and share a 15s interval. Reconnecting preserves growth without duplicating meals.</p><pre data-example>when harvest any
+  message &quot;收获成功！去灶台做饭吧。&quot; &quot;Harvested! Visit a stove to cook.&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>garden_&lt;crop&gt; / meal_&lt;recipe&gt;</h3><p lang="zh">内置食材ID：garden_carrot、garden_tomato、garden_potato、garden_wheat、garden_cabbage、garden_pumpkin、garden_mushroom、garden_herb、garden_strawberry、garden_sunflower、garden_mint、garden_rice。料理ID：meal_salad、meal_roastedPotato、meal_stew、meal_porridge、meal_berryTart、meal_tea、meal_mushroomSoup、meal_pumpkinSoup、meal_sunflowerSnack。要在代码中 give/take 或 NPC 交易使用它们，先声明同名 item。sit/stand/lie 按物体ID匹配，plant/water/harvest 按作物ID，cook按食谱ID匹配；event.object 是物体ID，event.slot 是种植位ID，event.amount 是数量。</p><p lang="en">Built-in crop IDs: garden_carrot, garden_tomato, garden_potato, garden_wheat, garden_cabbage, garden_pumpkin, garden_mushroom, garden_herb, garden_strawberry, garden_sunflower, garden_mint, garden_rice. Meal IDs: meal_salad, meal_roastedPotato, meal_stew, meal_porridge, meal_berryTart, meal_tea, meal_mushroomSoup, meal_pumpkinSoup, meal_sunflowerSnack. Declare an item with the same ID before using it in give/take or NPC trades. sit/stand/lie match an object ID; plant/water/harvest match a crop ID; cook matches a recipe ID. event.object is the object ID, event.slot the planting slot and event.amount the quantity.</p><pre data-example>item garden_carrot &quot;胡萝卜&quot; &quot;Carrot&quot;
+when harvest carrot
+  add carrotsPicked event.amount
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="start"><h2>Start &amp; examples / 入门与示例</h2><article><h3>MapScript</h3><p lang="zh">代码只作用于当前社区地图，不能执行 JavaScript、访问网络或修改正常世界背包。编辑器中先检查，再应用；应用后自动保存，公开更新仍需提交审核。除了 item、recipe、loot、function、when 定义，指令要写在 when 或 function 块内，每个块以 end 结束。</p><p lang="en">Code affects only this community map. It cannot run JavaScript, access the network, or change the normal-world inventory. Check then Apply in the editor; changes autosave. Public updates still require review. Apart from item/recipe/loot/function/when definitions, put commands inside when or function blocks, ending each block with end.</p><pre data-example>item coin &quot;铜币&quot; &quot;Coin&quot;
+when join
+  let clicks 0
+  panel dashboard 4 22 30 35 &quot;本图信息&quot; &quot;Map status&quot;
+  text stats dashboard &quot;血量：{player.hp}/{player.maxhp}\n点击：{clicks}&quot; &quot;HP: {player.hp}/{player.maxhp}\nClicks: {clicks}&quot;
+  button reward dashboard &quot;领取本图铜币&quot; &quot;Claim map coin&quot;
+end
+when button reward
+  add clicks 1
+  give coin 1
+  message &quot;获得1枚本图铜币&quot; &quot;Received 1 map coin&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="events"><h2>Events / 事件</h2><article><h3>when join … end</h3><p lang="zh">每次真正进入地图时执行；重连不会重新触发。</p><p lang="en">Runs once per map visit; reconnect does not run it again.</p><pre data-example>when join
+  message &quot;欢迎&quot; &quot;Welcome&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>when kill any | kind … end</h3><p lang="zh">击杀任意怪物或指定种类时执行。kind 使用怪物 ID，例如 grox。</p><p lang="en">Runs after a kill, optionally filtered by monster ID, such as grox.</p><pre data-example>when kill any
+  add kills 1
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>when npc any | id … end</h3><p lang="zh">与指定 NPC 完成对话时执行，也可用 any。</p><p lang="en">Runs when completing an NPC dialogue; optionally filter by NPC ID.</p><pre data-example>when npc any
+  message &quot;交谈结束&quot; &quot;Dialogue complete&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>when timer seconds … end</h3><p lang="zh">在线时检查，间隔1–3600秒；不是离线计时器。</p><p lang="en">Checked while online, at intervals of 1–3600 seconds; not an offline timer.</p><pre data-example>when timer 2
+  add seconds 2
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>when zone X Z radius … end</h3><p lang="zh">进入圆形区域时执行，离开后再次进入可以重新触发。</p><p lang="en">Runs on entering a circular zone; leaving and reentering can trigger it again.</p><pre data-example>when zone 10 20 5
+  message &quot;进入广场&quot; &quot;Entered the square&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>when button id … end</h3><p lang="zh">只能由当前可见地图 UI 按钮触发，在服务器执行这些指令。按钮操作有频率限制。</p><p lang="en">Only a currently visible map UI button can trigger it. Commands execute on the server, with click rate limits.</p><pre data-example>when join
+  panel dashboard 5 20 35 35 &quot;控制台&quot; &quot;Control Panel&quot;
+  button home dashboard &quot;回出生点&quot; &quot;Return to spawn&quot;
+end
+
+when button home
+  teleport 0 0 0
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="ui"><h2>Text, live data &amp; buttons / 文字、数据与按钮 UI</h2><article><h3>panel id X% Y% width% height% &quot;中文标题&quot; &quot;English title&quot;</h3><p lang="zh">坐标从屏幕左上角算，尺寸和位置用0–100百分比，面板必须完整在屏幕内，最小5×5。面板不自动附带关闭按钮，可由作者通过按钮事件调用 uihide 或 uiremove。</p><p lang="en">Coordinates start at the top left, using percentages 0–100. Panels must fit within the screen; minimum 5×5. Panels do not automatically include close buttons. Authors can use button events with uihide or uiremove.</p><pre data-example>when join
+  panel welcome 5 5 90 90 &quot;欢迎&quot; &quot;Welcome&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>text id panelId &quot;中文&quot; &quot;English&quot;</h3><p lang="zh">面板内添加文字。普通文本是静态的；{player.hp}、{item.coin}、{shared.score}、{变量}会随着服务器同步自动刷新，不必反复重建面板。换行写成\n。</p><p lang="en">Adds text inside a panel. Plain text is static. {player.hp}, {item.coin}, {shared.score}, and {variable} refresh with server synchronization; rebuilding the panel is unnecessary. Use \n for line breaks.</p><pre data-example>when join
+  panel dashboard 5 20 35 35 &quot;控制台&quot; &quot;Control Panel&quot;
+  text health dashboard &quot;生命：{player.hp}&quot; &quot;HP: {player.hp}&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>button id panelId &quot;中文&quot; &quot;English&quot;</h3><p lang="zh">添加按钮，再写 when button 同一ID 定义点击效果。内容只能是文字，不能注入 HTML。</p><p lang="en">Adds a button. Define its action with when button using the same ID. Content is plain text; HTML cannot be injected.</p><pre data-example>when join
+  panel dashboard 5 20 35 35 &quot;控制台&quot; &quot;Control Panel&quot;
+  button home dashboard &quot;回出生点&quot; &quot;Return to spawn&quot;
+end
+
+when button home
+  teleport 0 0 0
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>uishow id / uihide id / uiremove id</h3><p lang="zh">显示、隐藏或移除一个面板或控件。移除面板会一起移除内部控件。隐藏后可用 uishow 重新显示。</p><p lang="en">Show, hide, or remove a panel/widget. Removing a panel also removes its children. Use uishow to display a hidden panel again.</p><pre data-example>when join
+  panel dashboard 5 20 35 35 &quot;控制台&quot; &quot;Control Panel&quot;
+  button done dashboard &quot;隐藏面板&quot; &quot;Hide panel&quot;
+end
+when button done
+  uihide dashboard
+end
+when key KeyG
+  uishow dashboard
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>UI limits</h3><p lang="zh">每人每图最多6个面板、40个控件（含面板）。标题/按钮每种语言最多120字符，正文1000字符。UI按玩家隔离，重连保留，真正退出地图清空。</p><p lang="en">At most 6 panels and 40 elements including panels per player/map. Titles/buttons: 120 characters per language; text: 1000. UI is per player, survives reconnect, and resets on leaving.</p></article></section><section id="variables"><h2>Variables &amp; live data / 变量与实时数据</h2><article><h3>let name expression</h3><p lang="zh">普通变量：真正退出地图时重置，断线重连保留。函数内 let 是函数局部变量。</p><p lang="en">Visit variable: resets on leaving, survives reconnect. Inside functions, let is local.</p><pre data-example>when join
+  let score 0
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>save name expression / set name expression</h3><p lang="zh">按玩家、地图保存，退出和重连后仍保留。set 是兼容旧代码的 save。</p><p lang="en">Persistent per player/map; survives visits and reconnects. set is a legacy alias of save.</p><pre data-example>when join
+  save visits (visits + 1)
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>add name expression</h3><p lang="zh">增加已有变量；字符串会拼接，未定义数值默认0。</p><p lang="en">Adds to a variable; strings concatenate. Undefined numeric variables default to 0.</p><pre data-example>when join
+  add score 1
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>shared name expression / addshared name expression</h3><p lang="zh">地图全体玩家共享并永久保存。用 shared.name 读取。</p><p lang="en">Persistent shared map variable. Read with shared.name.</p><pre data-example>when join
+  shared gate 0
+  addshared score 1
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>player.hp / maxhp / x / y / z / level / name / map</h3><p lang="zh">读取服务器确认的玩家属性。player.y 为脚底高度。只读，不能直接赋值。</p><p lang="en">Read authoritative player properties. player.y is foot height. These values are read-only.</p><pre data-example>when join
+  panel dashboard 5 20 35 35 &quot;控制台&quot; &quot;Control Panel&quot;
+  text position dashboard &quot;坐标：{player.x}, {player.y}, {player.z}&quot; &quot;Position: {player.x}, {player.y}, {player.z}&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>item.id / {variable} / $variable</h3><p lang="zh">item.id 读取本图物品数量。表达式可以直接写变量名或 $变量；字符串里用{变量}。</p><p lang="en">item.id reads map-only item quantity. Expressions accept bare variable names or $variable; templates use {variable}.</p><pre data-example>item coin &quot;铜币&quot; &quot;Coin&quot;
+when join
+  message &quot;铜币：{item.coin}&quot; &quot;Coins: {item.coin}&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="logic"><h2>Logic, functions &amp; math / 判断、函数与计算</h2><article><h3>if expression / else if expression / else / end</h3><p lang="zh">支持嵌套判断；每个 if 都需要 end。</p><p lang="en">Nested conditions are supported. Every if needs end.</p><pre data-example>item coin &quot;铜币&quot; &quot;Coin&quot;
+when join
+  if item.coin &gt;= 3
+    take coin 3
+  else
+    message &quot;铜币不足&quot; &quot;Not enough coins&quot;
+  end
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>repeat count … end</h3><p lang="zh">重复0–16次；不能写无限循环。</p><p lang="en">Repeats 0–16 times. Infinite loops are unavailable.</p><pre data-example>when join
+  repeat 3
+    add score 1
+  end
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>function name parameter … end / call name arguments -&gt; result / return expression</h3><p lang="zh">函数写在事件块外，最多8个参数。call 的返回值变量是当前作用域普通变量。</p><p lang="en">Define functions outside events, with at most 8 parameters. call stores its return value in the current local/visit scope.</p><pre data-example>function twice amount
+  return amount * 2
+end
+when join
+  call twice 3 -&gt; result
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>+ - * / % / == != &gt; &gt;= &lt; &lt;= / and or not</h3><p lang="zh">支持四则、取余、比较与逻辑。多参数指令中的复合表达式用括号包住；文字用双引号。</p><p lang="en">Arithmetic, remainder, comparisons and logic. Wrap compound expressions in parentheses in multi-argument commands. Quote text.</p><pre data-example>when join
+  teleport (player.x + 2) player.y player.z
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>random(min,max), min, max, abs, floor, ceil, round, clamp(value,min,max), len(text)</h3><p lang="zh">random 返回包含两端的随机整数。len 计算文字长度。除零等错误会标出代码行。</p><p lang="en">random returns an integer including both endpoints. len counts text characters. Errors such as division by zero report the source line.</p><pre data-example>when join
+  let roll random(1,10)
+  let safe clamp(roll,2,8)
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="items"><h2>Items, messages &amp; tasks / 物品、消息与任务</h2><article><h3>item id &quot;中文&quot; &quot;English&quot;</h3><p lang="zh">在所有事件、函数外定义本图物品。最多128种。</p><p lang="en">Define a map-only item outside events/functions. At most 128 item types.</p><pre data-example>item coin &quot;铜币&quot; &quot;Coin&quot;</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>give itemId quantity / take itemId quantity</h3><p lang="zh">获得或交出本图物品，数量为0–999999整数。不影响普通世界，物品不足会报错。</p><p lang="en">Give/take map-only items, with integer quantities 0–999999. Does not affect the normal world. Insufficient items produce an error.</p><pre data-example>item coin &quot;铜币&quot; &quot;Coin&quot;
+when join
+  give coin 1
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>message &quot;中文&quot; &quot;English&quot;</h3><p lang="zh">给当前玩家显示一条消息，支持{变量}。</p><p lang="en">Shows a message to the current player. Supports {variable} templates.</p><pre data-example>when join
+  message &quot;你好，{player.name}&quot; &quot;Hello, {player.name}&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>task id &quot;中文&quot; &quot;English&quot; / complete id / untask id</h3><p lang="zh">添加实时任务文字、标记完成或移除。最多8条，标题每种语言最多300字符。</p><p lang="en">Add a live task title, mark complete, or remove. At most 8 tasks; 300 characters per language.</p><pre data-example>when join
+  task hunt &quot;击杀：{kills}&quot; &quot;Kills: {kills}&quot;
+  complete hunt
+  untask hunt
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="world"><h2>Players, monsters &amp; objects / 玩家、怪物与物体</h2><article><h3>teleport X feetY Z</h3><p lang="zh">传送到本图安全位置，必须在边界内、站得住且没有被物体挡住。</p><p lang="en">Teleport to a safe location in this map, inside its boundary, on a surface, without intersecting objects.</p><pre data-example>when join
+  teleport 0 0 0
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>heal amount</h3><p lang="zh">恢复当前玩家生命，不超过上限；有效数值0–1000000000。</p><p lang="en">Heals the current player up to max HP; valid range 0–1000000000.</p><pre data-example>when join
+  heal 20
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>spawn kind level X feetY Z</h3><p lang="zh">生成本图临时怪物，检查合法怪物种类、地图等级上限、边界与碰撞；当前指令并无固定16只临时怪上限，不能将旧文档的数值当作运行保证；5分钟后清理，不提供正常世界奖励。</p><p lang="en">Spawns a temporary map monster, validating kind, tier level limits, boundary and collision; the current command has no fixed cap of 16 temporary monsters, so the old documented cap is not a runtime guarantee. Removed after 5 minutes; no normal-world rewards.</p><pre data-example>when join
+  spawn grox 5 15 0 15
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>show objectId / hide objectId / open objectId / close objectId</h3><p lang="zh">控制物体；hide取消碰撞，show恢复；open旋转90度并取消碰撞，close恢复。不能把玩家夹在新位置内。</p><p lang="en">Controls an object. hide disables collision; show restores it. open turns 90° and disables collision; close restores it. Changes cannot trap players.</p><pre data-example># Place an object with ID door in the editor first.
+when join
+  hide door
+  show door
+  open door
+  close door
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>move objectId X Y Z</h3><p lang="zh">移动已放置物体，仍受地图边界和安全检查约束。</p><p lang="en">Moves a placed object, subject to map boundary and safety checks.</p><pre data-example>when join
+  move door 10 0 20
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="npc"><h2>NPCs, saving &amp; publishing / NPC、保存与发布</h2><article><h3>NPC editor</h3><p lang="zh">所有等级地图可放最多32个 NPC，每人1–10轮中英文对话。交易只能用当前 Code 的 item 物品。NPC 不在当前对话范围时无法远程交易。</p><p lang="en">Maps of every tier support up to 32 NPCs with 1–10 bilingual dialogue rounds. Trades use items defined by the current Code. Players must be near the NPC.</p></article><article><h3>Download / Upload / Preview</h3><p lang="zh">Code、NPC、物品定义和 UI 指令随地图下载/上传保留。试玩使用当前草稿，公开版本只有审核通过后才更新；变量和UI运行状态不属于地图模板。</p><p lang="en">Code, NPCs, item definitions and UI commands are retained in map downloads/uploads. Preview uses the draft; published changes require approval. Runtime variables/UI state are not map templates.</p></article></section><section id="errors"><h2>Errors &amp; limits / 错误与限制</h2><article><h3>Check code / Runtime error log</h3><p lang="zh">代码框下可以检查语法；运行错误记录会显示玩家、事件、时间和行号。错误指令不会放开正常世界限制。</p><p lang="en">Check code below the editor for syntax validation. Runtime logs include player, event, time and line number. Errors never unlock normal-world access.</p></article><article><h3>Limits</h3><p lang="zh">代码最多16000字符、32个事件、32个函数，嵌套块深度7、函数调用深度8、每次事件128次操作。过量循环会中止并报错。</p><p lang="en">Code: 16000 characters, 32 events, 32 functions; block depth 7, function-call depth 8, 128 operations per event. Excessive execution stops with an error.</p></article></section><section id="game-events"><h2>Interaction &amp; combat events / 交互与战斗事件</h2><article><h3>when interact objectId</h3><p lang="zh">距离物体7米内按交互键（默认F）；服务器检查距离和遮挡。objectId 使用编辑器物体编号。</p><p lang="en">Use Interact (default F) within 7m of this object; the server validates range and visibility. Use the editor object ID.</p><pre data-example>when interact gate
+ message &quot;碰到了机关&quot; &quot;Mechanism activated&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>when key KeyG</h3><p lang="zh">可用G/H/J/K/L/O/P/U/V/B/N/T，不抢占移动和技能键。屏幕也显示对应按钮供移动端点击；每人约0.3秒最多一次。</p><p lang="en">Available keys: G/H/J/K/L/O/P/U/V/B/N/T. Matching touch buttons appear. Limited to approximately one action per 0.3s.</p><pre data-example>when key KeyG
+ message &quot;地图动作&quot; &quot;Map action&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>when leavezone X Z radius</h3><p lang="zh">离开区域时触发；zone 在进入时触发。重连保留区域状态。</p><p lang="en">Triggers when leaving a region; zone triggers when entering. Region state survives reconnects.</p><pre data-example>when leavezone 0 0 5
+ message &quot;离开安全区&quot; &quot;Leaving safe area&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>when hurt / death / respawn</h3><p lang="zh">由服务器真实受击、死亡和复活触发。hurt/death 可读取 event.amount 和 event.source（monster/player/environment）。死亡事件不会自动复活玩家。</p><p lang="en">Triggered by authoritative damage, death and respawn. hurt/death expose event.amount and event.source (monster/player/environment). Death scripts do not automatically revive players.</p><pre data-example>when hurt
+ let lastDamage event.amount
+end
+when death
+ message &quot;你倒下了&quot; &quot;You have fallen&quot;
+end
+when respawn
+ message &quot;已复活&quot; &quot;Respawned&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="checkpoints"><h2>Checkpoints &amp; death rules / 检查点与死亡规则</h2><article><h3>checkpoint X Y Z / clearcheckpoint</h3><p lang="zh">Y为脚下高度，必须是地图内安全落脚点。死亡后按正常复活按钮回到检查点；被删掉或被挡住时回到出生点。检查点按玩家和地图保存。</p><p lang="en">Y is feet height and must be a safe surface inside the map. Normal respawn returns here; invalid checkpoints fall back to spawn. Stored per player/map.</p><pre data-example>when zone 0 10 3
+ checkpoint 0 0 10
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>deathitems keep|clear / deathloss itemId count</h3><p lang="zh">默认保留本图物品。clear 清空；keep 可搭配 deathloss 扣指定数量，扣到0为止，每次死亡仅结算一次。不会扣正常世界物品。</p><p lang="en">Map items are kept by default. clear removes them; keep can use deathloss for fixed deductions, clamped at zero, once per death. Normal-world items are unaffected.</p><pre data-example>item coin &quot;铜币&quot; &quot;Coin&quot;
+when join
+ deathitems keep
+ deathloss coin 2
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="scene-feedback"><h2>Scene, effects &amp; sound / 场景、特效与音效</h2><article><h3>effect id kind X Y Z seconds</h3><p lang="zh">kind 为 flash/beam/ring/sparks；持续0.1–30秒，同图共享，最多16个同时存在。同编号会替换旧特效。</p><p lang="en">kind: flash/beam/ring/sparks. Duration 0.1–30s, shared in this map, maximum 16 active. Reusing an ID replaces the effect.</p><pre data-example>when key KeyG
+ effect beacon beam 0 0 0 3
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>sound id kind X Y Z volume pitch seconds</h3><p lang="zh">内置合成音：chime/bell/rumble/wind/danger。音量0–1，音高0.25–4，时长0.1–20秒，最多8个；按距离衰减，浏览器首次交互后才能播放。禁止外部音频网址。</p><p lang="en">Built-in synthesized chime/bell/rumble/wind/danger. Volume 0–1, pitch 0.25–4, duration 0.1–20s; up to 8, distance-attenuated. Browser interaction is required before playback. External audio URLs are not allowed.</p><pre data-example>when key KeyH
+ sound bell bell 0 0 0 0.6 1 2
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>stopeffect id / stopsound id</h3><p lang="zh">提前结束指定场景特效或音效。退出地图自动清理。</p><p lang="en">Stops an effect/sound early. Leaving cleans up automatically.</p><pre data-example>when key KeyJ
+ stopeffect beacon
+ stopsound bell
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>sky &quot;#RRGGBB&quot; / fog &quot;#RRGGBB&quot; density / environmentreset</h3><p lang="zh">共享天空色与雾色，雾密度0–0.08；environmentreset 恢复地图本来的环境。</p><p lang="en">Shared sky/fog colors, fog density 0–0.08. environmentreset restores the original map environment.</p><pre data-example>when join
+ sky &quot;#233449&quot;
+ fog &quot;#607080&quot; 0.008
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="rounds"><h2>Rounds, stages &amp; outcomes / 回合、阶段与胜负</h2><article><h3>round phaseId seconds</h3><p lang="zh">共享回合状态；秒数0代表不自动结束。countdown 结束自动进入 active，其他有时限阶段结束进入 finished。win/lose 可用于胜负。顶部显示阶段与倒计时。</p><p lang="en">Shared round state. 0 means no automatic expiry. countdown advances to active; other timed phases expire into finished. Use win/lose for outcomes. A compact HUD shows stage/time.</p><pre data-example>when key KeyG
+ round countdown 5
+end
+when phase active
+ message &quot;开始！&quot; &quot;Go!&quot;
+end
+when phase finished
+ message &quot;结束&quot; &quot;Finished&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>stage number / nextstage / resetround</h3><p lang="zh">阶段1–10000。resetround 回到 waiting/阶段1并清理本图特效音效；不删除存档变量或物品。round.number、round.stage、round.phase、round.remaining 可读取。phase 事件对每位玩家每次状态变更触发一次。</p><p lang="en">Stages 1–10000. resetround restores waiting/stage 1 and clears map effects/sounds; saved variables and items remain. Read round.number, round.stage, round.phase, round.remaining. Each phase transition triggers once per player.</p><pre data-example>when key KeyH
+ nextstage
+ round win 10
+end
+when key KeyJ
+ resetround
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="map-stats"><h2>Map-only character stats / 本图角色属性</h2><article><h3>stat speed|jump|health|damage value / resetstats</h3><p lang="zh">speed是移速倍率0.25–3；jump是起跳速度倍率0.25–2；health是基础血量上限1–10亿（保留当前血量比例）；damage是造成伤害倍率0–10。只影响本人当前地图，重连保留，真正离开清空。resetstats 恢复默认。</p><p lang="en">speed: movement multiplier 0.25–3; jump: jump-velocity multiplier 0.25–2; health: base max HP 1–1 billion, preserving current HP ratio; damage: outgoing multiplier 0–10. Per player/current map; retained on reconnect, cleared on leaving. resetstats restores defaults.</p><pre data-example>when join
+ stat speed 1.2
+ stat jump 1.3
+ stat health 1000
+ stat damage 1.5
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="input-controls"><h2>Inputs, choices &amp; progress / 输入、选择与进度条</h2><article><h3>input id panelId text|number|check|select &quot;中文&quot; &quot;English&quot; default</h3><p lang="zh">输入控件存入 input.id。文本最多200个UTF-16码元；数字必须有限且在±10亿内；check 使用 true/false。select 的值必须匹配 option。button 点击同时提交同面板输入，服务器校验；输入改变触发 when input id。</p><p lang="en">Controls are read through input.id. Text up to 200 UTF-16 code units, finite numbers within ±1 billion, boolean check values. select values must match an option. Buttons submit their panel inputs; the server validates them. Changes trigger when input id.</p><pre data-example>when join
+ panel form 5 20 35 50 &quot;设置&quot; &quot;Settings&quot;
+ input nickname form text &quot;昵称&quot; &quot;Nickname&quot; &quot;Guest&quot;
+ input difficulty form select &quot;难度&quot; &quot;Difficulty&quot; &quot;easy&quot;
+ option difficulty &quot;easy&quot; &quot;简单&quot; &quot;Easy&quot;
+ option difficulty &quot;hard&quot; &quot;困难&quot; &quot;Hard&quot;
+ input ready form check &quot;准备&quot; &quot;Ready&quot; false
+ button apply form &quot;确认&quot; &quot;Apply&quot;
+end
+when button apply
+ message &quot;你好 {input.nickname}&quot; &quot;Hello {input.nickname}&quot;
+end
+when input ready
+ message &quot;准备状态已更新&quot; &quot;Ready state updated&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>option inputId value &quot;中文&quot; &quot;English&quot;</h3><p lang="zh">给 select 添加选项，最多30个，值不能重复。</p><p lang="en">Adds a select option, up to 30 unique values.</p><pre data-example>when join
+ panel settings 5 20 30 40 &quot;设置&quot; &quot;Settings&quot;
+ input mode settings select &quot;模式&quot; &quot;Mode&quot; 1
+ option mode 1 &quot;普通&quot; &quot;Normal&quot;
+ option mode 2 &quot;困难&quot; &quot;Hard&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>progress id panelId value maximum &quot;中文&quot; &quot;English&quot;</h3><p lang="zh">value/maximum 可传数值或实时模板字符串，例如 &quot;{player.hp}&quot;。只显示进度，不直接改变量。所有面板仍由作者自行决定关闭/隐藏方式。</p><p lang="en">value/maximum accept numbers or live template strings such as &quot;{player.hp}&quot;. Display only. Authors decide how panels are hidden/closed.</p><pre data-example>when join
+ panel vitals 5 20 30 20 &quot;状态&quot; &quot;Vitals&quot;
+ progress health vitals &quot;{player.hp}&quot; &quot;{player.maxhp}&quot; &quot;生命&quot; &quot;Health&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="craft-loot"><h2>Crafting &amp; weighted loot / 制作配方与掉落表</h2><article><h3>recipe id output quantity ingredient quantity ...</h3><p lang="zh">放在块外。最多64种配方，物品先用item声明。craft id count（1–16）在事件内执行；材料不足不会扣除，也不会部分制造。</p><p lang="en">Outside blocks, up to 64 recipes using declared map items. craft id count (1–16) executes inside events. Insufficient ingredients cause no partial consumption.</p><pre data-example>item ore &quot;矿石&quot; &quot;Ore&quot;
+item key &quot;钥匙&quot; &quot;Key&quot;
+recipe forge key 1 ore 3
+when join
+ give ore 6
+ panel forgeUI 5 20 30 25 &quot;制作&quot; &quot;Craft&quot;
+ button make forgeUI &quot;制作钥匙&quot; &quot;Craft key&quot;
+end
+when button make
+ craft forge 1
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>loot id item quantity weight ... / roll id count</h3><p lang="zh">块外定义最多32张表，权重为1–999999整数；roll 每次按权重抽一个结果，数量1–16。仅本图物品，作者自己用事件控制领取条件，不会改官方掉落顺序。</p><p lang="en">Up to 32 tables outside blocks, integer weights 1–999999. roll draws one weighted result per roll, count 1–16. Only map items; authors wire eligibility through events. Official spawns/drops are unchanged.</p><pre data-example>item coin &quot;铜币&quot; &quot;Coin&quot;
+item gem &quot;宝石&quot; &quot;Gem&quot;
+loot chest coin 5 90 gem 1 10
+when kill any
+ roll chest 1
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article></section><section id="syntax-details"><h2>Syntax &amp; expressions / 语法细节与表达式</h2><article><h3>Identifiers / subtraction spacing</h3><p lang="zh">标识符1–32字符，英文字母开头，其后允许英文字母、数字、_、-；区分大小写，不允许constructor、prototype、__proto__。score-1可能被读成一个变量，减法请写score - 1；多参数指令中的复合表达式用括号分组。参数位置不能省略；文档中的[]、|、…是说明符号，不照抄。</p><p lang="en">Identifiers: 1–32 characters, starting with an ASCII letter, followed by ASCII letters/digits/_/-. Case-sensitive; constructor, prototype and __proto__ are forbidden. score-1 may be a single variable; write score - 1 for subtraction. Group compound arguments in parentheses. Do not omit positional arguments. [] / | / … in signatures are notation, not literal code.</p><pre data-example>when join
+  let score 10
+  let result score - 1
+  message &quot;结果：{result}&quot; &quot;Result: {result}&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>number / string / boolean / # comment</h3><p lang="zh">数值包括小数与科学计数法（1e6），有限且在±1000000000内；字符串用JSON双引号及转义，最多1000个UTF-16码元；true/false为布尔值。未定义普通变量、物品或事件属性读为0；未知player属性报错。#只支持整行注释，不能跟在指令后；颜色字符串中的#不是注释。</p><p lang="en">Numbers include decimals and scientific notation (1e6), finite within ±1000000000. Strings use JSON double quotes/escapes, at most 1000 UTF-16 code units; booleans are true/false. Missing ordinary variables, items or event fields read as 0; unknown player fields throw. # comments occupy a whole line, not the end of a command; quoted # colors are not comments.</p><pre data-example># A full-line comment
+when join
+  let million 1e6
+  let ready true
+  let label &quot;Map&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>Operators, precedence &amp; short-circuit</h3><p lang="zh">优先级由高到低：一元+ - ! not；* / %；+ -；&gt; &gt;= &lt; &lt;=；== !=；and &amp;&amp;；or ||。同级左结合。逻辑短路并返回布尔值，按真假性判断（0和空串为假）；==/!=不转换类型；大小比较只接受同类型数值或字符串。+遇到字符串会拼接，其余算术要求数值；除以0或结果超范围报错。</p><p lang="en">Highest to lowest: unary + - ! not; * / %; + -; &gt; &gt;= &lt; &lt;=; == !=; and &amp;&amp;; or ||. Equal precedence is left-associative. Logic short-circuits to booleans; 0 and empty text are false. Equality is strict; ordering requires matching number/string types. + concatenates if either side is text; other arithmetic requires numbers. Division by zero or out-of-range results throw.</p><pre data-example>when join
+  let score 10
+  if score &gt; 0 &amp;&amp; !(score == 20)
+    message &quot;符合条件&quot; &quot;Condition met&quot;
+  end
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>Function expressions / call / return</h3><p lang="zh">自定义函数可直接用于表达式，不必call；参数按值传入，数量必须一致，最多8个；可先调用后定义。函数内let和call返回变量为局部，return可提前退出，未return默认0。函数名不得与random/min/max/abs/floor/ceil/round/clamp/len重名；调用深度最多8。</p><p lang="en">Custom functions work directly in expressions; call is optional. Arguments are passed by value with exact arity, up to 8; forward definitions work. let and call results inside functions are local. return exits early; falling through returns 0. Names random/min/max/abs/floor/ceil/round/clamp/len are reserved; maximum call depth 8.</p><pre data-example>function twice amount
+  return amount * 2
+end
+when join
+  let result twice(10)
+  let bonus (twice(5) + 100)
+  message &quot;结果：{result}，奖励：{bonus}&quot; &quot;Result: {result}, bonus: {bonus}&quot;
+end</pre><button type="button" data-copy-example>复制示例 / Copy example</button></article><article><h3>Built-in functions: exact arguments</h3><p lang="zh">random(min,max)：两个整数，包含两端且max≥min；min/max：至少一个数值；abs/floor/ceil/round：恰好一个数值；clamp(value,min,max)：三个数值且max≥min；len(text)：一个字符串，按Unicode码点计数。函数调用和每个参数表达式都消耗预算。</p><p lang="en">random(min,max): two integers, inclusive, max≥min. min/max: at least one number. abs/floor/ceil/round: exactly one number. clamp(value,min,max): three numbers, max≥min. len(text): one string, counted by Unicode code points. Calls and every argument expression consume budget.</p></article><article><h3>items.id alias / live templates</h3><p lang="zh">脚本表达式和message模板支持item.id与items.id。实时UI和任务标题模板请使用item.id：它们当前不解析items.id，也不暴露event.*。$name与name可用于表达式，{name}与{$name}用于字符串插值。表达式中的双引号字符串不会自动插值；message和实时UI/任务文本按各自上下文插值。</p><p lang="en">Script expressions and message templates accept both item.id and items.id. Use item.id in live UI/task templates: these currently do not resolve items.id or expose event.*. Expressions accept name/$name; text templates accept {name}/{$name}. A quoted expression string is not automatically interpolated; message and live UI/tasks interpolate in their respective contexts.</p></article><article><h3>All read-only built-ins</h3><p lang="zh">player.hp/maxhp/x/y/z/level/name/map；player.y是脚底高度。item.id（表达式还支持items.id）、shared.name、input.id；round.phase/stage/number/started/until/revision/remaining，started/until为毫秒时间戳，remaining为剩余整秒（向上取整）。缺失round/input/event字段返回0。事件属性仅在当前事件运行期间提供，见事件属性索引。不要定义与命名空间冲突的变量。</p><p lang="en">player.hp/maxhp/x/y/z/level/name/map; player.y is feet height. item.id (items.id also in expressions), shared.name, input.id. round.phase/stage/number/started/until/revision/remaining: started/until are millisecond timestamps; remaining rounds remaining seconds up. Missing round/input/event fields return 0. Event fields exist only during their event; see the event index. Avoid namespace-conflicting variable names.</p></article></section><section id="event-context"><h2>All 21 events &amp; fields / 全部21种事件及属性</h2><article><h3>when join … end</h3><p lang="zh">真正进入时执行，重连不重跑；无额外事件属性。</p><p lang="en">Runs on a real visit, not reconnection; no extra event properties.</p></article><article><h3>when kill any|kind … end</h3><p lang="zh">按怪物种类匹配；无 event.kind/event.level，不能凭空读取它们。</p><p lang="en">Filters monster kind; event.kind/event.level are not supplied.</p></article><article><h3>when npc any|id … end</h3><p lang="zh">按已完成对话的NPC编号匹配；无额外属性。</p><p lang="en">Filters the completed NPC dialogue ID; no extra properties.</p></article><article><h3>when timer seconds … end</h3><p lang="zh">整数1–3600秒；在线心跳检查，不保证精确频率，不补跑离线次数。</p><p lang="en">Integer 1–3600 seconds; online heartbeat checks, not precise scheduling or offline catch-up.</p></article><article><h3>when zone X Z radius … end</h3><p lang="zh">X/Z为有限常量，半径&gt;0；按玩家水平位置进入圆区时触发。</p><p lang="en">Finite constant X/Z and radius &gt;0; triggers on entering the horizontal circle.</p></article><article><h3>when leavezone X Z radius … end</h3><p lang="zh">从已记录的区域内离开时触发；初次在区域外不会触发。</p><p lang="en">Triggers after leaving a previously recorded inside state, not initially standing outside.</p></article><article><h3>when button id … end</h3><p lang="zh">必须先创建该按钮及父面板且都可见；同面板输入先提交；event.value通常为空，不是按钮编号。</p><p lang="en">Create the visible button and parent first. Panel inputs are submitted first; event.value is normally empty, not the button ID.</p></article><article><h3>when interact objectId … end</h3><p lang="zh">精确匹配物体编号，any不是通配符；event.object和event.key均为该编号；水平7米、高差5米内且无遮挡。</p><p lang="en">Exact object ID; any is not a wildcard. event.object and event.key both contain the ID; within 7m horizontally, 5m vertically, with line of sight.</p></article><article><h3>when key KeyG … end</h3><p lang="zh">仅KeyG/KeyH/KeyJ/KeyK/KeyL/KeyO/KeyP/KeyU/KeyV/KeyB/KeyN/KeyT；event.key和event.object均为键码。</p><p lang="en">Only KeyG/KeyH/KeyJ/KeyK/KeyL/KeyO/KeyP/KeyU/KeyV/KeyB/KeyN/KeyT; event.key and event.object both hold the key code.</p></article><article><h3>when hurt … end</h3><p lang="zh">event.amount为真实扣血量，event.source为monster/player/environment；不能读取未提供的攻击者编号。</p><p lang="en">event.amount is actual HP lost; event.source is monster/player/environment. No attacker ID is supplied.</p></article><article><h3>when death … end</h3><p lang="zh">同hurt的amount/source；不会自动复活，heal不能让死亡玩家复活。</p><p lang="en">Same amount/source as hurt; does not automatically revive, and heal cannot revive a dead player.</p></article><article><h3>when respawn … end</h3><p lang="zh">正常复活完成后执行；无额外属性。</p><p lang="en">Runs after normal respawn; no extra properties.</p></article><article><h3>when phase phaseId … end</h3><p lang="zh">精确阶段编号；读round.phase等，未提供event.phase。按每名玩家的阶段版本检查触发。</p><p lang="en">Exact phase ID; read round.phase, not event.phase. Checked per player against the phase revision.</p></article><article><h3>when input id … end</h3><p lang="zh">服务器提交并验证的输入改变后执行；event.value为该控件当前值，也可读input.id。</p><p lang="en">Runs after a validated input change; event.value is its current value, also readable as input.id.</p></article><article><h3>when sit [any|objectId] … end</h3><p lang="zh">可省略筛选或用any；按家具物体编号匹配；event.object为物体编号。</p><p lang="en">Optional filter or any; matches furniture object ID, supplied in event.object.</p></article><article><h3>when stand [any|objectId] … end</h3><p lang="zh">可省略筛选或用any；按家具物体编号匹配；event.object为物体编号。</p><p lang="en">Optional filter or any; matches furniture object ID, supplied in event.object.</p></article><article><h3>when lie [any|objectId] … end</h3><p lang="zh">可省略筛选或用any；按家具物体编号匹配；event.object为物体编号。</p><p lang="en">Optional filter or any; matches furniture object ID, supplied in event.object.</p></article><article><h3>when plant [any|cropId] … end</h3><p lang="zh">按作物编号（如carrot，不是garden_carrot）匹配；event.object为物体编号、event.slot为种植位编号、event.amount为数量。</p><p lang="en">Filters crop ID (carrot, not garden_carrot); event.object is the object ID, event.slot the planting slot, event.amount the quantity.</p></article><article><h3>when water [any|cropId] … end</h3><p lang="zh">按作物编号（如carrot，不是garden_carrot）匹配；event.object为物体编号、event.slot为种植位编号、event.amount为数量。</p><p lang="en">Filters crop ID (carrot, not garden_carrot); event.object is the object ID, event.slot the planting slot, event.amount the quantity.</p></article><article><h3>when harvest [any|cropId] … end</h3><p lang="zh">按作物编号（如carrot，不是garden_carrot）匹配；event.object为物体编号、event.slot为种植位编号、event.amount为数量。</p><p lang="en">Filters crop ID (carrot, not garden_carrot); event.object is the object ID, event.slot the planting slot, event.amount the quantity.</p></article><article><h3>when cook [any|recipeId] … end</h3><p lang="zh">按料理食谱编号匹配；event.object/slot/amount为物体、位置和数量。</p><p lang="en">Filters cooking recipe ID; event.object/slot/amount supply object, slot and quantity.</p></article></section><section id="runtime-details"><h2>Execution, limits &amp; unsupported features / 运行规则、限制与不支持项</h2><article><h3>128 operations ≠ 128 lines</h3><p lang="zh">一次事件分发中所有匹配的when块共用128次预算。每条执行指令、每个表达式节点、每次函数调用均计数；循环体每轮重复计数。16次循环内包含多个表达式可能超限，不是写满128行才超限。超限中止并记录行号。repeat只接受0–16整数；块嵌套最多7层（包含外层when/function），表达式长度2000字符、256个Token、解析深度32。</p><p lang="en">All matching when blocks in one event dispatch share 128 operations. Every executed command, expression node and function call counts; loops pay again on each iteration. A 16-iteration loop with several expressions can exceed it well below 128 lines. Exceeding it aborts with a line number. repeat requires an integer 0–16. Maximum 7 open blocks including when/function; expressions: 2000 characters, 256 tokens, parser depth 32.</p></article><article><h3>Definition, item &amp; UI limits</h3><p lang="zh">整个脚本最多16000字符、32个when事件块、32个函数；不是21个事件块上限。item最多128种，名称每语种80字符；recipe最多64种，loot最多32张，数量/权重1–999999整数；craft/roll次数1–16。物品堆叠最多999999，give饱和到上限，take不足报错；制作和抽取先校验整批物品变化，不能部分扣材料。每人每图最多6面板、40个UI元素（含面板）、8个任务；选项最多30个且值唯一。</p><p lang="en">Whole source: 16000 characters, 32 when blocks, 32 functions (21 is the number of event types, not the handler limit). Up to 128 item types with 80-character names per language, 64 recipes, 32 loot tables; quantities/weights integer 1–999999; craft/roll counts 1–16. Item stacks cap at 999999; give saturates, take rejects shortages. Craft/roll validate the entire batch before committing balances. Per player/map: 6 panels, 40 UI elements including panels, 8 tasks; up to 30 unique select options.</p></article><article><h3>Effects, sound &amp; positional bounds</h3><p lang="zh">effect和sound：X/Z在±10000内、Y在0–500内；这不是传送或移动物体可以越出地图的许可。所有位置动作仍受实际边界和碰撞检查；传送和检查点额外要求安全落脚地面，不要把这些规则误当成所有指令都相同。物体/NPC编号必须先在编辑器中放置，不是代码创建；示例中的gate/door按需替换为实际编号。</p><p lang="en">effect/sound X/Z: ±10000, Y: 0–500. These bounds do not permit teleports or object moves outside the map. Position actions still validate real boundaries/collision; teleport/checkpoint additionally require a safe surface. Do not assume all positional commands have identical validation. Place referenced objects/NPCs in the editor first; replace example gate/door IDs with real IDs.</p></article><article><h3>Validation vs runtime errors</h3><p lang="zh">编译检查验证语法、参数数目、已声明物品与函数引用；不会保证实际坐标安全、物体存在、UI父面板已执行创建、库存够用。运行错误标出源行并中止当前分发，日志最多100条，短时间重复错误可能合并。不要把脚本当作通用事务：先提交的输入、之前的事件或已经发生的外部动作不保证回滚。</p><p lang="en">Compile checks validate grammar, arity, declared item references and function references. They do not guarantee safe coordinates, existing objects, an already-created UI parent or sufficient inventory. Runtime errors include source lines and abort the dispatch; up to 100 log records, with rapid duplicates suppressed. Scripts are not general transactions: previously submitted inputs, earlier events or external side effects are not guaranteed to roll back.</p></article><article><h3>Shared state, reconnect &amp; event timing</h3><p lang="zh">let为访问期间变量，函数内为局部；save/set为个人本图持久变量，shared/addshared为全图持久变量。重连保留当前访问状态，真正退出清理访问变量、UI和本图属性；不会清空个人持久变量、共享变量或本图物品。事件非实时逐帧脚本；timer/zone/phase受心跳检查，阶段变化不应假设同步递归触发下一个when。join中的shared初始化会在每次新访问覆盖全图值，首次初始化应显式判断。</p><p lang="en">let is visit-local (function-local inside a function); save/set persist per player/map; shared/addshared persist for the map. Reconnection retains visit state; actually leaving clears visit variables, UI and map modifiers, not persistent variables/shared state/map items. timer/zone/phase run on heartbeat checks, not per-frame precision; phase changes do not imply synchronous recursive dispatch. shared initialization in join overwrites map-wide state on every new visit; guard first-time initialization explicitly.</p></article><article><h3>Unsupported / forbidden</h3><p lang="zh">MapScript不是JavaScript、SQL或Arduino。不支持数组、对象字面量、for/while、异步、await、导入、浏览器DOM、HTML注入、网络请求、文件/系统访问或外部音频URL。不能修改官方地图、经验、装备、正常背包或其他玩家账号，不支持自定义服务端代码和突破地图等级、碰撞、奖励与权限校验。光线机关由编辑器组件配置，不存在beamcast等未列出的指令。</p><p lang="en">MapScript is not JavaScript, SQL or Arduino. No arrays/object literals, for/while, async/await/import, browser DOM, HTML injection, network/file/system access or external audio URLs. It cannot modify official maps, XP, gear, normal inventory or other accounts, run custom server code, or bypass tier/collision/reward/permission checks. Configure light puzzles with editor components; commands such as beamcast are not supported.</p></article></section></main></div><textarea id="full-source" hidden>ASTRIFT — Full MapScript Reference / 完整语法参考
+Authoritative syntax: ancient-map-script.ts, ancient-map-gameplay.ts, ancient-map-expressions.ts, ancient-map-runtime.ts and AncientWorld event dispatch.
+21 event types; 22 gameplay extension commands. This is MapScript, not JavaScript. All Copy example programs compile independently; editor objects and safe map positions are environmental prerequisites.
+全部21种事件、22条扩展指令。复制示例是独立可编译的MapScript；物体和安全坐标仍依赖实际编辑器场景。
+
+COMMAND SIGNATURES / 全部参数顺序
+[] = optional, | = alternatives, ... = repetition; do not paste notation literally. / []可选、|择一、...重复，不照抄说明符号。
+item id &quot;中文&quot; &quot;English&quot;
+recipe id outputItem quantity ingredientItem quantity ...
+loot id item quantity weight ...
+when event arguments ... / end
+function name [parameter ...] / end
+let name expression
+save name expression
+set name expression
+add name expression
+shared name expression
+addshared name expression
+if expression / else if expression / else / end
+repeat expression / end
+call functionName [expression ...] [-&gt; resultName]
+return [expression]
+give itemId quantity
+take itemId quantity
+message &quot;中文&quot; &quot;English&quot;
+teleport X feetY Z
+heal amount
+spawn kind level X feetY Z
+show objectId
+hide objectId
+open objectId
+close objectId
+move objectId X Y Z
+task id &quot;中文&quot; &quot;English&quot;
+complete id
+untask id
+panel id X% Y% width% height% &quot;中文&quot; &quot;English&quot;
+text id panelId &quot;中文&quot; &quot;English&quot;
+button id panelId &quot;中文&quot; &quot;English&quot;
+uishow id
+uihide id
+uiremove id
+checkpoint X feetY Z
+clearcheckpoint
+deathitems keep|clear
+deathloss itemId count
+effect id kind X Y Z seconds
+stopeffect id
+sound id kind X Y Z volume pitch seconds
+stopsound id
+sky &quot;#RRGGBB&quot;
+fog &quot;#RRGGBB&quot; density
+environmentreset
+round phaseId seconds
+stage number
+nextstage
+resetround
+stat speed|jump|health|damage value
+resetstats
+craft recipeId count
+roll lootId count
+input id panelId text|number|check|select &quot;中文&quot; &quot;English&quot; default
+option inputId value &quot;中文&quot; &quot;English&quot;
+progress id panelId value maximum &quot;中文&quot; &quot;English&quot;
+
+## Light puzzles / 光线反射机关
+
+Light emitter → Mirror → Light receiver → Light gate
+ZH: 在地图编辑器「模型 → 交互道具」点击「放置完整反射机关」，在空地放下4件联动道具。试玩时对准镜子按交互键，每次旋转45°。接收器亮绿后打开关联机关门，光移开后关闭；门下有人时会等待让开再关闭。也可分别放置组件，选中接收器，在属性中选择关联机关门。光源的发光面决定射出方向，组件中心高度应对齐。真实墙壁会挡光；普通装饰壁镜不参与机关。
+EN: In the map editor: Models → Interactive → Place complete light puzzle, then click open ground to place 4 linked objects. Aim at the mirror and use Interact to rotate 45°. The receiver turns green and opens its linked gate when lit, and closes when unlit; occupied gates wait for players to clear them. You can also place components separately and link a receiver to a gate in its properties. Aim the emitter using its luminous face and align component center heights. Walls block beams; decorative wall mirrors are not puzzle mirrors.
+
+## Furniture, gardening &amp; cooking / 家具、种植与料理
+
+when sit / stand / lie / plant / water / harvest / cook [any|id]
+ZH: 准星对准家具按交互键：坐下、躺下、种植或做饭。移动、跳跃或再次交互起身；床不会回血。温室每个位置独立种植，种子免费，成熟作物由本图玩家共享收获；只有种植者或图主能清除。食材和料理在背包「本图物品」，不同地图隔离。料理可在灶台或背包食用，恢复比例生命，共用15秒食用间隔。断线不会重置生长或重复给料理。
+EN: Aim at furniture and use Interact to sit, lie down, plant or cook. Move, jump or interact again to stand. Beds do not heal. Greenhouse slots grow independently with free seeds; ripe crops can be harvested by map players. Only the planter or owner can clear crops. Ingredients and meals stay in Inventory → Map items and are isolated between maps. Eat at a station or from the inventory; meals heal a percentage of HP and share a 15s interval. Reconnecting preserves growth without duplicating meals.
+MapScript example / 完整示例:
+```mapscript
+when harvest any
+  message &quot;收获成功！去灶台做饭吧。&quot; &quot;Harvested! Visit a stove to cook.&quot;
+end
+```
+
+garden_&lt;crop&gt; / meal_&lt;recipe&gt;
+ZH: 内置食材ID：garden_carrot、garden_tomato、garden_potato、garden_wheat、garden_cabbage、garden_pumpkin、garden_mushroom、garden_herb、garden_strawberry、garden_sunflower、garden_mint、garden_rice。料理ID：meal_salad、meal_roastedPotato、meal_stew、meal_porridge、meal_berryTart、meal_tea、meal_mushroomSoup、meal_pumpkinSoup、meal_sunflowerSnack。要在代码中 give/take 或 NPC 交易使用它们，先声明同名 item。sit/stand/lie 按物体ID匹配，plant/water/harvest 按作物ID，cook按食谱ID匹配；event.object 是物体ID，event.slot 是种植位ID，event.amount 是数量。
+EN: Built-in crop IDs: garden_carrot, garden_tomato, garden_potato, garden_wheat, garden_cabbage, garden_pumpkin, garden_mushroom, garden_herb, garden_strawberry, garden_sunflower, garden_mint, garden_rice. Meal IDs: meal_salad, meal_roastedPotato, meal_stew, meal_porridge, meal_berryTart, meal_tea, meal_mushroomSoup, meal_pumpkinSoup, meal_sunflowerSnack. Declare an item with the same ID before using it in give/take or NPC trades. sit/stand/lie match an object ID; plant/water/harvest match a crop ID; cook matches a recipe ID. event.object is the object ID, event.slot the planting slot and event.amount the quantity.
+MapScript example / 完整示例:
+```mapscript
+item garden_carrot &quot;胡萝卜&quot; &quot;Carrot&quot;
+when harvest carrot
+  add carrotsPicked event.amount
+end
+```
+
+## Start &amp; examples / 入门与示例
+
+MapScript
+ZH: 代码只作用于当前社区地图，不能执行 JavaScript、访问网络或修改正常世界背包。编辑器中先检查，再应用；应用后自动保存，公开更新仍需提交审核。除了 item、recipe、loot、function、when 定义，指令要写在 when 或 function 块内，每个块以 end 结束。
+EN: Code affects only this community map. It cannot run JavaScript, access the network, or change the normal-world inventory. Check then Apply in the editor; changes autosave. Public updates still require review. Apart from item/recipe/loot/function/when definitions, put commands inside when or function blocks, ending each block with end.
+MapScript example / 完整示例:
+```mapscript
+item coin &quot;铜币&quot; &quot;Coin&quot;
+when join
+  let clicks 0
+  panel dashboard 4 22 30 35 &quot;本图信息&quot; &quot;Map status&quot;
+  text stats dashboard &quot;血量：{player.hp}/{player.maxhp}\n点击：{clicks}&quot; &quot;HP: {player.hp}/{player.maxhp}\nClicks: {clicks}&quot;
+  button reward dashboard &quot;领取本图铜币&quot; &quot;Claim map coin&quot;
+end
+when button reward
+  add clicks 1
+  give coin 1
+  message &quot;获得1枚本图铜币&quot; &quot;Received 1 map coin&quot;
+end
+```
+
+## Events / 事件
+
+when join … end
+ZH: 每次真正进入地图时执行；重连不会重新触发。
+EN: Runs once per map visit; reconnect does not run it again.
+MapScript example / 完整示例:
+```mapscript
+when join
+  message &quot;欢迎&quot; &quot;Welcome&quot;
+end
+```
+
+when kill any | kind … end
+ZH: 击杀任意怪物或指定种类时执行。kind 使用怪物 ID，例如 grox。
+EN: Runs after a kill, optionally filtered by monster ID, such as grox.
+MapScript example / 完整示例:
+```mapscript
+when kill any
+  add kills 1
+end
+```
+
+when npc any | id … end
+ZH: 与指定 NPC 完成对话时执行，也可用 any。
+EN: Runs when completing an NPC dialogue; optionally filter by NPC ID.
+MapScript example / 完整示例:
+```mapscript
+when npc any
+  message &quot;交谈结束&quot; &quot;Dialogue complete&quot;
+end
+```
+
+when timer seconds … end
+ZH: 在线时检查，间隔1–3600秒；不是离线计时器。
+EN: Checked while online, at intervals of 1–3600 seconds; not an offline timer.
+MapScript example / 完整示例:
+```mapscript
+when timer 2
+  add seconds 2
+end
+```
+
+when zone X Z radius … end
+ZH: 进入圆形区域时执行，离开后再次进入可以重新触发。
+EN: Runs on entering a circular zone; leaving and reentering can trigger it again.
+MapScript example / 完整示例:
+```mapscript
+when zone 10 20 5
+  message &quot;进入广场&quot; &quot;Entered the square&quot;
+end
+```
+
+when button id … end
+ZH: 只能由当前可见地图 UI 按钮触发，在服务器执行这些指令。按钮操作有频率限制。
+EN: Only a currently visible map UI button can trigger it. Commands execute on the server, with click rate limits.
+MapScript example / 完整示例:
+```mapscript
+when join
+  panel dashboard 5 20 35 35 &quot;控制台&quot; &quot;Control Panel&quot;
+  button home dashboard &quot;回出生点&quot; &quot;Return to spawn&quot;
+end
+
+when button home
+  teleport 0 0 0
+end
+```
+
+## Text, live data &amp; buttons / 文字、数据与按钮 UI
+
+panel id X% Y% width% height% &quot;中文标题&quot; &quot;English title&quot;
+ZH: 坐标从屏幕左上角算，尺寸和位置用0–100百分比，面板必须完整在屏幕内，最小5×5。面板不自动附带关闭按钮，可由作者通过按钮事件调用 uihide 或 uiremove。
+EN: Coordinates start at the top left, using percentages 0–100. Panels must fit within the screen; minimum 5×5. Panels do not automatically include close buttons. Authors can use button events with uihide or uiremove.
+MapScript example / 完整示例:
+```mapscript
+when join
+  panel welcome 5 5 90 90 &quot;欢迎&quot; &quot;Welcome&quot;
+end
+```
+
+text id panelId &quot;中文&quot; &quot;English&quot;
+ZH: 面板内添加文字。普通文本是静态的；{player.hp}、{item.coin}、{shared.score}、{变量}会随着服务器同步自动刷新，不必反复重建面板。换行写成\n。
+EN: Adds text inside a panel. Plain text is static. {player.hp}, {item.coin}, {shared.score}, and {variable} refresh with server synchronization; rebuilding the panel is unnecessary. Use \n for line breaks.
+MapScript example / 完整示例:
+```mapscript
+when join
+  panel dashboard 5 20 35 35 &quot;控制台&quot; &quot;Control Panel&quot;
+  text health dashboard &quot;生命：{player.hp}&quot; &quot;HP: {player.hp}&quot;
+end
+```
+
+button id panelId &quot;中文&quot; &quot;English&quot;
+ZH: 添加按钮，再写 when button 同一ID 定义点击效果。内容只能是文字，不能注入 HTML。
+EN: Adds a button. Define its action with when button using the same ID. Content is plain text; HTML cannot be injected.
+MapScript example / 完整示例:
+```mapscript
+when join
+  panel dashboard 5 20 35 35 &quot;控制台&quot; &quot;Control Panel&quot;
+  button home dashboard &quot;回出生点&quot; &quot;Return to spawn&quot;
+end
+
+when button home
+  teleport 0 0 0
+end
+```
+
+uishow id / uihide id / uiremove id
+ZH: 显示、隐藏或移除一个面板或控件。移除面板会一起移除内部控件。隐藏后可用 uishow 重新显示。
+EN: Show, hide, or remove a panel/widget. Removing a panel also removes its children. Use uishow to display a hidden panel again.
+MapScript example / 完整示例:
+```mapscript
+when join
+  panel dashboard 5 20 35 35 &quot;控制台&quot; &quot;Control Panel&quot;
+  button done dashboard &quot;隐藏面板&quot; &quot;Hide panel&quot;
+end
+when button done
+  uihide dashboard
+end
+when key KeyG
+  uishow dashboard
+end
+```
+
+UI limits
+ZH: 每人每图最多6个面板、40个控件（含面板）。标题/按钮每种语言最多120字符，正文1000字符。UI按玩家隔离，重连保留，真正退出地图清空。
+EN: At most 6 panels and 40 elements including panels per player/map. Titles/buttons: 120 characters per language; text: 1000. UI is per player, survives reconnect, and resets on leaving.
+
+## Variables &amp; live data / 变量与实时数据
+
+let name expression
+ZH: 普通变量：真正退出地图时重置，断线重连保留。函数内 let 是函数局部变量。
+EN: Visit variable: resets on leaving, survives reconnect. Inside functions, let is local.
+MapScript example / 完整示例:
+```mapscript
+when join
+  let score 0
+end
+```
+
+save name expression / set name expression
+ZH: 按玩家、地图保存，退出和重连后仍保留。set 是兼容旧代码的 save。
+EN: Persistent per player/map; survives visits and reconnects. set is a legacy alias of save.
+MapScript example / 完整示例:
+```mapscript
+when join
+  save visits (visits + 1)
+end
+```
+
+add name expression
+ZH: 增加已有变量；字符串会拼接，未定义数值默认0。
+EN: Adds to a variable; strings concatenate. Undefined numeric variables default to 0.
+MapScript example / 完整示例:
+```mapscript
+when join
+  add score 1
+end
+```
+
+shared name expression / addshared name expression
+ZH: 地图全体玩家共享并永久保存。用 shared.name 读取。
+EN: Persistent shared map variable. Read with shared.name.
+MapScript example / 完整示例:
+```mapscript
+when join
+  shared gate 0
+  addshared score 1
+end
+```
+
+player.hp / maxhp / x / y / z / level / name / map
+ZH: 读取服务器确认的玩家属性。player.y 为脚底高度。只读，不能直接赋值。
+EN: Read authoritative player properties. player.y is foot height. These values are read-only.
+MapScript example / 完整示例:
+```mapscript
+when join
+  panel dashboard 5 20 35 35 &quot;控制台&quot; &quot;Control Panel&quot;
+  text position dashboard &quot;坐标：{player.x}, {player.y}, {player.z}&quot; &quot;Position: {player.x}, {player.y}, {player.z}&quot;
+end
+```
+
+item.id / {variable} / $variable
+ZH: item.id 读取本图物品数量。表达式可以直接写变量名或 $变量；字符串里用{变量}。
+EN: item.id reads map-only item quantity. Expressions accept bare variable names or $variable; templates use {variable}.
+MapScript example / 完整示例:
+```mapscript
+item coin &quot;铜币&quot; &quot;Coin&quot;
+when join
+  message &quot;铜币：{item.coin}&quot; &quot;Coins: {item.coin}&quot;
+end
+```
+
+## Logic, functions &amp; math / 判断、函数与计算
+
+if expression / else if expression / else / end
+ZH: 支持嵌套判断；每个 if 都需要 end。
+EN: Nested conditions are supported. Every if needs end.
+MapScript example / 完整示例:
+```mapscript
+item coin &quot;铜币&quot; &quot;Coin&quot;
+when join
+  if item.coin &gt;= 3
+    take coin 3
+  else
+    message &quot;铜币不足&quot; &quot;Not enough coins&quot;
+  end
+end
+```
+
+repeat count … end
+ZH: 重复0–16次；不能写无限循环。
+EN: Repeats 0–16 times. Infinite loops are unavailable.
+MapScript example / 完整示例:
+```mapscript
+when join
+  repeat 3
+    add score 1
+  end
+end
+```
+
+function name parameter … end / call name arguments -&gt; result / return expression
+ZH: 函数写在事件块外，最多8个参数。call 的返回值变量是当前作用域普通变量。
+EN: Define functions outside events, with at most 8 parameters. call stores its return value in the current local/visit scope.
+MapScript example / 完整示例:
+```mapscript
+function twice amount
+  return amount * 2
+end
+when join
+  call twice 3 -&gt; result
+end
+```
+
++ - * / % / == != &gt; &gt;= &lt; &lt;= / and or not
+ZH: 支持四则、取余、比较与逻辑。多参数指令中的复合表达式用括号包住；文字用双引号。
+EN: Arithmetic, remainder, comparisons and logic. Wrap compound expressions in parentheses in multi-argument commands. Quote text.
+MapScript example / 完整示例:
+```mapscript
+when join
+  teleport (player.x + 2) player.y player.z
+end
+```
+
+random(min,max), min, max, abs, floor, ceil, round, clamp(value,min,max), len(text)
+ZH: random 返回包含两端的随机整数。len 计算文字长度。除零等错误会标出代码行。
+EN: random returns an integer including both endpoints. len counts text characters. Errors such as division by zero report the source line.
+MapScript example / 完整示例:
+```mapscript
+when join
+  let roll random(1,10)
+  let safe clamp(roll,2,8)
+end
+```
+
+## Items, messages &amp; tasks / 物品、消息与任务
+
+item id &quot;中文&quot; &quot;English&quot;
+ZH: 在所有事件、函数外定义本图物品。最多128种。
+EN: Define a map-only item outside events/functions. At most 128 item types.
+MapScript example / 完整示例:
+```mapscript
+item coin &quot;铜币&quot; &quot;Coin&quot;
+```
+
+give itemId quantity / take itemId quantity
+ZH: 获得或交出本图物品，数量为0–999999整数。不影响普通世界，物品不足会报错。
+EN: Give/take map-only items, with integer quantities 0–999999. Does not affect the normal world. Insufficient items produce an error.
+MapScript example / 完整示例:
+```mapscript
+item coin &quot;铜币&quot; &quot;Coin&quot;
+when join
+  give coin 1
+end
+```
+
+message &quot;中文&quot; &quot;English&quot;
+ZH: 给当前玩家显示一条消息，支持{变量}。
+EN: Shows a message to the current player. Supports {variable} templates.
+MapScript example / 完整示例:
+```mapscript
+when join
+  message &quot;你好，{player.name}&quot; &quot;Hello, {player.name}&quot;
+end
+```
+
+task id &quot;中文&quot; &quot;English&quot; / complete id / untask id
+ZH: 添加实时任务文字、标记完成或移除。最多8条，标题每种语言最多300字符。
+EN: Add a live task title, mark complete, or remove. At most 8 tasks; 300 characters per language.
+MapScript example / 完整示例:
+```mapscript
+when join
+  task hunt &quot;击杀：{kills}&quot; &quot;Kills: {kills}&quot;
+  complete hunt
+  untask hunt
+end
+```
+
+## Players, monsters &amp; objects / 玩家、怪物与物体
+
+teleport X feetY Z
+ZH: 传送到本图安全位置，必须在边界内、站得住且没有被物体挡住。
+EN: Teleport to a safe location in this map, inside its boundary, on a surface, without intersecting objects.
+MapScript example / 完整示例:
+```mapscript
+when join
+  teleport 0 0 0
+end
+```
+
+heal amount
+ZH: 恢复当前玩家生命，不超过上限；有效数值0–1000000000。
+EN: Heals the current player up to max HP; valid range 0–1000000000.
+MapScript example / 完整示例:
+```mapscript
+when join
+  heal 20
+end
+```
+
+spawn kind level X feetY Z
+ZH: 生成本图临时怪物，检查合法怪物种类、地图等级上限、边界与碰撞；当前指令并无固定16只临时怪上限，不能将旧文档的数值当作运行保证；5分钟后清理，不提供正常世界奖励。
+EN: Spawns a temporary map monster, validating kind, tier level limits, boundary and collision; the current command has no fixed cap of 16 temporary monsters, so the old documented cap is not a runtime guarantee. Removed after 5 minutes; no normal-world rewards.
+MapScript example / 完整示例:
+```mapscript
+when join
+  spawn grox 5 15 0 15
+end
+```
+
+show objectId / hide objectId / open objectId / close objectId
+ZH: 控制物体；hide取消碰撞，show恢复；open旋转90度并取消碰撞，close恢复。不能把玩家夹在新位置内。
+EN: Controls an object. hide disables collision; show restores it. open turns 90° and disables collision; close restores it. Changes cannot trap players.
+MapScript example / 完整示例:
+```mapscript
+# Place an object with ID door in the editor first.
+when join
+  hide door
+  show door
+  open door
+  close door
+end
+```
+
+move objectId X Y Z
+ZH: 移动已放置物体，仍受地图边界和安全检查约束。
+EN: Moves a placed object, subject to map boundary and safety checks.
+MapScript example / 完整示例:
+```mapscript
+when join
+  move door 10 0 20
+end
+```
+
+## NPCs, saving &amp; publishing / NPC、保存与发布
+
+NPC editor
+ZH: 所有等级地图可放最多32个 NPC，每人1–10轮中英文对话。交易只能用当前 Code 的 item 物品。NPC 不在当前对话范围时无法远程交易。
+EN: Maps of every tier support up to 32 NPCs with 1–10 bilingual dialogue rounds. Trades use items defined by the current Code. Players must be near the NPC.
+
+Download / Upload / Preview
+ZH: Code、NPC、物品定义和 UI 指令随地图下载/上传保留。试玩使用当前草稿，公开版本只有审核通过后才更新；变量和UI运行状态不属于地图模板。
+EN: Code, NPCs, item definitions and UI commands are retained in map downloads/uploads. Preview uses the draft; published changes require approval. Runtime variables/UI state are not map templates.
+
+## Errors &amp; limits / 错误与限制
+
+Check code / Runtime error log
+ZH: 代码框下可以检查语法；运行错误记录会显示玩家、事件、时间和行号。错误指令不会放开正常世界限制。
+EN: Check code below the editor for syntax validation. Runtime logs include player, event, time and line number. Errors never unlock normal-world access.
+
+Limits
+ZH: 代码最多16000字符、32个事件、32个函数，嵌套块深度7、函数调用深度8、每次事件128次操作。过量循环会中止并报错。
+EN: Code: 16000 characters, 32 events, 32 functions; block depth 7, function-call depth 8, 128 operations per event. Excessive execution stops with an error.
+
+## Interaction &amp; combat events / 交互与战斗事件
+
+when interact objectId
+ZH: 距离物体7米内按交互键（默认F）；服务器检查距离和遮挡。objectId 使用编辑器物体编号。
+EN: Use Interact (default F) within 7m of this object; the server validates range and visibility. Use the editor object ID.
+MapScript example / 完整示例:
+```mapscript
+when interact gate
+ message &quot;碰到了机关&quot; &quot;Mechanism activated&quot;
+end
+```
+
+when key KeyG
+ZH: 可用G/H/J/K/L/O/P/U/V/B/N/T，不抢占移动和技能键。屏幕也显示对应按钮供移动端点击；每人约0.3秒最多一次。
+EN: Available keys: G/H/J/K/L/O/P/U/V/B/N/T. Matching touch buttons appear. Limited to approximately one action per 0.3s.
+MapScript example / 完整示例:
+```mapscript
+when key KeyG
+ message &quot;地图动作&quot; &quot;Map action&quot;
+end
+```
+
+when leavezone X Z radius
+ZH: 离开区域时触发；zone 在进入时触发。重连保留区域状态。
+EN: Triggers when leaving a region; zone triggers when entering. Region state survives reconnects.
+MapScript example / 完整示例:
+```mapscript
+when leavezone 0 0 5
+ message &quot;离开安全区&quot; &quot;Leaving safe area&quot;
+end
+```
+
+when hurt / death / respawn
+ZH: 由服务器真实受击、死亡和复活触发。hurt/death 可读取 event.amount 和 event.source（monster/player/environment）。死亡事件不会自动复活玩家。
+EN: Triggered by authoritative damage, death and respawn. hurt/death expose event.amount and event.source (monster/player/environment). Death scripts do not automatically revive players.
+MapScript example / 完整示例:
+```mapscript
+when hurt
+ let lastDamage event.amount
+end
+when death
+ message &quot;你倒下了&quot; &quot;You have fallen&quot;
+end
+when respawn
+ message &quot;已复活&quot; &quot;Respawned&quot;
+end
+```
+
+## Checkpoints &amp; death rules / 检查点与死亡规则
+
+checkpoint X Y Z / clearcheckpoint
+ZH: Y为脚下高度，必须是地图内安全落脚点。死亡后按正常复活按钮回到检查点；被删掉或被挡住时回到出生点。检查点按玩家和地图保存。
+EN: Y is feet height and must be a safe surface inside the map. Normal respawn returns here; invalid checkpoints fall back to spawn. Stored per player/map.
+MapScript example / 完整示例:
+```mapscript
+when zone 0 10 3
+ checkpoint 0 0 10
+end
+```
+
+deathitems keep|clear / deathloss itemId count
+ZH: 默认保留本图物品。clear 清空；keep 可搭配 deathloss 扣指定数量，扣到0为止，每次死亡仅结算一次。不会扣正常世界物品。
+EN: Map items are kept by default. clear removes them; keep can use deathloss for fixed deductions, clamped at zero, once per death. Normal-world items are unaffected.
+MapScript example / 完整示例:
+```mapscript
+item coin &quot;铜币&quot; &quot;Coin&quot;
+when join
+ deathitems keep
+ deathloss coin 2
+end
+```
+
+## Scene, effects &amp; sound / 场景、特效与音效
+
+effect id kind X Y Z seconds
+ZH: kind 为 flash/beam/ring/sparks；持续0.1–30秒，同图共享，最多16个同时存在。同编号会替换旧特效。
+EN: kind: flash/beam/ring/sparks. Duration 0.1–30s, shared in this map, maximum 16 active. Reusing an ID replaces the effect.
+MapScript example / 完整示例:
+```mapscript
+when key KeyG
+ effect beacon beam 0 0 0 3
+end
+```
+
+sound id kind X Y Z volume pitch seconds
+ZH: 内置合成音：chime/bell/rumble/wind/danger。音量0–1，音高0.25–4，时长0.1–20秒，最多8个；按距离衰减，浏览器首次交互后才能播放。禁止外部音频网址。
+EN: Built-in synthesized chime/bell/rumble/wind/danger. Volume 0–1, pitch 0.25–4, duration 0.1–20s; up to 8, distance-attenuated. Browser interaction is required before playback. External audio URLs are not allowed.
+MapScript example / 完整示例:
+```mapscript
+when key KeyH
+ sound bell bell 0 0 0 0.6 1 2
+end
+```
+
+stopeffect id / stopsound id
+ZH: 提前结束指定场景特效或音效。退出地图自动清理。
+EN: Stops an effect/sound early. Leaving cleans up automatically.
+MapScript example / 完整示例:
+```mapscript
+when key KeyJ
+ stopeffect beacon
+ stopsound bell
+end
+```
+
+sky &quot;#RRGGBB&quot; / fog &quot;#RRGGBB&quot; density / environmentreset
+ZH: 共享天空色与雾色，雾密度0–0.08；environmentreset 恢复地图本来的环境。
+EN: Shared sky/fog colors, fog density 0–0.08. environmentreset restores the original map environment.
+MapScript example / 完整示例:
+```mapscript
+when join
+ sky &quot;#233449&quot;
+ fog &quot;#607080&quot; 0.008
+end
+```
+
+## Rounds, stages &amp; outcomes / 回合、阶段与胜负
+
+round phaseId seconds
+ZH: 共享回合状态；秒数0代表不自动结束。countdown 结束自动进入 active，其他有时限阶段结束进入 finished。win/lose 可用于胜负。顶部显示阶段与倒计时。
+EN: Shared round state. 0 means no automatic expiry. countdown advances to active; other timed phases expire into finished. Use win/lose for outcomes. A compact HUD shows stage/time.
+MapScript example / 完整示例:
+```mapscript
+when key KeyG
+ round countdown 5
+end
+when phase active
+ message &quot;开始！&quot; &quot;Go!&quot;
+end
+when phase finished
+ message &quot;结束&quot; &quot;Finished&quot;
+end
+```
+
+stage number / nextstage / resetround
+ZH: 阶段1–10000。resetround 回到 waiting/阶段1并清理本图特效音效；不删除存档变量或物品。round.number、round.stage、round.phase、round.remaining 可读取。phase 事件对每位玩家每次状态变更触发一次。
+EN: Stages 1–10000. resetround restores waiting/stage 1 and clears map effects/sounds; saved variables and items remain. Read round.number, round.stage, round.phase, round.remaining. Each phase transition triggers once per player.
+MapScript example / 完整示例:
+```mapscript
+when key KeyH
+ nextstage
+ round win 10
+end
+when key KeyJ
+ resetround
+end
+```
+
+## Map-only character stats / 本图角色属性
+
+stat speed|jump|health|damage value / resetstats
+ZH: speed是移速倍率0.25–3；jump是起跳速度倍率0.25–2；health是基础血量上限1–10亿（保留当前血量比例）；damage是造成伤害倍率0–10。只影响本人当前地图，重连保留，真正离开清空。resetstats 恢复默认。
+EN: speed: movement multiplier 0.25–3; jump: jump-velocity multiplier 0.25–2; health: base max HP 1–1 billion, preserving current HP ratio; damage: outgoing multiplier 0–10. Per player/current map; retained on reconnect, cleared on leaving. resetstats restores defaults.
+MapScript example / 完整示例:
+```mapscript
+when join
+ stat speed 1.2
+ stat jump 1.3
+ stat health 1000
+ stat damage 1.5
+end
+```
+
+## Inputs, choices &amp; progress / 输入、选择与进度条
+
+input id panelId text|number|check|select &quot;中文&quot; &quot;English&quot; default
+ZH: 输入控件存入 input.id。文本最多200个UTF-16码元；数字必须有限且在±10亿内；check 使用 true/false。select 的值必须匹配 option。button 点击同时提交同面板输入，服务器校验；输入改变触发 when input id。
+EN: Controls are read through input.id. Text up to 200 UTF-16 code units, finite numbers within ±1 billion, boolean check values. select values must match an option. Buttons submit their panel inputs; the server validates them. Changes trigger when input id.
+MapScript example / 完整示例:
+```mapscript
+when join
+ panel form 5 20 35 50 &quot;设置&quot; &quot;Settings&quot;
+ input nickname form text &quot;昵称&quot; &quot;Nickname&quot; &quot;Guest&quot;
+ input difficulty form select &quot;难度&quot; &quot;Difficulty&quot; &quot;easy&quot;
+ option difficulty &quot;easy&quot; &quot;简单&quot; &quot;Easy&quot;
+ option difficulty &quot;hard&quot; &quot;困难&quot; &quot;Hard&quot;
+ input ready form check &quot;准备&quot; &quot;Ready&quot; false
+ button apply form &quot;确认&quot; &quot;Apply&quot;
+end
+when button apply
+ message &quot;你好 {input.nickname}&quot; &quot;Hello {input.nickname}&quot;
+end
+when input ready
+ message &quot;准备状态已更新&quot; &quot;Ready state updated&quot;
+end
+```
+
+option inputId value &quot;中文&quot; &quot;English&quot;
+ZH: 给 select 添加选项，最多30个，值不能重复。
+EN: Adds a select option, up to 30 unique values.
+MapScript example / 完整示例:
+```mapscript
+when join
+ panel settings 5 20 30 40 &quot;设置&quot; &quot;Settings&quot;
+ input mode settings select &quot;模式&quot; &quot;Mode&quot; 1
+ option mode 1 &quot;普通&quot; &quot;Normal&quot;
+ option mode 2 &quot;困难&quot; &quot;Hard&quot;
+end
+```
+
+progress id panelId value maximum &quot;中文&quot; &quot;English&quot;
+ZH: value/maximum 可传数值或实时模板字符串，例如 &quot;{player.hp}&quot;。只显示进度，不直接改变量。所有面板仍由作者自行决定关闭/隐藏方式。
+EN: value/maximum accept numbers or live template strings such as &quot;{player.hp}&quot;. Display only. Authors decide how panels are hidden/closed.
+MapScript example / 完整示例:
+```mapscript
+when join
+ panel vitals 5 20 30 20 &quot;状态&quot; &quot;Vitals&quot;
+ progress health vitals &quot;{player.hp}&quot; &quot;{player.maxhp}&quot; &quot;生命&quot; &quot;Health&quot;
+end
+```
+
+## Crafting &amp; weighted loot / 制作配方与掉落表
+
+recipe id output quantity ingredient quantity ...
+ZH: 放在块外。最多64种配方，物品先用item声明。craft id count（1–16）在事件内执行；材料不足不会扣除，也不会部分制造。
+EN: Outside blocks, up to 64 recipes using declared map items. craft id count (1–16) executes inside events. Insufficient ingredients cause no partial consumption.
+MapScript example / 完整示例:
+```mapscript
+item ore &quot;矿石&quot; &quot;Ore&quot;
+item key &quot;钥匙&quot; &quot;Key&quot;
+recipe forge key 1 ore 3
+when join
+ give ore 6
+ panel forgeUI 5 20 30 25 &quot;制作&quot; &quot;Craft&quot;
+ button make forgeUI &quot;制作钥匙&quot; &quot;Craft key&quot;
+end
+when button make
+ craft forge 1
+end
+```
+
+loot id item quantity weight ... / roll id count
+ZH: 块外定义最多32张表，权重为1–999999整数；roll 每次按权重抽一个结果，数量1–16。仅本图物品，作者自己用事件控制领取条件，不会改官方掉落顺序。
+EN: Up to 32 tables outside blocks, integer weights 1–999999. roll draws one weighted result per roll, count 1–16. Only map items; authors wire eligibility through events. Official spawns/drops are unchanged.
+MapScript example / 完整示例:
+```mapscript
+item coin &quot;铜币&quot; &quot;Coin&quot;
+item gem &quot;宝石&quot; &quot;Gem&quot;
+loot chest coin 5 90 gem 1 10
+when kill any
+ roll chest 1
+end
+```
+
+## Syntax &amp; expressions / 语法细节与表达式
+
+Identifiers / subtraction spacing
+ZH: 标识符1–32字符，英文字母开头，其后允许英文字母、数字、_、-；区分大小写，不允许constructor、prototype、__proto__。score-1可能被读成一个变量，减法请写score - 1；多参数指令中的复合表达式用括号分组。参数位置不能省略；文档中的[]、|、…是说明符号，不照抄。
+EN: Identifiers: 1–32 characters, starting with an ASCII letter, followed by ASCII letters/digits/_/-. Case-sensitive; constructor, prototype and __proto__ are forbidden. score-1 may be a single variable; write score - 1 for subtraction. Group compound arguments in parentheses. Do not omit positional arguments. [] / | / … in signatures are notation, not literal code.
+MapScript example / 完整示例:
+```mapscript
+when join
+  let score 10
+  let result score - 1
+  message &quot;结果：{result}&quot; &quot;Result: {result}&quot;
+end
+```
+
+number / string / boolean / # comment
+ZH: 数值包括小数与科学计数法（1e6），有限且在±1000000000内；字符串用JSON双引号及转义，最多1000个UTF-16码元；true/false为布尔值。未定义普通变量、物品或事件属性读为0；未知player属性报错。#只支持整行注释，不能跟在指令后；颜色字符串中的#不是注释。
+EN: Numbers include decimals and scientific notation (1e6), finite within ±1000000000. Strings use JSON double quotes/escapes, at most 1000 UTF-16 code units; booleans are true/false. Missing ordinary variables, items or event fields read as 0; unknown player fields throw. # comments occupy a whole line, not the end of a command; quoted # colors are not comments.
+MapScript example / 完整示例:
+```mapscript
+# A full-line comment
+when join
+  let million 1e6
+  let ready true
+  let label &quot;Map&quot;
+end
+```
+
+Operators, precedence &amp; short-circuit
+ZH: 优先级由高到低：一元+ - ! not；* / %；+ -；&gt; &gt;= &lt; &lt;=；== !=；and &amp;&amp;；or ||。同级左结合。逻辑短路并返回布尔值，按真假性判断（0和空串为假）；==/!=不转换类型；大小比较只接受同类型数值或字符串。+遇到字符串会拼接，其余算术要求数值；除以0或结果超范围报错。
+EN: Highest to lowest: unary + - ! not; * / %; + -; &gt; &gt;= &lt; &lt;=; == !=; and &amp;&amp;; or ||. Equal precedence is left-associative. Logic short-circuits to booleans; 0 and empty text are false. Equality is strict; ordering requires matching number/string types. + concatenates if either side is text; other arithmetic requires numbers. Division by zero or out-of-range results throw.
+MapScript example / 完整示例:
+```mapscript
+when join
+  let score 10
+  if score &gt; 0 &amp;&amp; !(score == 20)
+    message &quot;符合条件&quot; &quot;Condition met&quot;
+  end
+end
+```
+
+Function expressions / call / return
+ZH: 自定义函数可直接用于表达式，不必call；参数按值传入，数量必须一致，最多8个；可先调用后定义。函数内let和call返回变量为局部，return可提前退出，未return默认0。函数名不得与random/min/max/abs/floor/ceil/round/clamp/len重名；调用深度最多8。
+EN: Custom functions work directly in expressions; call is optional. Arguments are passed by value with exact arity, up to 8; forward definitions work. let and call results inside functions are local. return exits early; falling through returns 0. Names random/min/max/abs/floor/ceil/round/clamp/len are reserved; maximum call depth 8.
+MapScript example / 完整示例:
+```mapscript
+function twice amount
+  return amount * 2
+end
+when join
+  let result twice(10)
+  let bonus (twice(5) + 100)
+  message &quot;结果：{result}，奖励：{bonus}&quot; &quot;Result: {result}, bonus: {bonus}&quot;
+end
+```
+
+Built-in functions: exact arguments
+ZH: random(min,max)：两个整数，包含两端且max≥min；min/max：至少一个数值；abs/floor/ceil/round：恰好一个数值；clamp(value,min,max)：三个数值且max≥min；len(text)：一个字符串，按Unicode码点计数。函数调用和每个参数表达式都消耗预算。
+EN: random(min,max): two integers, inclusive, max≥min. min/max: at least one number. abs/floor/ceil/round: exactly one number. clamp(value,min,max): three numbers, max≥min. len(text): one string, counted by Unicode code points. Calls and every argument expression consume budget.
+
+items.id alias / live templates
+ZH: 脚本表达式和message模板支持item.id与items.id。实时UI和任务标题模板请使用item.id：它们当前不解析items.id，也不暴露event.*。$name与name可用于表达式，{name}与{$name}用于字符串插值。表达式中的双引号字符串不会自动插值；message和实时UI/任务文本按各自上下文插值。
+EN: Script expressions and message templates accept both item.id and items.id. Use item.id in live UI/task templates: these currently do not resolve items.id or expose event.*. Expressions accept name/$name; text templates accept {name}/{$name}. A quoted expression string is not automatically interpolated; message and live UI/tasks interpolate in their respective contexts.
+
+All read-only built-ins
+ZH: player.hp/maxhp/x/y/z/level/name/map；player.y是脚底高度。item.id（表达式还支持items.id）、shared.name、input.id；round.phase/stage/number/started/until/revision/remaining，started/until为毫秒时间戳，remaining为剩余整秒（向上取整）。缺失round/input/event字段返回0。事件属性仅在当前事件运行期间提供，见事件属性索引。不要定义与命名空间冲突的变量。
+EN: player.hp/maxhp/x/y/z/level/name/map; player.y is feet height. item.id (items.id also in expressions), shared.name, input.id. round.phase/stage/number/started/until/revision/remaining: started/until are millisecond timestamps; remaining rounds remaining seconds up. Missing round/input/event fields return 0. Event fields exist only during their event; see the event index. Avoid namespace-conflicting variable names.
+
+## All 21 events &amp; fields / 全部21种事件及属性
+
+when join … end
+ZH: 真正进入时执行，重连不重跑；无额外事件属性。
+EN: Runs on a real visit, not reconnection; no extra event properties.
+
+when kill any|kind … end
+ZH: 按怪物种类匹配；无 event.kind/event.level，不能凭空读取它们。
+EN: Filters monster kind; event.kind/event.level are not supplied.
+
+when npc any|id … end
+ZH: 按已完成对话的NPC编号匹配；无额外属性。
+EN: Filters the completed NPC dialogue ID; no extra properties.
+
+when timer seconds … end
+ZH: 整数1–3600秒；在线心跳检查，不保证精确频率，不补跑离线次数。
+EN: Integer 1–3600 seconds; online heartbeat checks, not precise scheduling or offline catch-up.
+
+when zone X Z radius … end
+ZH: X/Z为有限常量，半径&gt;0；按玩家水平位置进入圆区时触发。
+EN: Finite constant X/Z and radius &gt;0; triggers on entering the horizontal circle.
+
+when leavezone X Z radius … end
+ZH: 从已记录的区域内离开时触发；初次在区域外不会触发。
+EN: Triggers after leaving a previously recorded inside state, not initially standing outside.
+
+when button id … end
+ZH: 必须先创建该按钮及父面板且都可见；同面板输入先提交；event.value通常为空，不是按钮编号。
+EN: Create the visible button and parent first. Panel inputs are submitted first; event.value is normally empty, not the button ID.
+
+when interact objectId … end
+ZH: 精确匹配物体编号，any不是通配符；event.object和event.key均为该编号；水平7米、高差5米内且无遮挡。
+EN: Exact object ID; any is not a wildcard. event.object and event.key both contain the ID; within 7m horizontally, 5m vertically, with line of sight.
+
+when key KeyG … end
+ZH: 仅KeyG/KeyH/KeyJ/KeyK/KeyL/KeyO/KeyP/KeyU/KeyV/KeyB/KeyN/KeyT；event.key和event.object均为键码。
+EN: Only KeyG/KeyH/KeyJ/KeyK/KeyL/KeyO/KeyP/KeyU/KeyV/KeyB/KeyN/KeyT; event.key and event.object both hold the key code.
+
+when hurt … end
+ZH: event.amount为真实扣血量，event.source为monster/player/environment；不能读取未提供的攻击者编号。
+EN: event.amount is actual HP lost; event.source is monster/player/environment. No attacker ID is supplied.
+
+when death … end
+ZH: 同hurt的amount/source；不会自动复活，heal不能让死亡玩家复活。
+EN: Same amount/source as hurt; does not automatically revive, and heal cannot revive a dead player.
+
+when respawn … end
+ZH: 正常复活完成后执行；无额外属性。
+EN: Runs after normal respawn; no extra properties.
+
+when phase phaseId … end
+ZH: 精确阶段编号；读round.phase等，未提供event.phase。按每名玩家的阶段版本检查触发。
+EN: Exact phase ID; read round.phase, not event.phase. Checked per player against the phase revision.
+
+when input id … end
+ZH: 服务器提交并验证的输入改变后执行；event.value为该控件当前值，也可读input.id。
+EN: Runs after a validated input change; event.value is its current value, also readable as input.id.
+
+when sit [any|objectId] … end
+ZH: 可省略筛选或用any；按家具物体编号匹配；event.object为物体编号。
+EN: Optional filter or any; matches furniture object ID, supplied in event.object.
+
+when stand [any|objectId] … end
+ZH: 可省略筛选或用any；按家具物体编号匹配；event.object为物体编号。
+EN: Optional filter or any; matches furniture object ID, supplied in event.object.
+
+when lie [any|objectId] … end
+ZH: 可省略筛选或用any；按家具物体编号匹配；event.object为物体编号。
+EN: Optional filter or any; matches furniture object ID, supplied in event.object.
+
+when plant [any|cropId] … end
+ZH: 按作物编号（如carrot，不是garden_carrot）匹配；event.object为物体编号、event.slot为种植位编号、event.amount为数量。
+EN: Filters crop ID (carrot, not garden_carrot); event.object is the object ID, event.slot the planting slot, event.amount the quantity.
+
+when water [any|cropId] … end
+ZH: 按作物编号（如carrot，不是garden_carrot）匹配；event.object为物体编号、event.slot为种植位编号、event.amount为数量。
+EN: Filters crop ID (carrot, not garden_carrot); event.object is the object ID, event.slot the planting slot, event.amount the quantity.
+
+when harvest [any|cropId] … end
+ZH: 按作物编号（如carrot，不是garden_carrot）匹配；event.object为物体编号、event.slot为种植位编号、event.amount为数量。
+EN: Filters crop ID (carrot, not garden_carrot); event.object is the object ID, event.slot the planting slot, event.amount the quantity.
+
+when cook [any|recipeId] … end
+ZH: 按料理食谱编号匹配；event.object/slot/amount为物体、位置和数量。
+EN: Filters cooking recipe ID; event.object/slot/amount supply object, slot and quantity.
+
+## Execution, limits &amp; unsupported features / 运行规则、限制与不支持项
+
+128 operations ≠ 128 lines
+ZH: 一次事件分发中所有匹配的when块共用128次预算。每条执行指令、每个表达式节点、每次函数调用均计数；循环体每轮重复计数。16次循环内包含多个表达式可能超限，不是写满128行才超限。超限中止并记录行号。repeat只接受0–16整数；块嵌套最多7层（包含外层when/function），表达式长度2000字符、256个Token、解析深度32。
+EN: All matching when blocks in one event dispatch share 128 operations. Every executed command, expression node and function call counts; loops pay again on each iteration. A 16-iteration loop with several expressions can exceed it well below 128 lines. Exceeding it aborts with a line number. repeat requires an integer 0–16. Maximum 7 open blocks including when/function; expressions: 2000 characters, 256 tokens, parser depth 32.
+
+Definition, item &amp; UI limits
+ZH: 整个脚本最多16000字符、32个when事件块、32个函数；不是21个事件块上限。item最多128种，名称每语种80字符；recipe最多64种，loot最多32张，数量/权重1–999999整数；craft/roll次数1–16。物品堆叠最多999999，give饱和到上限，take不足报错；制作和抽取先校验整批物品变化，不能部分扣材料。每人每图最多6面板、40个UI元素（含面板）、8个任务；选项最多30个且值唯一。
+EN: Whole source: 16000 characters, 32 when blocks, 32 functions (21 is the number of event types, not the handler limit). Up to 128 item types with 80-character names per language, 64 recipes, 32 loot tables; quantities/weights integer 1–999999; craft/roll counts 1–16. Item stacks cap at 999999; give saturates, take rejects shortages. Craft/roll validate the entire batch before committing balances. Per player/map: 6 panels, 40 UI elements including panels, 8 tasks; up to 30 unique select options.
+
+Effects, sound &amp; positional bounds
+ZH: effect和sound：X/Z在±10000内、Y在0–500内；这不是传送或移动物体可以越出地图的许可。所有位置动作仍受实际边界和碰撞检查；传送和检查点额外要求安全落脚地面，不要把这些规则误当成所有指令都相同。物体/NPC编号必须先在编辑器中放置，不是代码创建；示例中的gate/door按需替换为实际编号。
+EN: effect/sound X/Z: ±10000, Y: 0–500. These bounds do not permit teleports or object moves outside the map. Position actions still validate real boundaries/collision; teleport/checkpoint additionally require a safe surface. Do not assume all positional commands have identical validation. Place referenced objects/NPCs in the editor first; replace example gate/door IDs with real IDs.
+
+Validation vs runtime errors
+ZH: 编译检查验证语法、参数数目、已声明物品与函数引用；不会保证实际坐标安全、物体存在、UI父面板已执行创建、库存够用。运行错误标出源行并中止当前分发，日志最多100条，短时间重复错误可能合并。不要把脚本当作通用事务：先提交的输入、之前的事件或已经发生的外部动作不保证回滚。
+EN: Compile checks validate grammar, arity, declared item references and function references. They do not guarantee safe coordinates, existing objects, an already-created UI parent or sufficient inventory. Runtime errors include source lines and abort the dispatch; up to 100 log records, with rapid duplicates suppressed. Scripts are not general transactions: previously submitted inputs, earlier events or external side effects are not guaranteed to roll back.
+
+Shared state, reconnect &amp; event timing
+ZH: let为访问期间变量，函数内为局部；save/set为个人本图持久变量，shared/addshared为全图持久变量。重连保留当前访问状态，真正退出清理访问变量、UI和本图属性；不会清空个人持久变量、共享变量或本图物品。事件非实时逐帧脚本；timer/zone/phase受心跳检查，阶段变化不应假设同步递归触发下一个when。join中的shared初始化会在每次新访问覆盖全图值，首次初始化应显式判断。
+EN: let is visit-local (function-local inside a function); save/set persist per player/map; shared/addshared persist for the map. Reconnection retains visit state; actually leaving clears visit variables, UI and map modifiers, not persistent variables/shared state/map items. timer/zone/phase run on heartbeat checks, not per-frame precision; phase changes do not imply synchronous recursive dispatch. shared initialization in join overwrites map-wide state on every new visit; guard first-time initialization explicitly.
+
+Unsupported / forbidden
+ZH: MapScript不是JavaScript、SQL或Arduino。不支持数组、对象字面量、for/while、异步、await、导入、浏览器DOM、HTML注入、网络请求、文件/系统访问或外部音频URL。不能修改官方地图、经验、装备、正常背包或其他玩家账号，不支持自定义服务端代码和突破地图等级、碰撞、奖励与权限校验。光线机关由编辑器组件配置，不存在beamcast等未列出的指令。
+EN: MapScript is not JavaScript, SQL or Arduino. No arrays/object literals, for/while, async/await/import, browser DOM, HTML injection, network/file/system access or external audio URLs. It cannot modify official maps, XP, gear, normal inventory or other accounts, run custom server code, or bypass tier/collision/reward/permission checks. Configure light puzzles with editor components; commands such as beamcast are not supported.
+</textarea><script type="module" src="/codehelp-full.js"></script></body></html>
