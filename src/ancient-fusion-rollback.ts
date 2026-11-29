@@ -5,7 +5,7 @@ import type {AncientProfile} from './ancient-rules';
 export function migrateFusionAdvancementProfiles(sql:SqlStorage,now:number){
  sql.exec('CREATE TABLE IF NOT EXISTS ancient_fusion_rollback_backups(name TEXT PRIMARY KEY,profile TEXT NOT NULL,appliedAt INTEGER NOT NULL)');
  let migrated=0;
- for(const row of sql.exec<{name:string;data:string}>("SELECT name,data FROM ancient_profiles WHERE json_type(data,'$.advancements')='object'").toArray()){
+ for(const row of sql.exec<{name:string;data:string}>("SELECT name,data FROM ancient_profiles WHERE json_type(data,'$.advancements.elementalist') IS NOT NULL OR json_type(data,'$.advancements.voidsword') IS NOT NULL OR json_type(data,'$.advancements.abyssal') IS NOT NULL OR json_type(data,'$.advancements.chrono') IS NOT NULL OR json_type(data,'$.advancements.necromancer') IS NOT NULL").toArray()){
   const p=JSON.parse(row.data) as AncientProfile;
   if(!retireFusionAdvancements(p))continue;
   sql.exec('INSERT OR IGNORE INTO ancient_fusion_rollback_backups VALUES(?,?,?)',row.name,row.data,now);
