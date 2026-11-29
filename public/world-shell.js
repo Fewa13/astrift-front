@@ -1,3 +1,4 @@
+import './desktop-ui-opacity.js';
 import {entryTimer} from './ancient-entry-performance.js';
 import {createStartupFlow,preloadStartupAssets} from './startup-flow.js';
 // Ancient initializes only after selection; release the previous renderer first.

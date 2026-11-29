@@ -10,7 +10,7 @@ const DEVICE_KEY='astrift.accountDevice.v1';
 import {CURRENT_SEASON} from './ranked-rules.js';
 import {SEASON_SKINS} from './skin-system.js?v=20261006-damage-result-3';
 const CLOUD_KEYS=[
-  'astrift.onboarding.v2','astrift.hud.fps.v2','astrift.hud.ancient.v2',
+  'astrift.desktopOpacity.v1','astrift.onboarding.v2','astrift.hud.fps.v2','astrift.hud.ancient.v2',
   'astrift.extraction.v1',
   'astrift.callsign','astrift.weaponBuilds.v1','astrift.weaponSlots.v1','astrift.sidearm.v1',
   'astrift.equipment.v1','astrift.skins.v1','astrift.knifeSkins.v1','astrift.keybinds.v1',
@@ -134,3 +134,5 @@ function startAccountSync(){
 function panelError(message){$('seasonDetails').textContent=message}
 
 void accountPageLease().then(allowed=>{if(!allowed){session=null;profile=null;window.dispatchEvent(new CustomEvent('astrift:account-reset'));}else startAccountSync()});
+
+let opacitySaveTimer=0;window.addEventListener('astrift:desktop-opacity-changed',()=>{clearTimeout(opacitySaveTimer);opacitySaveTimer=setTimeout(()=>void saveAccountNow(),600)});

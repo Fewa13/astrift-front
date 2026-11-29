@@ -6,7 +6,7 @@ import {contentIssue} from './content-safety';
 import {TOWER_KING_SKIN,TOWER_WEEK_MS,towerWeekStart} from './survival-ranking-rules';
 
 const KEYS=new Set([
-  'astrift.onboarding.v2','astrift.hud.fps.v2','astrift.hud.ancient.v2',
+  'astrift.desktopOpacity.v1','astrift.onboarding.v2','astrift.hud.fps.v2','astrift.hud.ancient.v2',
   'astrift.extraction.v1',
   'astrift.callsign','astrift.weaponBuilds.v1','astrift.weaponSlots.v1','astrift.sidearm.v1',
   'astrift.equipment.v1','astrift.skins.v1','astrift.knifeSkins.v1','astrift.keybinds.v1',

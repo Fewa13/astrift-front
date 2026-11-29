@@ -1,0 +1,10 @@
+import assert from'node:assert/strict';import{balanceFixture}from'./ancient-balance-fixture.mjs';
+let time=Date.now();class Clock extends Date{static now(){return time}}
+const f=await balanceFixture({Date:Clock}),admin=f.player('admintest','swordsman',300),other=f.player('flight-other','swordsman',300);for(const p of [admin,other])Object.assign(p.actor,{connectionId:p.actor.name,tribeLayout:2,x:0,z:10,y:1.7,yaw:0,lastMove:time,moveCredit:2});
+assert(!(await f.server.command(other.actor.name,'testFlight',{enabled:true})).ok);assert(!(await f.server.command('admintest','testFlight',{enabled:'yes'})).ok);
+let result=await f.server.command('admintest','testFlight',{enabled:true});assert(result.ok);assert.equal(admin.actor.testFlight,true);assert(admin.actor.y>5);const id=result.testFlight.id;assert.equal(admin.messages.find(m=>m.type==='testFlightState').id,id);
+time+=100;await f.server.webSocketMessage(admin.ws,JSON.stringify({type:'move',seq:1,x:0,z:10,y:admin.actor.y+1,yaw:0}));assert(admin.actor.y>9,'authorized vertical movement must be accepted');
+const before=other.actor.y;time+=100;await f.server.webSocketMessage(other.ws,JSON.stringify({type:'move',seq:1,x:0,z:10,y:20,yaw:0,testFlight:true}));assert.equal(other.actor.y,before,'client-supplied flight flags cannot bypass normal movement');
+f.server.persistPosition(admin.actor);const saved=JSON.parse(f.sql.exec('SELECT data FROM ancient_positions WHERE name=? AND map=?','admintest','tribe').toArray()[0].data);assert.equal(saved.y,admin.actor.y,'authorized flight must preserve its airborne position for reconnect');assert.equal(f.server.read('admintest').testFlight,true);
+result=await f.server.command('admintest','testFlight',{enabled:false});assert(result.ok);assert.equal(admin.actor.testFlight,false);assert.equal(f.server.read('admintest').testFlight,false);assert(admin.actor.y<3);admin.actor.hp=0;assert(!(await f.server.command('admintest','testFlight',{enabled:true})).ok);
+f.db.close();console.log('PASS server flight permission, valid ascent, forged movement rejection, persisted airborne position, disable/landing, death rejection and matching HTTP/WebSocket event IDs.');

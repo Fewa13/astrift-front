@@ -1,3 +1,4 @@
+import './desktop-ui-opacity.js';
 import {uiWidth,uiHeight} from './mobile-ui.js';
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 import {apiURL} from './network-diagnostics.js?v=20261111-feedback-1';
