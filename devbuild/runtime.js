@@ -51,7 +51,7 @@ const sessions = {banState: async () => false, officialInbox: async () => []};
 world = new AncientWorld({storage, getWebSockets: () => [...peers], acceptWebSocket: ws => peers.add(ws)}, {
   ACCOUNT_SESSIONS: {getByName: () => sessions},
   PLAYER_ACCOUNTS: {getByName: () => ({exists: async () => false})}
-});
+}, true);
 const name = 'admintest';
 const session = {name, token: '0'.repeat(64), device: crypto.randomUUID()};
 const checkpoint = () => {

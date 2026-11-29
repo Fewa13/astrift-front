@@ -455,7 +455,7 @@ export class AncientWorld extends DurableObject<Env>{
   if(!previous?.overflow)ws.serializeAttachment({overflow:id});
   this.socketIdentities.set(ws,{name:player.name,seen:player.seen,map:player.map||'tribe'});
  }
- constructor(ctx:DurableObjectState,env:Env){super(ctx,env);const initializedAt=Date.now();
+ constructor(ctx:DurableObjectState,env:Env,private readonly offlinePreview=false){super(ctx,env);const initializedAt=Date.now();
 ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS ancient_http_sessions(id TEXT PRIMARY KEY,data TEXT NOT NULL)');
 ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS ancient_http_messages(seq INTEGER PRIMARY KEY AUTOINCREMENT,session TEXT NOT NULL,type TEXT NOT NULL,data TEXT NOT NULL)');
 ctx.storage.sql.exec('CREATE INDEX IF NOT EXISTS ancient_http_queue ON ancient_http_messages(session,seq)');
@@ -669,7 +669,7 @@ private read(name:string,preview=0){const id=preview||this.previewId(name);if(id
    this.ctx.storage.transactionSync(()=>{supplyTestBossCards(name,p);this.save(name,p);this.ctx.storage.sql.exec('INSERT INTO ancient_abilities VALUES(?,?)','adminBossCards20261015','1')});
   }
   // Owner-requested test-account preview, once only; never applies to other saves.
-  if(name==='admintest'&&action==='profile'&&!this.previewId(name)){
+  if(name==='admintest'&&action==='profile'&&!this.offlinePreview&&!this.previewId(name)){
    this.ctx.storage.transactionSync(()=>{
     const sql=this.ctx.storage.sql,marker='adminTerminusPreview20261129';
     if(sql.exec('SELECT name FROM ancient_abilities WHERE name=?',marker).toArray().length)return;
