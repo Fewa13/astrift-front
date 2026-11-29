@@ -37,3 +37,6 @@ The Terminus of Eternity environment redesign
 - Distinct landmarks now frame all four regions: immense steles, broken arches, a colossal broken sword, ancient remains, a ruined war machine, three archive towers and a monumental throne.
 - Add ruins, statues, gold inscriptions, rubble, floating fragments, energy devices and four regional particle treatments. Archive towers light up with their corresponding cores.
 - Add a black sun, fractured celestial rings, distant floating ruins, a violet nebula and occasional energy streaks. Existing routes, story quests, enemy spawns and boss positions are preserved; static scenery is batched.
+
+Community map keyboard fix
+- Physical letter keys such as G and H now reach registered MapScript handlers even without a normal game-action binding. Pause, text entry, menus and gameplay eligibility remain guarded; repeated and modified shortcuts are filtered.
