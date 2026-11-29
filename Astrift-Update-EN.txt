@@ -1,33 +1,13 @@
-Last updated: November 28
+Last updated: November 29
 Updates:
 
-Ancient Age — Lobby & Mobile Fixes
-- Restored the original tribal lobby background and camera on first entry and after leaving a map.
-- The lobby repaints only when needed, including resize and graphics changes; graphics quality and skill effects are preserved.
-- Removed native audio-device initialization from the first desktop Enter gesture while retaining the original synthesized sound effects.
-- Combat touch controls appear only during live gameplay with a living player and a ready connection. Lobby, loading, pause, inventory, death and disconnect transitions clear held input. HUD editing previews layout without gameplay input.
-- Preserved map-loading progress and cancellation, and prevented old map/account requests from restoring outdated state.
-- Old connection-error panels now dismiss after a successful reconnection.
+The Terminus of Eternity · Lv.300–340
+- Defeat the Hourglass Regent and speak with Asur to reveal the route; entry requires level 300. Four regions continue the hourglass memory and investigate the links between the elemental altars, purification devices, star core, observatory and hourglass.
+- Four new enemies: Runic Sentinel, Echo of History, Memory Weaver and Terminus Warden. Two bosses: The Memory Severer and The First Witness. The Witness changes phases at 65% and 30% health, with clear warnings and reachable escape paths.
+- Activate memory crystals, defeat summoned guardians and release historical records. Restore three archive cores to open the Throne of Eternity. Includes bilingual story, interaction guidance, a hidden story and exploration rewards.
+- Calibrated health growth above level 300 while retaining standard combat data and the shared XP curve. Existing levels, XP progress, skills and equipment are preserved. Hidden artifacts retain written clues and nearby resonance without exact coordinates.
 
-Profession Mastery, Authority Balance & Artifact Challenges
-- Changed only five mastery growth exponents: Prismatic Bolt 1.6, Void Slash 1.5, Abyssal Touch 1.4, Temporal Rift 1.5, Raise Skeleton 1.8. Other skills retain quadratic costs; skeleton limits and attack efficiency are unchanged.
-- The four fusion primary skills can earn mastery on a kill after dealing at least 20% of monster maximum health as actual damage, once per skill per monster. Direct kills remain eligible; consumed abyss marks and Void Slash's dedicated artifact rifts now retain credit.
-- Authority base damage multiplier: 60 to 40, with this update's time/space skill adjustments. Unlocks, level caps, mobility, visuals and earned progression are retained. Fixed overlapping space Q/C domains and expired-mark empowered finishers.
-- Seven artifact routes now use exploration and distinct four-stage encounters/objectives: elemental attunement, void combinations, abyssal healing/survival, timed rewind, crown altar defense, divine shards and the Origin final challenge.
-- The first four profession artifacts require level 150; Immortal Crown requires 200. Origin requires level 270, any two Divine artifacts, four mastery skills at level 15 and hidden exploration, rather than all six other Divine artifacts.
-- Legacy clues, boss marks, partial prerequisites, unlocked trials, ownership and all earned artifact stages are preserved through migration.
-
-Artifact Relic Exploration
-- Removed exact coordinates, tracking markers, directional arrows and live distances. Map names, background stories and terrain-based riddles remain.
-- Faint ambient audio begins nearby; closer exploration reveals artifact-colored ambient motes, resonance, then an interaction prompt. Motes provide no bearing toward the relic.
-- Exact placements persist only in the server database. Network messages carry proximity bands, and discovery uses the server's actual player position, height and line of sight. Existing discoveries, trial eligibility and artifact stages are retained.
-
-Fusion skills and level-based combat balance
-- Dimensional Execution: 450% per cut, 800% area burst and 700% per consumed mark; a standard five-cut, single-mark combo totals 3750%. Chronostasis deals 500% per second, 2000% over four seconds. Cooldowns, control, range and artifact extensions remain.
-- Judgment: 850%. Erosion: 400% direct and 60% per second. Siphon: 250% per second. Devour: 500% plus 150% per stack. Other skills, mastery, gear and artifact scaling remain; existing skill levels and saves are retained.
-- Higher-level monsters deal more damage and take less, with interpolation between the published level-gap anchors. At +20 levels: outgoing damage is 20%, incoming damage is four times higher. The same rule applies to every profession and owned summons, without changing PvP level calculations. Monster HP and attack grow smoothly from levels 100 to 300; actual shared HP never depends on the viewing player.
-- PvE permanent reduction caps at 70%, defensive professions at 80%, temporary defense at 90%. Brief invulnerability and finite shields remain. Fixed-mechanic, artifact, ascension, authority and tower trials retain independent balance. Community and profession-showcase maps always use standard level-based combat data; no opt-out is available.
-
-Character XP curve
-- Monster base XP rewards remain unchanged. Full-level ordinary-enemy kill targets at levels 30/50/100/150/180/200/220/240/260/280/300 are approximately 30/40/60/80/90/100/110/115/120/125/130, with interpolation between anchors. Progression below level 30 is retained.
-- Existing levels and XP progress percentages are preserved. Experience potions, quest rewards, contribution splits and skill mastery remain unchanged. Journey forecasts use the updated curve.
+Combat data fix
+- Fixed world reads restoring base monster HP while retaining the applied growth marker. Ordinary enemies, elites and world bosses now normalize to their species/level base HP times the existing growth scale. Repeated reads, saves and reconnections preserve both the multiplier and current health percentage.
+- No profession damage changes or additional monster growth increase. A 40-level gap retains standard outgoing damage of 2% and incoming monster damage of 16 times.
+- Moved the landscape mobile investigation prompt above the central skill controls so it remains reachable.

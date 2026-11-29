@@ -4,6 +4,7 @@
 type Stop=[number,number,number,number,number]; // story progress, x, z, width, height
 export type GeoProp={x:number;z:number;w:number;d:number;h:number;kind:string};
 export const CHAPTER_ROUTES:Record<string,Stop[]>={
+ terminus:[[0,0,0,30,0],[90,-55,80,48,0],[150,15,140,28,0],[230,95,220,48,0],[280,35,285,24,0],[350,-65,350,48,0],[400,-65,415,46,0],[450,0,465,16,0],[500,0,510,44,0],[550,0,560,48,0],[600,0,605,45,0]],
  starfall:[[0,0,0,24,0],[90,100,35,29,0],[150,105,145,28,-6],[250,-75,160,30,-6],[290,-115,65,23,-12],[330,-65,20,25,-12],[378,0,88,34,-12],[420,0,140,34,-12]],
  frostcourt:[[0,0,0,26,0],[70,0,65,30,0],[90,-65,95,25,0],[170,-115,160,30,0],[190,-35,205,28,0],[270,90,160,30,0],[290,105,245,26,0],[360,0,310,38,0],[395,-35,335,32,0]],
  skyreach:[[0,0,0,25,0],[55,0,50,28,0],[70,30,72,9,1.5],[85,58,85,26,6],[150,135,85,32,6],[165,135,115,10,6],[185,115,155,27,12],[250,15,225,30,12],[265,-12,220,9,12],[285,-50,190,27,18],[352,-110,100,37,18],[390,-140,75,32,18]],
@@ -18,6 +19,7 @@ export const DUNES_OASIS={x:15,z:180,rx:12,rz:7,water:-.42};
 export function dunesOasisRadius(x:number,z:number){const o=DUNES_OASIS;return Math.hypot((x-o.x)/o.rx,(z-o.z)/o.rz);}
 export function chapterHeight(map:string,x:number,z:number){if(map==='frostcourt')return 8*smooth((z-245)/45)+4*smooth((-x-65)/40)*(1-smooth((z-190)/30))-6*smooth((x-55)/40)*(1-smooth((z-200)/35));if(map==='dunes'){const r=dunesOasisRadius(x,z);return 10*smooth((z-265)/60)+Math.sin(x*.026)*Math.sin(z*.028)*2.4*(1-smooth((z-300)/25))*smooth((r-1.2)/.65)-(1-smooth((r-.48)/.83))*1.45;}let total=0,sum=0;const route=CHAPTER_ROUTES[map]||[];for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],dx=b[1]-a[1],dz=b[2]-a[2],t=Math.max(0,Math.min(1,((x-a[1])*dx+(z-a[2])*dz)/(dx*dx+dz*dz))),dist=Math.hypot(x-a[1]-t*dx,z-a[2]-t*dz),w=a[3]+(b[3]-a[3])*t,weight=Math.max(0,1-dist/(w+12))**3;sum+=(a[4]+(b[4]-a[4])*t)*weight;total+=weight;}return total?sum/total:chapterProjection(map,x,z).height;}
 export const CHAPTER_PROPS:Record<string,GeoProp[]>={
+ terminus:[],
  starfall:[{x:145,z:70,w:24,d:70,h:24,kind:'broken-hull'},{x:68,z:180,w:20,d:18,h:20,kind:'sunken-arch'},{x:-120,z:140,w:14,d:26,h:13,kind:'coral-tower'},{x:-60,z:-10,w:30,d:12,h:8,kind:'wreck-ribs'},{x:43,z:124,w:8,d:10,h:17,kind:'vault-pylon'},{x:-44,z:115,w:8,d:10,h:17,kind:'vault-pylon'}],
  frostcourt:[{x:-150,z:110,w:17,d:35,h:24,kind:'ice-bastion'},{x:-155,z:185,w:18,d:28,h:19,kind:'ice-bastion'},{x:145,z:138,w:20,d:35,h:22,kind:'blast-furnace'},{x:145,z:190,w:16,d:18,h:15,kind:'blast-furnace'},{x:-25,z:125,w:12,d:12,h:12,kind:'fountain'},{x:25,z:190,w:12,d:12,h:14,kind:'bell-tower'},{x:-46,z:307,w:12,d:30,h:22,kind:'throne-wing'},{x:46,z:307,w:12,d:30,h:22,kind:'throne-wing'}],
  skyreach:[{x:35,z:18,w:8,d:10,h:15,kind:'sky-mooring'},{x:158,z:72,w:9,d:12,h:24,kind:'wind-harp'},{x:125,z:181,w:9,d:9,h:16,kind:'lightning-coil'},{x:-8,z:252,w:9,d:10,h:15,kind:'broken-orbit'},{x:-145,z:122,w:10,d:10,h:27,kind:'storm-needle'}],
@@ -25,7 +27,8 @@ export const CHAPTER_PROPS:Record<string,GeoProp[]>={
 };
 for(let z=270;z<340;z+=14)for(const x of [-28,28])CHAPTER_PROPS.frostcourt.push({x,z,w:3,d:3,h:20,kind:'nave-column'});
 for(const x of [-45,45])CHAPTER_PROPS.dunes.push({x,z:350,w:30,d:90,h:30,kind:'temple-wing'});
-export const CHAPTER_SCENERY:Record<string,GeoProp[]>={starfall:[],frostcourt:[],skyreach:[],dunes:[]};
+for(const u of [40,70,100,180,210,310,340,390,500,540,580])for(const side of [-1,1]){const p=chapterPoint('terminus',side*32,u);CHAPTER_PROPS.terminus.push({...p,w:5,d:7,h:18+u%17,kind:u<150?'history-stele':u<280?'battle-pillar':u<450?'archive-pylon':'throne-stele'});}
+export const CHAPTER_SCENERY:Record<string,GeoProp[]>={terminus:[],starfall:[],frostcourt:[],skyreach:[],dunes:[]};
 const scenery=(map:string,kind:string,x:number,z:number,w:number,d:number,h:number)=>{
  CHAPTER_SCENERY[map].push({kind,x,z,w,d,h});
 };
@@ -79,11 +82,12 @@ export function chapterPath(map:string,ax:number,az:number,bx:number,bz:number){
 export function chapterSafe(map:string,x:number,z:number,r=.8){if(!chapterBlocked(map,x,z,r))return {x,z};for(let d=1;d<=50;d++)for(let i=0;i<24;i++){const a=i*Math.PI/12,p={x:x+Math.sin(a)*d,z:z+Math.cos(a)*d};if(!chapterBlocked(map,p.x,p.z,r))return p;}return chapterPoint(map,0,10);}
 const mappedNPCs=new WeakSet<object>();export function mapChapterNPCs<T extends Record<string,{map:string;x:number;z:number}>>(npcs:T){for(const n of Object.values(npcs))if(CHAPTER_ROUTES[n.map]&&!mappedNPCs.has(n)){Object.assign(n,chapterSafe(n.map,...Object.values(chapterPoint(n.map,n.x,n.z)) as [number,number]));mappedNPCs.add(n)}return npcs;}
 
-export type ChapterState={drained?:boolean;phase?:number;dials?:number[];solved?:boolean};
+export type ChapterState={terminusCores?:number;drained?:boolean;phase?:number;dials?:number[];solved?:boolean};
 const chapterStates=new Map<string,ChapterState>();
 export function setChapterState(map:string,state:ChapterState){chapterStates.set(map,state)}
 export function getChapterState(map:string){return chapterStates.get(map)||{}}
 export const CHAPTER_GATES:Record<string,(GeoProp&{open:(s:ChapterState)=>boolean})[]>={
+ terminus:[{x:0,z:465,w:55,d:3,h:14,kind:'archive-seal',open:s=>s.terminusCores===7}],
  frostcourt:[{x:-68,z:150,w:3,d:14,h:6,kind:'ice-door',open:s=>!s.phase},{x:65,z:165,w:3,d:14,h:6,kind:'fire-door',open:s=>!!s.phase}],
  dunes:[{x:5,z:275,w:16,d:3,h:9,kind:'sun-gate',open:s=>!!s.solved}]
 };

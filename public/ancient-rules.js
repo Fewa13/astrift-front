@@ -1,4 +1,5 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
+import { TERMINUS_KINDS, terminusHeight, terminusBlocked, terminusLineClear, terminusMonsterDamage } from "./ancient-terminus.js";
 import { levelKillTarget, ancientLateGrowth } from "./ancient-growth.js";
 import { chapterSurface, CHAPTER_ROUTES } from "./ancient-geography.js";
 import { DUNES_KINDS, dunesSurface, dunesHeight, dunesBlocked, dunesLineClear, dunesMonsterDamage } from "./ancient-dunes.js";
@@ -18,7 +19,7 @@ import { forestBlocked, forestLineClear, forestMonsterDamage, FOREST_KINDS, fore
 import { ensureAncientGear, ancientBaseHealth, puzzleTitleBonus } from "./ancient-gear.js";
 import { forestHeight as forestHeight2, FOREST_TREES, FOREST_ALTARS, FOREST_KINDS as FOREST_KINDS2, forestBlocked as forestBlocked2, forestInside } from "./ancient-forest.js";
 import { CITY_KINDS as CITY_KINDS2, cityHeight as cityHeight2, citySurface as citySurface2 } from "./ancient-city.js";
-const ANCIENT_KINDS = { ...DUNES_KINDS, ...SKYREACH_KINDS, ...FROSTCOURT_KINDS, ...STARFALL_KINDS, ...BESTIARY, ...FOREST_KINDS, ...CITY_KINDS, ...BLIGHT_KINDS, ...SANCTUM_KINDS };
+const ANCIENT_KINDS = { ...TERMINUS_KINDS, ...DUNES_KINDS, ...SKYREACH_KINDS, ...FROSTCOURT_KINDS, ...STARFALL_KINDS, ...BESTIARY, ...FOREST_KINDS, ...CITY_KINDS, ...BLIGHT_KINDS, ...SANCTUM_KINDS };
 const TRIBE_LAYOUT = 2;
 const TRIBE_LENGTH = 600;
 function tribeCompactZ(z) {
@@ -26,7 +27,7 @@ function tribeCompactZ(z) {
 }
 function ancientMapHeight(map, x, z, feet) {
   if (feet !== void 0 && CHAPTER_ROUTES[map]) return chapterSurface(map, x, z, feet);
-  return map === "dunes" ? dunesSurface(x, z) : communityId(map) ? communityHeight(map, x, z, feet) : map === "skyreach" ? skyreachSurface(x, z) : map === "frostcourt" ? frostcourtSurface(x, z) : map === "starfall" ? starfallSurface(x, z) : map === "sanctum" ? sanctumSurface(x, z, feet) : map === "blight" ? blightSurface(x, z, feet) : isDungeonMap(map) ? dungeonSurface(map, x, z, feet ?? -Infinity) : map === "city" ? feet === void 0 ? cityHeight(x, z) : citySurface(x, z, feet) : map === "forest" ? forestSurface(x, z, feet) : feet === void 0 ? tribeAltarHeight(x, z) : Math.max(tribeAltarHeight(x, z), tribeSurface(x, z, feet));
+  return map === "terminus" ? terminusHeight(x, z) : map === "dunes" ? dunesSurface(x, z) : communityId(map) ? communityHeight(map, x, z, feet) : map === "skyreach" ? skyreachSurface(x, z) : map === "frostcourt" ? frostcourtSurface(x, z) : map === "starfall" ? starfallSurface(x, z) : map === "sanctum" ? sanctumSurface(x, z, feet) : map === "blight" ? blightSurface(x, z, feet) : isDungeonMap(map) ? dungeonSurface(map, x, z, feet ?? -Infinity) : map === "city" ? feet === void 0 ? cityHeight(x, z) : citySurface(x, z, feet) : map === "forest" ? forestSurface(x, z, feet) : feet === void 0 ? tribeAltarHeight(x, z) : Math.max(tribeAltarHeight(x, z), tribeSurface(x, z, feet));
 }
 function tribeAltarHeight(x, z) {
   let height = 0;
@@ -56,6 +57,7 @@ function legacyAncientMonsterXP(kind, level) {
   return Math.floor(ancientMonsterBaseXP(kind, l) * (l > 100 ? (l / 100) ** 3 : 1));
 }
 function ancientMonsterXP(kind, level) {
+  if (TERMINUS_KINDS[kind]) return Math.floor(ancientMonsterXP("grox", level) * (kind === "memory_severer" ? 8 : kind === "first_witness" ? 12 : 1));
   return level <= 220 ? legacyAncientMonsterXP(kind, level) : Math.floor(legacyAncientMonsterXP(kind, 220) * ancientLateGrowth(level));
 }
 function ancientMonsterCoinXP(kind, level, communityBoss = false) {
@@ -72,6 +74,7 @@ function ancientMonsterBaseXP(kind, level) {
   if (kind === "rootwarden" || kind.startsWith("crystal_")) return Math.floor(xpRewardBase(l) * (kind === "rootwarden" ? 0.18 : 0.25));
   if (["mossling", "thorn", "sentinel"].includes(kind)) return Math.max(1, Math.floor(xpRewardBase(l) / (36 + 0.48 * (l - 30))));
   if (l >= 30 && kind !== "chief" && kind !== "lord" && !ANCIENT_KINDS[kind]?.boss) return Math.max(1, Math.floor(xpRewardBase(l) / (36 + 0.48 * (l - 30))));
+  if (TERMINUS_KINDS[kind]) return ancientMonsterBaseXP("grox", l) * (kind === "memory_severer" ? 8 : kind === "first_witness" ? 12 : 1);
   if (DUNES_KINDS[kind]) return Math.floor(200 * l * l * 0.4);
   if (SKYREACH_KINDS[kind]) return Math.floor(200 * l * l * 0.4);
   if (FROSTCOURT_KINDS[kind]) return Math.floor(200 * l * l * (FROSTCOURT_KINDS[kind].boss ? 0.4 : 0.065));
@@ -106,6 +109,7 @@ function ancientSyncHealth(player, level) {
   if (player.hp > 0) player.hp = Math.min(maxHp, Math.max(0, player.hp + maxHp - previous));
 }
 function ancientMonsterDamage(kind, level, skill = "attack") {
+  if (TERMINUS_KINDS[kind]) return terminusMonsterDamage(kind, level);
   if (DUNES_KINDS[kind]) return dunesMonsterDamage(kind, level);
   if (SKYREACH_KINDS[kind]) return skyreachMonsterDamage(kind, level);
   if (FROSTCOURT_KINDS[kind]) return frostcourtMonsterDamage(kind, level);
@@ -268,7 +272,7 @@ function ancientTarget(monster, players) {
   }
   const locked = players.find(({ p }) => p.name === monster.target && p.hp > 0);
   if (locked) return locked;
-  if (communityId(monster.map) || isDungeonMap(monster.map) || monster.map === "forest" || monster.map === "city" || monster.map === "blight" || monster.map === "dunes" || monster.map === "skyreach" || monster.map === "frostcourt" || monster.map === "starfall" || monster.map === "sanctum") return players.filter(({ p }) => p.hp > 0 && Math.hypot(p.x - monster.x, p.z - monster.z) < (ANCIENT_KINDS[monster.kind]?.boss ? 38 : 20) && lineClear(monster.x, ancientMapHeight(monster.map, monster.x, monster.z, monster.y) + 1.5, monster.z, p.x, p.y, p.z, monster.map)).sort((a, b) => Math.hypot(a.p.x - monster.x, a.p.z - monster.z) - Math.hypot(b.p.x - monster.x, b.p.z - monster.z))[0];
+  if (communityId(monster.map) || isDungeonMap(monster.map) || monster.map === "forest" || monster.map === "city" || monster.map === "blight" || monster.map === "terminus" || monster.map === "dunes" || monster.map === "skyreach" || monster.map === "frostcourt" || monster.map === "starfall" || monster.map === "sanctum") return players.filter(({ p }) => p.hp > 0 && Math.hypot(p.x - monster.x, p.z - monster.z) < (ANCIENT_KINDS[monster.kind]?.boss ? 38 : 20) && lineClear(monster.x, ancientMapHeight(monster.map, monster.x, monster.z, monster.y) + 1.5, monster.z, p.x, p.y, p.z, monster.map)).sort((a, b) => Math.hypot(a.p.x - monster.x, a.p.z - monster.z) - Math.hypot(b.p.x - monster.x, b.p.z - monster.z))[0];
   const lo = monster.region === 0 ? 30 : tribeCompactZ(monster.region === 1 ? 220 : 520), hi = tribeCompactZ(monster.region === 0 ? 200 : monster.region === 1 ? 500 : 1e3), radius = monster.kind === "lord" ? 45 : monster.kind === "chief" ? 30 : 20;
   return players.filter(({ p }) => p.hp > 0 && p.z >= lo && p.z < hi && Math.hypot(p.x - monster.x, p.z - monster.z) <= radius && lineClear(monster.x, 1.5, monster.z, p.x, p.y, p.z)).sort((a, b) => Math.hypot(a.p.x - monster.x, a.p.z - monster.z) - Math.hypot(b.p.x - monster.x, b.p.z - monster.z))[0];
 }
@@ -319,6 +323,7 @@ function tribeSurface(x, z, feet) {
   return height;
 }
 function blocked(x, z, r = 0.6, map = "tribe", feet = NaN) {
+  if (map === "terminus") return terminusBlocked(x, z, r, Number.isFinite(feet) ? feet : terminusHeight(x, z));
   if (map === "dunes") return dunesBlocked(x, z, r, Number.isFinite(feet) ? feet : dunesHeight(x, z));
   if (communityId(map)) return communityBlocked(map, x, z, r, Number.isFinite(feet) ? feet : 0);
   if (map === "skyreach") return skyreachBlocked(x, z, r, Number.isFinite(feet) ? feet : skyreachHeight(x, z));
@@ -333,6 +338,7 @@ function blocked(x, z, r = 0.6, map = "tribe", feet = NaN) {
   return (Math.abs(x) > 39 - r || z < 3 || z > TRIBE_LENGTH - 3) && !passageInside("tribe", x, z, r) || leisureSolid("tribe", x, z, r) || TRIBE_COLLIDERS.some((o) => feet < o.h - 0.05 && feet + 1.7 > (o.bottom || 0) + 0.02 && Math.abs(x - o.x) < o.w / 2 + r && Math.abs(z - o.z) < o.d / 2 + r);
 }
 function lineClear(ax, ay, az, bx, by, bz, map = "tribe") {
+  if (map === "terminus") return terminusLineClear(ax, ay, az, bx, by, bz);
   if (map === "dunes") return dunesLineClear(ax, ay, az, bx, by, bz);
   if (communityId(map)) return communityClear(map, ax, ay, az, bx, by, bz);
   if (map === "skyreach") return skyreachLineClear(ax, ay, az, bx, by, bz);

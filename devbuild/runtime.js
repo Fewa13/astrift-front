@@ -71,7 +71,7 @@ const unavailable = /^(community|trade|friend|party|leaderboard|puzzleLeaderboar
 async function command(data) {
   const {action} = data;
   if (unavailable.test(action)) return {ok:false,error:'Dev 中不可用 / Unavailable in Dev'};
-  if (action === 'testPlayerLevel') data.level = Math.min(300, Math.max(1, Math.trunc(Number(data.level)) || 1));
+  if (action === 'testPlayerLevel') data.level = Math.min(340, Math.max(1, Math.trunc(Number(data.level)) || 1));
   if (action === 'testSkillLevels') data.levels = Object.fromEntries(Object.entries(data.levels || {}).map(([id, level]) => [id, Math.min(30, Math.max(1, Math.trunc(Number(level)) || 1))]));
   const profile = world.read(name);
   profile.coins = 1e15;

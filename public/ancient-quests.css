@@ -6,3 +6,5 @@
 .ancientSecretSummary p{margin:.4em 0 0}
 .ancientSecretCard{border-color:#839ab1}
 .ancientSecretCard button{margin:4px}
+/* Keep investigation reachable above the central skill controls in landscape. */
+html[data-mobile-ui=true] #ancientNpcInteract{top:calc(var(--ancient-toolbar-bottom,110px) + 4px);padding:4px 10px;min-height:28px;font-size:12px;max-width:56vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -1,7 +1,7 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 import type {AncientProfile} from './ancient-rules';
 export const AUTHORITY_MAPS=['tribe','forest','city','blight','sanctum','starfall','frostcourt','skyreach','dunes'] as const;
-export const AUTHORITY_MAP_NAMES:Record<string,[string,string]>={tribe:['部落','Tribe'],forest:['森林','Forest'],city:['失落王城','Lost Royal City'],blight:['蚀影荒原','Shadowblight Wastes'],sanctum:['净界圣域','Sanctum of the Veil'],starfall:['沉星遗境','Sunken Star Ruins'],frostcourt:['霜烬王庭','Frostfire Court'],skyreach:['寂雷天穹','Silent Storm Skyreach'],dunes:['暮沙迷城','Duskglass Labyrinth']};
+export const AUTHORITY_MAP_NAMES:Record<string,[string,string]>={terminus:['终界碑林','The Terminus of Eternity'],tribe:['部落','Tribe'],forest:['森林','Forest'],city:['失落王城','Lost Royal City'],blight:['蚀影荒原','Shadowblight Wastes'],sanctum:['净界圣域','Sanctum of the Veil'],starfall:['沉星遗境','Sunken Star Ruins'],frostcourt:['霜烬王庭','Frostfire Court'],skyreach:['寂雷天穹','Silent Storm Skyreach'],dunes:['暮沙迷城','Duskglass Labyrinth']};
 export const AUTHORITY_JOBS={timelord:{name:'时间之主',en:'Lord of Time',source:'chrono',icon:'◷'},spacelord:{name:'空间之主',en:'Lord of Space',source:'voidsword',icon:'⟐'}} as const;
 export type AuthorityJob=keyof typeof AUTHORITY_JOBS;
 export const isAuthorityJob=(id:string):id is AuthorityJob=>Object.hasOwn(AUTHORITY_JOBS,id);

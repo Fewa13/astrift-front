@@ -1,6 +1,6 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 // Static motifs and translucent tints; no additional particles or render loops.
-export const BOSS_NOTICE_THEMES={
+export const BOSS_NOTICE_THEMES={memory_severer:['#ceb9ef','#251c32','rift','⋈'],first_witness:['#e8d3a0','#302637','halo','⊙'],
  chief:['#e9c89d','#332217','bone','╱╲'],lord:['#ffcc75','#3b2111','totem','◆'],
  rootwarden:['#9cde89','#15331e','roots','❧'],
  crystal_metal:['#ffe497','#383018','facets','◇'],crystal_wood:['#7ee0ac','#12352c','leaves','❖'],
@@ -12,7 +12,7 @@ export const BOSS_NOTICE_THEMES={
  buried_marshal:['#e4be81','#392b1c','strata','▱'],hourglass_regent:['#ffd995','#3c2c1d','facets','⌛'],
  sky_sovereign:['#e4c7ff','#2e2045','sky','⌁']
 };
-export const MAP_NOTICE_THEMES={
+export const MAP_NOTICE_THEMES={terminus:['#d2bddf','#241d30','facets'],
  tribe:['#c9b38d','#2e2418','bone'],forest:['#9ed5a7','#18301f','leaves'],city:['#b4bedb','#23293b','heraldry'],
  blight:['#c7a3df','#2e1d36','rift'],sanctum:['#ede2ad','#302f22','halo'],starfall:['#a2b9f2','#1c2540','stars'],
  frostcourt:['#a3dce9','#1b303c','frost'],skyreach:['#c6b5f4','#28213f','storm'],dunes:['#ebc18a','#3c3020','strata'],dungeon:['#c7a08c','#30221d','strata']

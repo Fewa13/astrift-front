@@ -165,7 +165,7 @@ for(const [q,blade,zh,en,seal]of [[2,'fangBlade','兽骨','Bonebound','hollowSea
  ANCIENT_FORGE['hollow_'+q+'_weapon']={[seal]:8};ANCIENT_FORGE['hollow_'+q+'_armor']={[seal]:6};
  FORGE_MATERIAL_NAMES[seal]=[zh+'地穴印记',en+' Hollow Seal'];
 }
-export function ancientCraftMaterials(kind:string,random=Math.random){if(kind==='hourglass_regent')return {core:700};if(kind==='buried_marshal')return {core:330};if(kind==='sky_sovereign')return {skyCore:1,core:650};if(kind==='thunder_warden')return {stormSigil:1,core:450};if(kind==='frost_crowned')return {edictCore:1,core:550};if(kind==='furnace_regent')return {forgeSigil:1,core:350};if(kind==='starbound_heart')return {starCore:1,core:550};if(kind==='immaculate_judge')return {verdictShard:1,core:550};if(kind==='blight_lord')return {blightHeart:1,core:500};if(kind==='oathknight'||kind==='emptyking'){const drops:Record<string,number>={};if(random()<.8)drops[kind==='oathknight'?'royalSeal':'emptyCrown']=1;if(random()<.35)drops.core=kind==='emptyking'?400:250;return drops}const boss=kind==='lord'||kind==='rootwarden'||['metal','wood','water','fire','earth'].some(e=>kind==='crystal_'+e);const drops:Record<string,number>={};if(!boss)return drops;const scale=kind==='lord'?1:kind==='rootwarden'?2:3;for(const k of ['bone','wood','stone'])if(random()<.6)drops[k]=10*scale;if(random()<.8){if(kind==='lord')Object.assign(drops,{crown:1,totem:1,fang:2,spear:2});else if(kind==='rootwarden')Object.assign(drops,{rootHeart:1,mossHide:2,thornSeed:2});else{drops[kind.slice(8)+'Crystal']=1;drops.crystalShard=1}}if(random()<.35)drops.core=kind==='lord'?120:kind==='rootwarden'?100:250;return drops}
+export function ancientCraftMaterials(kind:string,random=Math.random){if(kind==='memory_severer')return {core:800};if(kind==='first_witness')return {core:1000};if(kind==='hourglass_regent')return {core:700};if(kind==='buried_marshal')return {core:330};if(kind==='sky_sovereign')return {skyCore:1,core:650};if(kind==='thunder_warden')return {stormSigil:1,core:450};if(kind==='frost_crowned')return {edictCore:1,core:550};if(kind==='furnace_regent')return {forgeSigil:1,core:350};if(kind==='starbound_heart')return {starCore:1,core:550};if(kind==='immaculate_judge')return {verdictShard:1,core:550};if(kind==='blight_lord')return {blightHeart:1,core:500};if(kind==='oathknight'||kind==='emptyking'){const drops:Record<string,number>={};if(random()<.8)drops[kind==='oathknight'?'royalSeal':'emptyCrown']=1;if(random()<.35)drops.core=kind==='emptyking'?400:250;return drops}const boss=kind==='lord'||kind==='rootwarden'||['metal','wood','water','fire','earth'].some(e=>kind==='crystal_'+e);const drops:Record<string,number>={};if(!boss)return drops;const scale=kind==='lord'?1:kind==='rootwarden'?2:3;for(const k of ['bone','wood','stone'])if(random()<.6)drops[k]=10*scale;if(random()<.8){if(kind==='lord')Object.assign(drops,{crown:1,totem:1,fang:2,spear:2});else if(kind==='rootwarden')Object.assign(drops,{rootHeart:1,mossHide:2,thornSeed:2});else{drops[kind.slice(8)+'Crystal']=1;drops.crystalShard=1}}if(random()<.35)drops.core=kind==='lord'?120:kind==='rootwarden'?100:250;return drops}
 function rollHiddenAffixes(item:AncientGear):HiddenAffix[]{
  const slot=gearDefinition(item.key)?.slot;
  const pool=Object.entries(GEAR_AFFIXES).filter(([key,def])=>slot&&def.slots.includes(slot)&&!def.quality&&key!=='cooldown');
@@ -210,7 +210,7 @@ export function ancientBaseHealth(level:number){
  const l=Math.max(1,Number.isFinite(level)?level:1),anchors=[[1,100],[5,3000],[10,12000],[30,90000],[50,250000],[60,320000],[80,470000],[100,650000]];
  for(let i=1;i<anchors.length;i++){const [a,h]=anchors[i-1],[b,k]=anchors[i];if(l<=b)return Math.round(h*(l/a)**(Math.log(k/h)/Math.log(b/a)))}
  // Preserve the early-game anchors; late levels must grant visible durability.
- return Math.round(650000*(l/100)**3);
+ return Math.round(l>300?650000*27*3**((l-300)/20):650000*(l/100)**3);
 }
 export function puzzleTitleBonus(p:{puzzleTitle?:{rank:number;expires:number;worn:boolean}},now=Date.now()){
  const title=p.puzzleTitle;
@@ -257,15 +257,15 @@ export function ancientMeleeInterval(p:AncientProfile){return (equippedGear(p,'w
 export function equipAncientGear(p:AncientProfile,slot:string,id:string){if(!Object.hasOwn(GEAR_SLOTS,slot))return '装备槽不存在';if(!id){p.gearEquipped??={};delete p.gearEquipped[slot as GearSlot];return null}const item=p.gear?.find(i=>i.id===id),d=item&&gearDefinition(item.key);if(!d||d.slot!==slot)return '装备不存在';if(p.level<GEAR_LEVELS[d.quality-1])return '玩家等级不足';p.gearEquipped??={};p.gearEquipped[slot as GearSlot]=id;return null}
 // Weights are conditional on an equipment drop; map progression, never player level, sets the tier.
 export function ancientBossGearWeights(map:string):number[]{
- const center=({tribe:2,forest:4,city:5,blight:6,sanctum:6,starfall:6,frostcourt:6,skyreach:6,dunes:6} as Record<string,number>)[map]||2;
+ const center=({tribe:2,forest:4,city:5,blight:6,sanctum:6,starfall:6,frostcourt:6,skyreach:6,dunes:6,terminus:6} as Record<string,number>)[map]||2;
  const weights=Array(8).fill(0) as number[];
  if(center===2){weights[0]=30;weights[1]=65;weights[2]=4.5;weights[3]=.5}
  else if(center===6){weights[3]=5;weights[4]=30;weights[5]=65}
  else{weights[center-3]=5;weights[center-2]=30;weights[center-1]=60;weights[center]=center===5?5:4.5;if(center<5)weights[center+1]=.5}
- if(map==='frostcourt'||map==='skyreach'||map==='dunes'){weights[5]-=.35;weights[6]=.3;weights[7]=.05}
+ if(map==='frostcourt'||map==='skyreach'||map==='dunes'||map==='terminus'){weights[5]-=.35;weights[6]=.3;weights[7]=.05}
  return weights;
 }
-const gearBossMaps:Record<string,string>={buried_marshal:'dunes',hourglass_regent:'dunes',chief:'tribe',lord:'tribe',rootwarden:'forest',oathknight:'city',emptyking:'city',blight_lord:'blight',immaculate_judge:'sanctum',starbound_heart:'starfall',frost_crowned:'frostcourt',furnace_regent:'frostcourt',sky_sovereign:'skyreach',thunder_warden:'skyreach'};
+const gearBossMaps:Record<string,string>={memory_severer:'terminus',first_witness:'terminus',buried_marshal:'dunes',hourglass_regent:'dunes',chief:'tribe',lord:'tribe',rootwarden:'forest',oathknight:'city',emptyking:'city',blight_lord:'blight',immaculate_judge:'sanctum',starbound_heart:'starfall',frost_crowned:'frostcourt',furnace_regent:'frostcourt',sky_sovereign:'skyreach',thunder_warden:'skyreach'};
 export function ancientGearLoot(kind:string,random=Math.random,level=0,map?:string){
  if(map?.startsWith('community:'))return [];
  const home=gearBossMaps[kind]||(['metal','wood','water','fire','earth'].some(e=>kind==='crystal_'+e)?'forest':'');if(!home)return [];

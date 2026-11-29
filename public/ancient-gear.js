@@ -232,6 +232,8 @@ for (const [q, blade, zh, en, seal] of [[2, "fangBlade", "\u517D\u9AA8", "Bonebo
   FORGE_MATERIAL_NAMES[seal] = [zh + "\u5730\u7A74\u5370\u8BB0", en + " Hollow Seal"];
 }
 function ancientCraftMaterials(kind, random = Math.random) {
+  if (kind === "memory_severer") return { core: 800 };
+  if (kind === "first_witness") return { core: 1e3 };
   if (kind === "hourglass_regent") return { core: 700 };
   if (kind === "buried_marshal") return { core: 330 };
   if (kind === "sky_sovereign") return { skyCore: 1, core: 650 };
@@ -427,7 +429,7 @@ function ancientBaseHealth(level) {
     const [a, h] = anchors[i - 1], [b, k] = anchors[i];
     if (l <= b) return Math.round(h * (l / a) ** (Math.log(k / h) / Math.log(b / a)));
   }
-  return Math.round(65e4 * (l / 100) ** 3);
+  return Math.round(l > 300 ? 65e4 * 27 * 3 ** ((l - 300) / 20) : 65e4 * (l / 100) ** 3);
 }
 function puzzleTitleBonus(p, now = Date.now()) {
   const title = p.puzzleTitle;
@@ -500,7 +502,7 @@ function equipAncientGear(p, slot, id) {
   return null;
 }
 function ancientBossGearWeights(map) {
-  const center = { tribe: 2, forest: 4, city: 5, blight: 6, sanctum: 6, starfall: 6, frostcourt: 6, skyreach: 6, dunes: 6 }[map] || 2;
+  const center = { tribe: 2, forest: 4, city: 5, blight: 6, sanctum: 6, starfall: 6, frostcourt: 6, skyreach: 6, dunes: 6, terminus: 6 }[map] || 2;
   const weights = Array(8).fill(0);
   if (center === 2) {
     weights[0] = 30;
@@ -518,14 +520,14 @@ function ancientBossGearWeights(map) {
     weights[center] = center === 5 ? 5 : 4.5;
     if (center < 5) weights[center + 1] = 0.5;
   }
-  if (map === "frostcourt" || map === "skyreach" || map === "dunes") {
+  if (map === "frostcourt" || map === "skyreach" || map === "dunes" || map === "terminus") {
     weights[5] -= 0.35;
     weights[6] = 0.3;
     weights[7] = 0.05;
   }
   return weights;
 }
-const gearBossMaps = { buried_marshal: "dunes", hourglass_regent: "dunes", chief: "tribe", lord: "tribe", rootwarden: "forest", oathknight: "city", emptyking: "city", blight_lord: "blight", immaculate_judge: "sanctum", starbound_heart: "starfall", frost_crowned: "frostcourt", furnace_regent: "frostcourt", sky_sovereign: "skyreach", thunder_warden: "skyreach" };
+const gearBossMaps = { memory_severer: "terminus", first_witness: "terminus", buried_marshal: "dunes", hourglass_regent: "dunes", chief: "tribe", lord: "tribe", rootwarden: "forest", oathknight: "city", emptyking: "city", blight_lord: "blight", immaculate_judge: "sanctum", starbound_heart: "starfall", frost_crowned: "frostcourt", furnace_regent: "frostcourt", sky_sovereign: "skyreach", thunder_warden: "skyreach" };
 function ancientGearLoot(kind, random = Math.random, level = 0, map) {
   if (map?.startsWith("community:")) return [];
   const home = gearBossMaps[kind] || (["metal", "wood", "water", "fire", "earth"].some((e) => kind === "crystal_" + e) ? "forest" : "");

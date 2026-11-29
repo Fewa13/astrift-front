@@ -1,4 +1,5 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
+import { TERMINUS_NPCS, TERMINUS_QUESTS } from "./ancient-terminus-quests.js";
 import { DUNES_NPCS, DUNES_QUESTS } from "./ancient-dunes-quests.js";
 import { SANCTUM_NPCS, SANCTUM_QUESTS } from "./ancient-sanctum-quests.js";
 import { SKYREACH_NPCS, SKYREACH_QUESTS } from "./ancient-skyreach-quests.js";
@@ -305,11 +306,24 @@ function mapSecret(map) {
   return point && { ...point, index, origin: origin.id, story: ANCIENT_SECRETS[map] };
 }
 steps.push({ id: "holy-trial", kind: "holyTrial", title: ["\u5723\u7EA7\u8BD5\u70BC", "Holy Ascension Trial"], goal: ["\u6253\u5F00\u804C\u4E1A\u9875\u9762\u3002\u8FBE\u523080\u7EA7\u5E76\u5C06\u5F53\u524D\u804C\u4E1A\u7684\u5168\u90E8\u6280\u80FD\u5347\u52305\u7EA7\uFF0C\u5B8C\u6210\u8003\u9A8C\u3001\u5347\u534E\u652F\u7EBF\u548C\u5723\u804C\u4EEA\u5F0F\u3002", "Open Professions. Reach level 80 and train every skill of your current profession to level 5, then complete the trial, ascension quest and Sacred Rite."] });
+const REVISION_SEVEN_IDS = steps.map((q) => q.id);
+steps.pop();
+Object.assign(QUEST_NPCS, TERMINUS_NPCS);
+for (const q of TERMINUS_QUESTS) if (q.kind === "talk" && q.npc && !q.resonance) {
+  const n = QUEST_NPCS[q.npc];
+  q.goal = [(q.npc.endsWith("seal") ? "\u8C03\u67E5" : "\u4E0E") + n.name + (q.npc.endsWith("seal") ? "" : "\u4EA4\u8C08"), (q.npc.endsWith("seal") ? "Investigate " : "Talk to ") + n.en];
+}
+steps.push(...TERMINUS_QUESTS);
 const MAIN_QUESTS = steps;
 for (const id of ["grox-five", "gruk-reward"]) steps.find((q) => q.id === id).kind = "openingSkip";
 function questState(p) {
-  const state = p.quest ??= { step: 0, count: 0, revision: 7 };
-  if (state.revision !== 7) {
+  const state = p.quest ??= { step: 0, count: 0, revision: 8 };
+  if (state.revision === 7) {
+    const id = REVISION_SEVEN_IDS[state.step];
+    state.step = id && id !== "holy-trial" ? Math.max(0, MAIN_QUESTS.findIndex((q) => q.id === id)) : MAIN_QUESTS.findIndex((q) => q.id === "terminus-signal");
+    state.revision = 8;
+  }
+  if (state.revision !== 8) {
     const sequence = state.revision === 6 ? REVISION_SIX_IDS : state.revision === 5 ? REVISION_FIVE_IDS : state.revision === 4 ? REVISION_FOUR_IDS : state.revision === 3 ? REVISION_THREE_IDS : state.revision === 2 ? REVISION_TWO_IDS : LEGACY_QUEST_IDS, id = sequence[state.step];
     state.step = id ? MAIN_QUESTS.findIndex((q2) => q2.id === id) : state.step === sequence.length ? state.revision === 6 ? MAIN_QUESTS.findIndex((q2) => q2.id === "starfall-signal") : MAIN_QUESTS.findIndex((q2) => q2.id === "city-aftermath") + 1 : MAIN_QUESTS.length;
     const q = MAIN_QUESTS[state.step], bridge = id && MAIN_QUESTS.findIndex((q2) => q2.id === id + "-prepare");
@@ -327,7 +341,8 @@ function questState(p) {
         state.count = 0;
       }
     }
-    state.revision = 7;
+    state.revision = 8;
+    if (state.step < 0 || state.step >= MAIN_QUESTS.length) state.step = MAIN_QUESTS.findIndex((q2) => q2.id === "terminus-signal");
   }
   return state;
 }
@@ -367,6 +382,10 @@ function questSkillBook(p, q) {
 function questReward(p, q) {
   const r = questRewardInfo(p, q);
   if (!r) return;
+  if (r.unlockTerminus) {
+    p.terminus ??= {};
+    p.terminus.unlocked = true;
+  }
   if (r.unlockPurification) p.purificationUnlocked = true;
   if (r.xp) gainXP(p, r.xp);
   for (const [key, n] of Object.entries(r.potions || {})) p.potions[key] = (p.potions[key] || 0) + n;
@@ -411,7 +430,7 @@ function advanceQuest(p, e) {
       continue;
     }
     let done = false;
-    if (q.kind === "talk") done = event?.kind === "talk" && event.npc === q.npc && event.map === q.map;
+    if (q.kind === "talk") done = event?.kind === "talk" && event.npc === q.npc && event.map === q.map && (!q.resonance || !!p.terminus?.records?.[q.resonance]) && (q.terminusCore === void 0 || !!((p.terminus?.cores || 0) & 1 << q.terminusCore));
     else if (q.kind === "absorb") {
       if (event?.kind === "absorb" && event.map === q.map) state.count = Math.min(q.count, state.count + 1);
       done = state.count >= q.count;
