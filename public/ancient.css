@@ -316,3 +316,5 @@ body:has(#menu:not(.active)) #openWorld{display:none}
 .ancientIgnitionScrolls button{width:100%;text-align:left}
 
 #ancientMobile[hidden]{display:none!important}
+
+#ancientArtifactResonance{position:fixed;left:50%;bottom:28%;transform:translateX(-50%);z-index:35;display:grid;gap:7px;justify-items:center;max-width:70vw;text-align:center;color:#ffe5a9;text-shadow:0 1px 5px #07151f;pointer-events:none;font-size:13px}#ancientArtifactResonance[hidden]{display:none!important}#ancientArtifactResonance button{pointer-events:auto;min-height:40px;padding:9px 18px;background:#102b31ed;border:1px solid #b9d2a3;color:#f6f0ce;border-radius:3px}

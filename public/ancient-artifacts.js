@@ -61,7 +61,7 @@ function canStartArtifactTrial(p, id) {
   const spec = ARTIFACTS[id], record = p.artifacts?.[id], stage = record?.stage || 0;
   if (p.level < spec.level || stage >= 4) return false;
   if (stage === 0 && record?.legacy?.ready) return true;
-  return (stage > 0 || (record?.trail || 0) >= ARTIFACT_TRAILS[id].length) && artifactMastery(p, id) >= artifactMasteryRequirement(id, stage) && (id !== "origin" || originEligible(p));
+  return (stage > 0 || (record?.trail || 0) >= ARTIFACT_TRACE_COUNT) && artifactMastery(p, id) >= artifactMasteryRequirement(id, stage) && (id !== "origin" || originEligible(p));
 }
 function migrateArtifacts(p) {
   if (p.artifactRevision === 2) return false;
@@ -71,7 +71,7 @@ function migrateArtifacts(p) {
     if (!discovered) continue;
     const record = (p.artifacts ??= {})[id] ??= { stage: 0, marks: {} }, marks = { ...record.marks }, trail = record.trail || 0;
     const done = ARTIFACTS[id].targets.filter((kind) => (marks[kind] || 0) >= 1).length;
-    const ready = trail >= ARTIFACT_TRAILS[id].length && done === ARTIFACTS[id].targets.length && Math.max(0, ...Object.values(p.mastery || {}).map((v) => v.level)) >= ARTIFACT_ROUTES[id].mastery;
+    const ready = trail >= ARTIFACT_TRACE_COUNT && done === ARTIFACTS[id].targets.length && Math.max(0, ...Object.values(p.mastery || {}).map((v) => v.level)) >= ARTIFACT_ROUTES[id].mastery;
     record.clue = true;
     record.revision = 2;
     record.legacy = { trail, marks, ready, credit: Math.min(1, (Math.min(1, trail) + done) / (1 + ARTIFACTS[id].targets.length)) };
@@ -95,38 +95,28 @@ const ARTIFACT_COMBAT = {
   abyssHealingDuration: 5e3,
   abyssHealingMultiplier: 1.12
 };
-const ARTIFACT_TRAILS = {
-  elements: [[9, 0]],
-  void: [[0, -12]],
-  abyss: [[-12, -4]],
-  hourglass: [[0, 14]],
-  crown: [[-10, 13]],
-  divinity: [[14, -6]],
-  origin: [[0, -9]]
+const ARTIFACT_TRACE_COUNT = 1;
+const ARTIFACT_CLUES = {
+  elements: { story: ["\u4E94\u5EA7\u796D\u575B\u66FE\u5171\u540C\u5B88\u62A4\u68EE\u6797\uFF0C\u6C34\u6676\u5DE8\u4EBA\u5E76\u975E\u81EA\u7136\u4E4B\u5FC3\u7684\u4E3B\u4EBA\u3002", "Five altars once guarded the forest together; their crystal titans do not own nature\u2019s heart."], riddle: ["\u5F53\u4E94\u884C\u7684\u9053\u8DEF\u6C47\u805A\uFF0C\u522B\u53EA\u4EF0\u671B\u5DE8\u4EBA\u7684\u51A0\u9876\uFF1B\u53E4\u6728\u73AF\u62B1\u7684\u7A7A\u9699\u91CC\uFF0C\u4ECD\u6709\u672A\u6563\u7684\u4F59\u606F\u3002", "Where the five paths converge, look beyond the titans\u2019 crowns. A breath of nature lingers in a clearing embraced by old trees."] },
+  void: { story: ["\u6C89\u661F\u7684\u7A79\u9876\u5C01\u4F4F\u4E86\u6F6E\u6C34\uFF0C\u5374\u672A\u80FD\u7F1D\u5408\u7A7A\u95F4\u7559\u4E0B\u7684\u4F24\u53E3\u3002", "The sunken domes sealed out the sea, but not the wounds in space."], riddle: ["\u5FAA\u94DC\u5236\u5F15\u64CE\u8D70\u5165\u4F4E\u5904\u7684\u6863\u6848\u56DE\u5ECA\u3002\u4E66\u9875\u5931\u58F0\u4E4B\u540E\uFF0C\u88C2\u75D5\u4ECD\u5728\u56DE\u5E94\u7B2C\u4E09\u6B21\u6572\u51FB\u3002", "Follow the copper engines into the lower archive passage. Beyond the silent pages, a fracture still answers the third knock."] },
+  abyss: { story: ["\u4FB5\u8680\u541E\u6CA1\u4E86\u65E7\u65E5\u9053\u8DEF\uFF0C\u5374\u59CB\u7EC8\u672A\u80FD\u8BA9\u6DF1\u5904\u7684\u5FC3\u8DF3\u505C\u606F\u3002", "Corruption swallowed the old roads, but never silenced the heartbeat beneath them."], riddle: ["\u8D8A\u8FC7\u8150\u6839\u4E0E\u65E7\u8425\u5730\uFF0C\u5411\u8680\u5FC3\u9886\u4E3B\u5B88\u671B\u7684\u6DF1\u5904\u5BFB\u627E\u3002\u4E0D\u8981\u8FFD\u9010\u568E\u53EB\uFF0C\u7559\u610F\u7D2B\u8272\u8352\u571F\u4E2D\u5C1A\u672A\u7184\u706D\u7684\u8109\u52A8\u3002", "Beyond corrupted roots and the old camp, seek the depths watched by the Blightheart Lord. Ignore the howls; listen for a pulse in the violet earth."] },
+  hourglass: { story: ["\u5411\u5BFC\u628A\u706F\u7559\u7ED9\u8FDF\u5F52\u8005\uFF1B\u6709\u4E9B\u7B49\u5F85\uFF0C\u4ECE\u672A\u88AB\u7802\u949F\u8BA1\u5165\u3002", "The guides left their lamps for late travelers. Some waiting was never counted by the hourglass."], riddle: ["\u5546\u8DEF\u5728\u7EFF\u6D32\u4E4B\u540E\u5F2F\u6298\u3002\u79BB\u5F00\u8FCE\u98CE\u7684\u6C99\u810A\uFF0C\u5728\u65E7\u8DEF\u80CC\u98CE\u7684\u77F3\u5F71\u4E2D\uFF0C\u5BFB\u627E\u4E0D\u80AF\u6D41\u5C3D\u7684\u4E00\u7C92\u6C99\u3002", "Beyond the oasis the caravan road bends. Leave the windward ridge and search the sheltered stone shadows for a grain that will not fall."] },
+  crown: { story: ["\u738B\u4EE4\u5DF2\u88C2\uFF0C\u94F8\u5DE5\u7684\u8A93\u8A00\u5374\u4ECD\u7559\u5728\u51B0\u4E0E\u706B\u4E4B\u95F4\u3002", "The royal edict broke; the smiths\u2019 oath remains between ice and fire."], riddle: ["\u8D8A\u8FC7\u51B0\u5821\u7684\u95E8\u5F71\uFF0C\u542C\u65E7\u7194\u7089\u6C89\u9ED8\u7684\u4F59\u97F3\u3002\u738B\u51A0\u4E0D\u5728\u7EDF\u6CBB\u8005\u5934\u4E0A\uFF0C\u800C\u5728\u94F8\u8A93\u4E4B\u5730\u7B49\u5F85\u65E0\u4EBA\u7B7E\u7F72\u7684\u65B0\u547D\u4EE4\u3002", "Beyond the icekeep gate, listen to the silence of the old furnaces. The crown waits at the oathforge for an order no ruler has signed."] },
+  divinity: { story: ["\u96F7\u58F0\u66FE\u88AB\u661F\u4EEA\u6536\u8D70\uFF0C\u9668\u843D\u7684\u6743\u80FD\u5374\u4ECD\u7CFB\u5728\u9AD8\u7A7A\u7684\u9057\u6784\u4E0A\u3002", "The astrolabes captured thunder; fallen power still clings to the structures above."], riddle: ["\u6CBF\u7740\u5347\u9AD8\u7684\u5929\u6865\uFF0C\u6765\u5230\u6700\u9AD8\u7684\u89C2\u661F\u53F0\u3002\u65AD\u7D22\u4E0E\u5931\u58F0\u661F\u4EEA\u76F8\u671B\u4E4B\u5904\uFF0C\u7834\u788E\u7684\u5149\u8FD8\u8BB0\u5F97\u795E\u660E\u7684\u91CD\u91CF\u3002", "Follow the rising bridges to the highest observatory. Where broken cables face a silent orrery, fractured light remembers the weight of a god."] },
+  origin: { story: ["\u88AB\u62B9\u53BB\u7684\u7F6A\u540D\u7EC8\u6709\u5C3D\u5934\uFF0C\u88AB\u4FDD\u7559\u7684\u540D\u5B57\u5374\u4ECD\u6709\u660E\u5929\u3002", "An erased accusation has an ending; a preserved name still has a tomorrow."], riddle: ["\u5FAA\u5723\u57DF\u7684\u5149\u8D70\u8FC7\u9AD8\u53F0\uFF0C\u76F4\u5230\u6700\u540E\u7684\u5706\u73AF\u3002\u4E0D\u8981\u53EA\u5BFB\u627E\u5BA1\u5224\u7684\u7EC8\u70B9\uFF1B\u5728\u73AF\u5916\u7684\u9759\u9ED8\u91CC\uFF0C\u8D77\u6E90\u7B49\u5F85\u91CD\u65B0\u5F00\u59CB\u3002", "Follow the sanctum\u2019s light across the terraces to the final circle. Beyond the end of judgment, in the quiet outside the ring, Origin waits to begin again."] }
 };
-function artifactTrailPoint(id, index, origin, safe) {
-  const offset = ARTIFACT_TRAILS[id][index];
-  if (!offset) return null;
-  for (let i = 0; i < 12; i++) {
-    const angle = i * Math.PI / 6;
-    const x = origin.x + offset[0] * Math.cos(angle) - offset[1] * Math.sin(angle);
-    const z = origin.z + offset[0] * Math.sin(angle) + offset[1] * Math.cos(angle);
-    if (safe(x, z)) return { x, z };
-  }
-  return null;
-}
 export {
   ARTIFACTS,
+  ARTIFACT_CLUES,
   ARTIFACT_COMBAT,
   ARTIFACT_ROUTES,
   ARTIFACT_STAGES,
-  ARTIFACT_TRAILS,
+  ARTIFACT_TRACE_COUNT,
   artifactClueFound,
   artifactMastery,
   artifactMasteryRequirement,
   artifactRequirement,
   artifactStage,
-  artifactTrailPoint,
   canStartArtifactTrial,
   completeArtifactTrial,
   migrateArtifacts,

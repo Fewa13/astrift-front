@@ -58,7 +58,7 @@ export function canStartArtifactTrial(p:AncientProfile,id:ArtifactId){
  const spec=ARTIFACTS[id],record=p.artifacts?.[id],stage=record?.stage||0;
  if(p.level<spec.level||stage>=4)return false;
  if(stage===0&&record?.legacy?.ready)return true;
- return (stage>0||(record?.trail||0)>=ARTIFACT_TRAILS[id].length)
+ return (stage>0||(record?.trail||0)>=ARTIFACT_TRACE_COUNT)
   &&artifactMastery(p,id)>=artifactMasteryRequirement(id,stage)
   &&(id!=='origin'||originEligible(p));
 }
@@ -71,7 +71,7 @@ export function migrateArtifacts(p:AncientProfile){
   if(!discovered)continue;
   const record=((p.artifacts??={})[id]??={stage:0,marks:{}}),marks={...record.marks},trail=record.trail||0;
   const done=ARTIFACTS[id].targets.filter(kind=>(marks[kind]||0)>=1).length;
-  const ready=trail>=ARTIFACT_TRAILS[id].length&&done===ARTIFACTS[id].targets.length&&Math.max(0,...Object.values(p.mastery||{}).map(v=>v.level))>=ARTIFACT_ROUTES[id].mastery;
+  const ready=trail>=ARTIFACT_TRACE_COUNT&&done===ARTIFACTS[id].targets.length&&Math.max(0,...Object.values(p.mastery||{}).map(v=>v.level))>=ARTIFACT_ROUTES[id].mastery;
   record.clue=true;record.revision=2;record.legacy={trail,marks,ready,credit:Math.min(1,(Math.min(1,trail)+done)/(1+ARTIFACTS[id].targets.length))};
   // Existing boss effort becomes permanent stage-I task progress, never a second reward.
   record.tasks??={};record.tasks.legacy=done;if(ready)record.trail=Math.max(1,record.trail||0);
@@ -86,19 +86,14 @@ export const ARTIFACT_COMBAT={
  abyssHealingDuration:5000,abyssHealingMultiplier:1.12,
 };
 
-// Relative search offsets keep the trail anchored to each map's hidden relic.
-export const ARTIFACT_TRAILS:Record<ArtifactId,readonly (readonly [number,number])[]>={
- elements:[[9,0]],void:[[0,-12]],abyss:[[-12,-4]],
- hourglass:[[0,14]],crown:[[-10,13]],
- divinity:[[14,-6]],origin:[[0,-9]],
+// Public discovery metadata contains no location, bearing or search offsets.
+export const ARTIFACT_TRACE_COUNT=1;
+export const ARTIFACT_CLUES:Record<ArtifactId,{story:[string,string];riddle:[string,string]}>={
+ elements:{story:['五座祭坛曾共同守护森林，水晶巨人并非自然之心的主人。','Five altars once guarded the forest together; their crystal titans do not own nature’s heart.'],riddle:['当五行的道路汇聚，别只仰望巨人的冠顶；古木环抱的空隙里，仍有未散的余息。','Where the five paths converge, look beyond the titans’ crowns. A breath of nature lingers in a clearing embraced by old trees.']},
+ void:{story:['沉星的穹顶封住了潮水，却未能缝合空间留下的伤口。','The sunken domes sealed out the sea, but not the wounds in space.'],riddle:['循铜制引擎走入低处的档案回廊。书页失声之后，裂痕仍在回应第三次敲击。','Follow the copper engines into the lower archive passage. Beyond the silent pages, a fracture still answers the third knock.']},
+ abyss:{story:['侵蚀吞没了旧日道路，却始终未能让深处的心跳停息。','Corruption swallowed the old roads, but never silenced the heartbeat beneath them.'],riddle:['越过腐根与旧营地，向蚀心领主守望的深处寻找。不要追逐嚎叫，留意紫色荒土中尚未熄灭的脉动。','Beyond corrupted roots and the old camp, seek the depths watched by the Blightheart Lord. Ignore the howls; listen for a pulse in the violet earth.']},
+ hourglass:{story:['向导把灯留给迟归者；有些等待，从未被砂钟计入。','The guides left their lamps for late travelers. Some waiting was never counted by the hourglass.'],riddle:['商路在绿洲之后弯折。离开迎风的沙脊，在旧路背风的石影中，寻找不肯流尽的一粒沙。','Beyond the oasis the caravan road bends. Leave the windward ridge and search the sheltered stone shadows for a grain that will not fall.']},
+ crown:{story:['王令已裂，铸工的誓言却仍留在冰与火之间。','The royal edict broke; the smiths’ oath remains between ice and fire.'],riddle:['越过冰堡的门影，听旧熔炉沉默的余音。王冠不在统治者头上，而在铸誓之地等待无人签署的新命令。','Beyond the icekeep gate, listen to the silence of the old furnaces. The crown waits at the oathforge for an order no ruler has signed.']},
+ divinity:{story:['雷声曾被星仪收走，陨落的权能却仍系在高空的遗构上。','The astrolabes captured thunder; fallen power still clings to the structures above.'],riddle:['沿着升高的天桥，来到最高的观星台。断索与失声星仪相望之处，破碎的光还记得神明的重量。','Follow the rising bridges to the highest observatory. Where broken cables face a silent orrery, fractured light remembers the weight of a god.']},
+ origin:{story:['被抹去的罪名终有尽头，被保留的名字却仍有明天。','An erased accusation has an ending; a preserved name still has a tomorrow.'],riddle:['循圣域的光走过高台，直到最后的圆环。不要只寻找审判的终点；在环外的静默里，起源等待重新开始。','Follow the sanctum’s light across the terraces to the final circle. Beyond the end of judgment, in the quiet outside the ring, Origin waits to begin again.']},
 };
-export function artifactTrailPoint(id:ArtifactId,index:number,origin:{x:number;z:number},safe:(x:number,z:number)=>boolean){
- const offset=ARTIFACT_TRAILS[id][index];if(!offset)return null;
- for(let i=0;i<12;i++){
-  const angle=i*Math.PI/6;
-  const x=origin.x+offset[0]*Math.cos(angle)-offset[1]*Math.sin(angle);
-  const z=origin.z+offset[0]*Math.sin(angle)+offset[1]*Math.cos(angle);
-  if(safe(x,z))return {x,z};
- }
- return null;
-}

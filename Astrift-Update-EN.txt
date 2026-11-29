@@ -16,3 +16,8 @@ Profession Mastery, Authority Balance & Artifact Challenges
 - Seven artifact routes now use exploration and distinct four-stage encounters/objectives: elemental attunement, void combinations, abyssal healing/survival, timed rewind, crown altar defense, divine shards and the Origin final challenge.
 - The first four profession artifacts require level 150; Immortal Crown requires 200. Origin requires level 270, any two Divine artifacts, four mastery skills at level 15 and hidden exploration, rather than all six other Divine artifacts.
 - Legacy clues, boss marks, partial prerequisites, unlocked trials, ownership and all earned artifact stages are preserved through migration.
+
+Artifact Relic Exploration
+- Removed exact coordinates, tracking markers, directional arrows and live distances. Map names, background stories and terrain-based riddles remain.
+- Faint ambient audio begins nearby; closer exploration reveals artifact-colored ambient motes, resonance, then an interaction prompt. Motes provide no bearing toward the relic.
+- Exact placements persist only in the server database. Network messages carry proximity bands, and discovery uses the server's actual player position, height and line of sight. Existing discoveries, trial eligibility and artifact stages are retained.
