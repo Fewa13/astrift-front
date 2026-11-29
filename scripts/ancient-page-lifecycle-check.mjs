@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';import vm from 'node:vm';
+const source=fs.readFileSync('public/ancient-client.js','utf8');
+const listener=source.split('\n').find(line=>line.startsWith("window.addEventListener('pageshow',"));assert(listener);
+let show,retries=0;const context={active:true,window:{addEventListener(type,fn){assert.equal(type,'pageshow');show=fn}},worldConnection:{retryNow(){retries++}},enter(){throw Error('pageshow must not replace the live connection unconditionally')}};
+vm.runInNewContext(listener,context);
+show({persisted:false});assert.equal(retries,0,'initial pageshow after an early map entry cannot disconnect gameplay');
+context.active=false;show({persisted:true});assert.equal(retries,0,'a restored lobby cannot reconnect to a map');
+context.active=true;show({persisted:true});assert.equal(retries,1,'a back/forward restore checks existing connection health');
+console.log('PASS initial page load preserves a live world connection; history restore checks health only during gameplay.');
