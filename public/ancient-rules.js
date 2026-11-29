@@ -1,5 +1,5 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
-import { ANCIENT_GROWTH, ancientLateGrowth } from "./ancient-growth.js";
+import { levelKillTarget, ancientLateGrowth } from "./ancient-growth.js";
 import { chapterSurface, CHAPTER_ROUTES } from "./ancient-geography.js";
 import { DUNES_KINDS, dunesSurface, dunesHeight, dunesBlocked, dunesLineClear, dunesMonsterDamage } from "./ancient-dunes.js";
 import { communityId, communityHeight, communityBlocked, communityClear } from "./ancient-community.js";
@@ -215,19 +215,24 @@ function legacyXPNeeded(level) {
   const reward = (n) => ancientKillExperience(legacyAncientMonsterXP("grox", n)), at100 = xpRewardBase(100) / reward(100), at180 = xpRewardBase(180) * 2 * (1 + 30 / 40) ** 2 * 1.6 / reward(180), kills = at100 + (at180 - at100) * (l - 100) / 80;
   return Math.ceil(reward(l) * kills);
 }
-function xpNeeded(level) {
+function previousXPNeeded(level) {
   if (level <= 220) return legacyXPNeeded(level);
-  const start = legacyXPNeeded(220) / ancientKillExperience(legacyAncientMonsterXP("grox", 220), 220), t = Math.min(1, (level - 220) / 80), kills = start + (ANCIENT_GROWTH.normalKillsAt300 - start) * t;
+  const start = legacyXPNeeded(220) / ancientKillExperience(legacyAncientMonsterXP("grox", 220), 220), t = Math.min(1, (level - 220) / 80), kills = start + (80 - start) * t;
   return Math.ceil(ancientKillExperience(ancientMonsterXP("grox", level), level) * kills);
 }
+function xpNeeded(level) {
+  const l = Math.max(1, Number.isFinite(level) ? Math.floor(level) : 1);
+  return l < 30 ? legacyXPNeeded(l) : Math.ceil(ancientKillExperience(ancientMonsterXP("grox", l), l) * levelKillTarget(l));
+}
 function migrateAncientGrowth(p) {
-  if (p.growthVersion === 1) return false;
-  const old = legacyXPNeeded(p.level), progress = Math.max(0, Math.min(1 - Number.EPSILON, p.xp / old));
-  if (xpNeeded(p.level) !== old) p.xp = Math.min(xpNeeded(p.level) - 1, Math.floor(xpNeeded(p.level) * progress));
-  p.growthVersion = 1;
+  if ((p.growthVersion || 0) >= 2) return false;
+  const old = p.growthVersion === 1 ? previousXPNeeded(p.level) : legacyXPNeeded(p.level), needed = xpNeeded(p.level), progress = Math.max(0, Math.min(1 - Number.EPSILON, (Number.isFinite(p.xp) ? p.xp : 0) / old));
+  p.xp = Math.min(needed - 1, needed === old ? Math.max(0, Math.floor(Number.isFinite(p.xp) ? p.xp : 0)) : Math.floor(needed * progress));
+  p.growthVersion = 2;
   return true;
 }
 function gainXP(p, amount, applyBoost = true) {
+  migrateAncientGrowth(p);
   const now = Date.now(), boost = applyBoost && (p.boosts?.experience || 0) > now ? 1.5 : 1, title = puzzleTitleBonus(p, now), awarded = boost === 1 && !title ? amount : Math.floor(amount * boost * (1 + title));
   p.xp += awarded;
   while (p.xp >= xpNeeded(p.level)) {
@@ -238,7 +243,7 @@ function gainXP(p, amount, applyBoost = true) {
 }
 function newAncientProfile() {
   const weapon = { id: crypto.randomUUID(), gun: "R6", quality: 1, level: 1, stars: 1 };
-  const p = { artifactRevision: 2, growthVersion: 1, level: 1, xp: 0, coins: 0, potions: {}, materials: { wood: 20, stone: 15, bone: 10, core: 0 }, weapons: [weapon], equipped: weapon.id };
+  const p = { artifactRevision: 2, growthVersion: 2, level: 1, xp: 0, coins: 0, potions: {}, materials: { wood: 20, stone: 15, bone: 10, core: 0 }, weapons: [weapon], equipped: weapon.id };
   ensureAncientGear(p);
   return p;
 }
@@ -406,6 +411,7 @@ export {
   lineClear,
   migrateAncientGrowth,
   newAncientProfile,
+  previousXPNeeded,
   tribeAltarHeight,
   tribeCompactZ,
   tribeSafePosition,

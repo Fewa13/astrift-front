@@ -27,8 +27,8 @@ function profile(){const p=M.newAncientProfile();Object.assign(p,{level:150,prof
  assert.equal(M.advancementRoute(p),undefined);assert.equal(M.retireFusionAdvancements(p),false);
  p.profession='swordsman';assert.equal(M.advancementRoute(p).id,'blademaster');
 }
-for(const [job,old] of Object.entries({elementalist:3.2,voidsword:3.5,abyssal:3.35,chrono:3.15,necromancer:2.8}))assert(Math.abs(M.fusionDamageMultiplier(job)/old-.85)<1e-12);
-assert.equal(M.FUSION_DAMAGE_SCALE,.85);assert.equal(M.FUSION_DAMAGE_MULTIPLIER,2.38);
+for(const [job,old] of Object.entries({elementalist:3.2,voidsword:3.5,abyssal:3.35,chrono:3.15,necromancer:2.8}))assert(Math.abs(M.fusionDamageMultiplier(job)/old-.765)<1e-12);
+assert.equal(M.FUSION_DAMAGE_SCALE,.765);assert.equal(M.FUSION_DAMAGE_MULTIPLIER,2.142);
 const db=new DatabaseSync(':memory:'),sql={exec(q,...args){const rows=db.prepare(q).all(...args);return {toArray:()=>rows}}};
 sql.exec('CREATE TABLE ancient_profiles(name TEXT PRIMARY KEY,data TEXT NOT NULL)');sql.exec('CREATE TABLE ancient_abilities(name TEXT PRIMARY KEY,data TEXT NOT NULL)');
 const old=profile(),inactive=profile();inactive.profession='swordsman';const ordinary=M.newAncientProfile();
@@ -50,7 +50,7 @@ const world=new mod.exports.AncientWorld({storage:{sql,setAlarm:async()=>{},tran
 assert(!world.read('late').advancements.voidsword);
 const p=world.read('active'),a={name:'active',profession:'voidsword',level:150,map:'tribe',holy:true,x:0,y:1.7,z:10,hp:10000,maxHp:10000,weapon:p.weapons[0]},ws={readyState:1,deserializeAttachment:()=>a,serializeAttachment(){},send(){}};peers.push(ws);
 const enemy=()=>({id:'target',kind:'grox',x:0,y:0,z:14,hp:1e12,maxHp:1e12,level:150,region:'tribe'});
-assert.equal(world.damageMonster(ws,a,enemy(),100,'body','active','weapon',undefined,[]),85);
+assert.equal(world.damageMonster(ws,a,enemy(),100,'body','active','weapon',undefined,[]),76);
 assert.equal(world.damageMonster(ws,a,enemy(),100,'body','active','skill','voidslash',[]),100,'skill body is scaled exactly once by the caster');
 assert.equal(world.damageMonster(ws,a,enemy(),100,'body','active','skill','advancement:riftlord:X',[]),0);
 const hits=[],m=enemy(),now=100000,c={map:'tribe',projectileImpact:true,monsters:[m],damage(_m,n,_s,id){hits.push({n,id});return n},fx(){}};
@@ -58,4 +58,4 @@ assert.equal(M.castAncientSkill(a,p,'advanced:X',[0,0,1],c,now),null);assert(hit
 Object.assign(a.skillRuntime,{advancementIdentity:'tribe|riftlord',advancedRift:{domain:{until:now+10000}},effects:{riftDomain:{until:now+10000,level:5}}});
 m.strikes=[{owner:a.name,skillId:'advancement:riftlord:Z:proc',at:now+1000,damage:100},{owner:a.name,skillId:'voidslash',at:now+1000,damage:10}];
 M.tickAncientSkills(a,p,c,.2,now+1);assert(!a.skillRuntime.advancedRift);assert(!a.skillRuntime.effects.riftDomain);assert.equal(m.strikes.length,1);assert.equal(m.strikes[0].skillId,'voidslash');
-db.close();console.log('PASS: all fusion damage ×0.85, complete/idempotent online+offline rollback with backups and mastery preservation, ordinary routes intact, stale route actions/effects rejected, base skills usable.');
+db.close();console.log('PASS: all fusion damage scale regression, complete/idempotent online+offline rollback with backups and mastery preservation, ordinary routes intact, stale route actions/effects rejected, base skills usable.');
