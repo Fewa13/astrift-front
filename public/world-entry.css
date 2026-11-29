@@ -37,3 +37,7 @@
 #worldEntry .entryHeader{align-items:center}#worldEntry h1{font-weight:750;letter-spacing:-.04em}#worldEntry .entryChoices{gap:26px}#worldEntry .entryCard{border-radius:0;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));height:clamp(340px,49vh,520px);border-color:#7bb8ca66;background:#102735;box-shadow:inset 0 0 0 1px #90daee0a}
 #worldEntry .entryCard:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 20px 55px #0006}#worldEntry .entryCardTitle{font-size:clamp(32px,4vw,52px)!important;letter-spacing:-.03em}#worldEntry .entryCardAction{border-top:1px solid #acd8df44;padding-top:18px;margin-top:24px}#worldEntry .entryTags span{background:#081d29aa;border:1px solid #7ca1ae40;padding:5px 10px}#worldEntry .entryCardIcon{width:42px;height:42px}
 @media(max-width:650px){#worldEntry{padding:24px 18px;gap:22px}#worldEntry .entryCard{height:280px;min-height:280px}#worldEntry .entryCardTitle{font-size:32px!important}}
+
+/* Mode names stay identical in both languages and fit narrow cards. */
+#worldEntry .entryCardTitle{font-size:clamp(22px,2.6vw,38px)!important;line-height:1.18;letter-spacing:-.03em}
+@media(max-width:650px){#worldEntry .entryCardTitle{font-size:24px!important}}

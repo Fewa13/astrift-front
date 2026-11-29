@@ -27,3 +27,8 @@ Server stability
 - Optimize player identification and movement routing to avoid repeatedly copying every connected player's combat state. Combat data, skill effects and map isolation are preserved.
 - Skip completed historical account migrations when the world service wakes, avoiding repeated scans of offline accounts.
 - Fix an unnecessary map disconnect/reconnect when the initial page finishes loading. Browser history restoration checks the existing connection first.
+
+Official homepage and mode names
+- The official root homepage now includes detailed Chinese and English game information, online play, the official trailer, YouTube channel and official Wiki.
+- Modes are named ASTRIFT // FRONT and ASTRIFT // ANCIENT across the chooser, world menu, lobby and standalone titles.
+- First-time devices can choose 中文 or English after loading. The preference is saved and can be changed in Settings.

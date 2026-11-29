@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import{build}from'esbuild';
+const data=new Map(),window=new EventTarget();Object.assign(globalThis,{window,document:{documentElement:{lang:'en'}},localStorage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)}});
+const b=await build({entryPoints:['public/ancient-account-preferences.js'],bundle:true,write:false,format:'esm',platform:'node'}),{createAccountPreferences}=await import('data:text/javascript;base64,'+Buffer.from(b.outputFiles[0].text).toString('base64'));
+let name='first-account';const writes=[];const prefs=createAccountPreferences({account:()=>name,request:async(p,owner)=>{writes.push({p,owner});return{ok:true,version:2}}});
+localStorage.setItem('astrift.language.v1','en');localStorage.setItem('astrift.language.firstChoice.pending','en');
+const saved={controls:{bindings:{forward:'ArrowUp'},desktop:140,mobile:90},layouts:{desktop:{},touch:{}},language:'zh',quality:'smooth'};
+prefs.sync({preferencesVersion:1,preferences:saved});assert.equal(localStorage.getItem('astrift.language.v1'),'en','new device choice survives older account language');assert.equal(localStorage.getItem('astrift.ancient.quality'),'smooth');await prefs.flush();assert.equal(writes[0].p.language,'en');assert.equal(writes[0].p.controls.desktop,140);assert.equal(writes[0].owner,name);assert.equal(localStorage.getItem('astrift.language.firstChoice.pending'),null);
+name='second-account';prefs.sync({preferencesVersion:1,preferences:saved});assert.equal(localStorage.getItem('astrift.language.v1'),'zh','later account switching retains ordinary preference synchronization');
+localStorage.setItem('astrift.language.v1','en');localStorage.setItem('astrift.language.firstChoice.pending','en');window.dispatchEvent(new Event('astrift:language-changed'));await prefs.flush();assert.equal(localStorage.getItem('astrift.language.firstChoice.pending'),null);assert.equal(writes.at(-1).owner,'second-account');
+name='';prefs.sync({});console.log('PASS explicit device language survives account restore and saves to the correct account; controls, quality and ordinary account switching preserved.');

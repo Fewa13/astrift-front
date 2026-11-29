@@ -106,7 +106,7 @@ import {AncientPartyStore,ancientPartyShare} from './ancient-party';
 import {rollGearItem,craftAncientGear,ancientCraftMaterials,ensureAncientGear,equipAncientGear,gearKeys,equippedGear,ancientGearStats,ancientProfileHealth,ancientMeleeDamage,ancientMeleeInterval,ancientGearLoot,ancientFieldReward,salvageAncientGear,ANCIENT_FORGE,GROWTH_MATERIALS,gearDefinition} from './ancient-gear';
 import {tickAncientBoss,bossAreaHit,isAncientBoss,type BossCast} from './ancient-boss';
 import {selectSkillTarget,clearPendingSkillDamage} from './ancient-skill-combat';
-import {QUEST_NPCS,advanceQuest,currentQuest,questCanTalk,mapSecret,questState} from './ancient-quests';
+import {QUEST_NPCS,MAIN_QUESTS,advanceQuest,currentQuest,questCanTalk,mapSecret,questState} from './ancient-quests';
 import {mapObjects,canUseMapObject,grantMapObject} from './ancient-interactables';
 import {VOID_HURT_HASTE,PROFESSIONS,SKILLS,ensureBasicSkills,trainSkill,isFusionJob,hasSkillBook,skillDrops,runtime,activeSkill,skillHealth,skillIncoming,skillDamageMultiplier,skillSpeedMultiplier,skillFireMultiplier,type SkillRuntime} from './ancient-skills';
 import {castAncientSkill,ancientAuxShot,tickAncientSkills,monsterIncoming,monsterOutgoing,monsterSpeed,skillAreaHits,type SkillMonster} from './ancient-skill-combat';
@@ -667,6 +667,19 @@ private read(name:string,preview=0){const id=preview||this.previewId(name);if(id
   }
   if(name==='admintest'&&action==='profile'&&!this.ctx.storage.sql.exec<{data:string}>('SELECT data FROM ancient_abilities WHERE name=?','adminBossCards20261015').toArray()[0]){
    this.ctx.storage.transactionSync(()=>{supplyTestBossCards(name,p);this.save(name,p);this.ctx.storage.sql.exec('INSERT INTO ancient_abilities VALUES(?,?)','adminBossCards20261015','1')});
+  }
+  // Owner-requested test-account preview, once only; never applies to other saves.
+  if(name==='admintest'&&action==='profile'&&!this.previewId(name)){
+   this.ctx.storage.transactionSync(()=>{
+    const sql=this.ctx.storage.sql,marker='adminTerminusPreview20261129';
+    if(sql.exec('SELECT name FROM ancient_abilities WHERE name=?',marker).toArray().length)return;
+    const backup=JSON.stringify(p),q=questState(p),entry=MAIN_QUESTS.findIndex(q=>q.id==='terminus-enter');
+    if(entry<0)throw Error('Terminus entry quest missing');
+    if(q.step<entry){q.step=entry;q.count=0;}
+    if(p.level<300){const progress=Math.max(0,Math.min(1,p.xp/growthXPNeeded(p.level)));p.level=300;p.xp=Math.floor(growthXPNeeded(300)*progress);}
+    (p.terminus??={}).unlocked=true;this.save(name,p);
+    sql.exec('INSERT INTO ancient_abilities VALUES(?,?)',marker,JSON.stringify({profile:JSON.parse(backup),at:Date.now()}));
+   });
   }
   if(action==='mailRead')return await this.env.ACCOUNT_SESSIONS.getByName('global-v1').officialMailRead(name,String(data.id||''));
   if(action==='mailList'||action==='mailClaim'){
