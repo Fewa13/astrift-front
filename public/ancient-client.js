@@ -386,7 +386,8 @@ function drawPanel(){closeArtifactPreview?.();closeArtifactPreview=undefined;if(
   ['tower','试炼之塔','Trial Tower',1],
   ['puzzle','万象机关廊','Mechanism Archive',1],
  ];
- for(const [id,zh,english,level] of regions){
+ regions.sort((a,b)=>Number(['tower','puzzle'].includes(a[0]))-Number(['tower','puzzle'].includes(b[0]))||a[3]-b[3]);
+ for(const [index,[id,zh,english,level]] of regions.entries()){
   const locked=profile.level<level||id==='terminus'&&!terminusCanEnter(profile),here=active&&currentMap===id;
   const region=button('',()=>{
    if(id==='tower'){towerPanel.hidden=!towerPanel.hidden;if(!towerPanel.hidden)towerPanel.scrollIntoView({block:'nearest'});return;}
@@ -395,6 +396,7 @@ function drawPanel(){closeArtifactPreview?.();closeArtifactPreview=undefined;if(
   },atlas);
   region.className='ancientRegion';
   region.dataset.region=id;
+  node('span',id==='tower'?L('战斗挑战','COMBAT TRIAL'):id==='puzzle'?L('机关挑战','PUZZLES'):L('第'+(index+1)+'章','CHAPTER '+String(index+1).padStart(2,'0')),region).className='ancientRegionChapter';
   region.disabled=locked;
   if(here)region.setAttribute('aria-current','location');
   const icon=node('span',landmark[id],region);icon.className='ancientRegionLandmark';icon.setAttribute('aria-hidden','true');

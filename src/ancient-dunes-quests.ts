@@ -52,3 +52,6 @@ for(const [gate,target,npc,kind,region,seal]of [['dunes-level270',270,'izar','sa
  const report=talk(prefix+'-report',npc,['把消息带回来','Bring Back the News'],['路还通着，这比砂钟里的命令重要。休整一下；如果还需要磨练，就再护送下一段归途。','The road is still open. That matters more than the hourglass orders. Rest, then protect the next journey if you still need training.']);report.id=prefix+'-report';report.patrol={...patrol,last:true};report.reward={xpFraction:.003};
  DUNES_QUESTS.splice(at,0,brief,fight,inspect,report);
 }
+
+// The last region has a mixed frontline; both ordinary archetypes count, never bosses.
+for(const q of DUNES_QUESTS )if(q.kind==='kill'&&q.region===3&&q.kinds?.includes('dune_scarab'))q.kinds=['dune_scarab', 'glass_jackal'];

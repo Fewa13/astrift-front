@@ -2,7 +2,7 @@ Last updated: November 29
 Updates:
 
 The Terminus of Eternity · Lv.300–340
-- Defeat the Hourglass Regent and speak with Asur to reveal the route; entry requires level 300. Four regions continue the hourglass memory and investigate the links between the elemental altars, purification devices, star core, observatory and hourglass.
+- Defeat the Duskglass Regent and speak with Asur to reveal the route; entry requires level 300. Four regions continue the hourglass memory and investigate the links between the elemental altars, purification devices, star core, observatory and hourglass.
 - Four new enemies: Runic Sentinel, Echo of History, Memory Weaver and Terminus Warden. Two bosses: The Memory Severer and The First Witness. The Witness changes phases at 65% and 30% health, with clear warnings and reachable escape paths.
 - Activate memory crystals, defeat summoned guardians and release historical records. Restore three archive cores to open the Throne of Eternity. Includes bilingual story, interaction guidance, a hidden story and exploration rewards.
 - Calibrated health growth above level 300 while retaining standard combat data and the shared XP curve. Existing levels, XP progress, skills and equipment are preserved. Hidden artifacts retain written clues and nearby resonance without exact coordinates.
@@ -11,3 +11,8 @@ Combat data fix
 - Fixed world reads restoring base monster HP while retaining the applied growth marker. Ordinary enemies, elites and world bosses now normalize to their species/level base HP times the existing growth scale. Repeated reads, saves and reconnections preserve both the multiplier and current health percentage.
 - No profession damage changes or additional monster growth increase. A 40-level gap retains standard outgoing damage of 2% and incoming monster damage of 16 times.
 - Moved the landscape mobile investigation prompt above the central skill controls so it remains reachable.
+
+Map selection, quest and tower fixes
+- Rebuilt Official maps as separate, level-ordered entries with scrolling on desktop and mobile. Fixed Terminus covering other map controls and blocking selection.
+- The Final Watch and the pre-220 frontline patrol now accept both Oathguards and Executioners in Area 4, excluding other areas and bosses. Existing counts are preserved. Corrected similar mixed frontlines in Skyreach and Duskglass, and show the eligible enemy names in both languages.
+- Removed repetitive per-floor rune rotation requirements and their interaction objects from Trial Tower. Defeat the floor enemy to advance. All 100 combat floors, bosses, earned rewards, best-floor records and reconnection progress remain.

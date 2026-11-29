@@ -88,7 +88,7 @@ import {tickWander,wanderAllowed,type Wanderer} from './ancient-wander';
 import {roomChat} from './content-safety';
 import {ancientMobHP} from './ancient-mob-stats';
 import {AncientDungeonStore} from './ancient-dungeon-store';
-import {dungeonId,isDungeonMap,DUNGEON_TIERS,DUNGEON_PILLARS,setDungeonGeometry,dungeonHealthScale,dungeonDamageScale,dungeonTraps,dungeonPath,dungeonRubbleBlocked,dungeonControlClear,type DungeonRun,towerRunes,towerRuneAligned,turnTowerRune} from './ancient-dungeon';
+import {dungeonId,isDungeonMap,DUNGEON_TIERS,DUNGEON_PILLARS,setDungeonGeometry,dungeonHealthScale,dungeonDamageScale,dungeonTraps,dungeonPath,dungeonRubbleBlocked,dungeonControlClear,type DungeonRun} from './ancient-dungeon';
 import {ancientBossHP} from './ancient-boss-stats';
 import {AncientTrade} from './ancient-trade';
 import {splitContribution,contributionOwner,topContributor,type Contribution} from './ancient-contribution';
@@ -252,7 +252,6 @@ export class AncientWorld extends DurableObject<Env>{
  private towerTick(run:DungeonRun,world:{map?:string;monsters:Monster[];tick:number},pairs:{ws:WebSocket;p:Player}[],now:number){
   if(!run.tower||run.status!=='active'||!pairs.some(v=>v.p.hp>0)||world.monsters.some(m=>m.hp>0))return;
   if(!run.tower.nextAt){
-   if(!towerRunes(run.tower.floor).every((rune,i)=>towerRuneAligned(run.tower!.runes?.[i],rune.target)))return;
    const floor=run.tower.floor;let notice:Record<string,unknown>|undefined;
    this.ctx.storage.transactionSync(()=>{
     const p=this.read(run.leader);p.tower??={best:0,books:0};
@@ -961,11 +960,7 @@ async webSocketMessage(ws:WebSocket,message:string|ArrayBuffer){if(typeof messag
    if(result.changed)for(const peer of this.connections())if((this.readSocket(peer) as Player).map===map)this.send(peer,{type:'leisureNodes',ready:state.ready});
    return;
   }
-  if(d.type==='towerRune'){
-   if(!dungeon?.tower||dungeon.status!=='active'||dungeon.leader!==a.name||a.hp<=0||a.drinking||a.forcedMotion)return;
-   if(turnTowerRune(dungeon.tower,d.floor,d.index,a.x,a.z))this.dungeons().save(dungeon);
-   return;
-  }
+  if(d.type==='towerRune')return; // Retired input from an older client; never blocks floor completion.
   if(d.type==='dungeonMechanism'){
    if(!dungeon?.mechanisms||dungeon.ascensionJob||a.hp<=0)return;
    const control=DUNGEON_CONTROLS.find(c=>c.id===d.id&&c.stage===dungeon.stage);if(!control||!dungeonControlClear(a.x,a.y,a.z,control.x,2.7,control.z,map))return;

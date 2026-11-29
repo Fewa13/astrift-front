@@ -8,7 +8,7 @@ import {STARFALL_NPCS,STARFALL_QUESTS} from './ancient-starfall-quests.js';
 import {BESTIARY_HUNTS,bestiaryQuestSteps} from './ancient-bestiary-quests.js';
 import {BLIGHT_NPCS,BLIGHT_QUESTS} from './ancient-blight-quests.js';
 import {ANCIENT_SECRETS,SECRET_ORIGINS,secretLocation} from './ancient-secrets.js';
-import {blocked,ancientMapHeight,tribeCompactZ,gainXP,xpNeeded,xpRewardBase,type AncientProfile} from './ancient-rules.js';
+import {ANCIENT_KINDS,blocked,ancientMapHeight,tribeCompactZ,gainXP,xpNeeded,xpRewardBase,type AncientProfile} from './ancient-rules.js';
 import {isFusionJob,PROFESSIONS,SKILLS,hasSkillBook,skillBook} from './ancient-skills.js';
 export type QuestState={step:number;count:number;revision?:number};
 type Text=[string,string];
@@ -248,6 +248,13 @@ export function mapSecret(map:string){
 steps.push({id:'holy-trial',kind:'holyTrial',title:['圣级试炼','Holy Ascension Trial'],goal:['打开职业页面。达到80级并将当前职业的全部技能升到5级，完成考验、升华支线和圣职仪式。','Open Professions. Reach level 80 and train every skill of your current profession to level 5, then complete the trial, ascension quest and Sacred Rite.']});
 const REVISION_SEVEN_IDS=steps.map(q=>q.id);steps.pop();
 Object.assign(QUEST_NPCS,TERMINUS_NPCS);for(const q of TERMINUS_QUESTS)if(q.kind==='talk'&&q.npc&&!q.resonance){const n=QUEST_NPCS[q.npc];q.goal=[(q.npc.endsWith('seal')?'调查':'与')+n.name+(q.npc.endsWith('seal')?'':'交谈'),(q.npc.endsWith('seal')?'Investigate ':'Talk to ')+n.en];}steps.push(...TERMINUS_QUESTS);
+export const QUEST_MONSTER_NAMES:Record<string,{name:string;en:string}>={grox:{name:'穴居兽',en:'Grox'},hunter:{name:'碎牙猎手',en:'Fangbreaker Hunter'},chief:{name:'碎骨酋长',en:'Bonebreaker Chieftain'},lord:{name:'远古大酋长·戈拉什',en:'Ancient Warchief Gorash'},...ANCIENT_KINDS};
+// Show the exact eligible species while retaining authored special constraints.
+for(const q of steps)if(q.kind==='kill'&&q.kinds?.length){
+ const names=q.kinds.map(k=>QUEST_MONSTER_NAMES[k]?.name||k),english=q.kinds.map(k=>QUEST_MONSTER_NAMES[k]?.en||k);
+ if(/^击败\s*\d+\s*个敌人$/.test(q.goal[0])||/^Defeat \d+ enemies$/.test(q.goal[1]))q.goal=[`击败${q.count}个${names.join('或')}`,`Defeat ${q.count} ${english.join(' or ')}`];
+ else{if(!names.every(n=>q.goal[0].includes(n)))q.goal[0]+='（'+names.join('或')+'）';if(!english.every(n=>q.goal[1].includes(n)))q.goal[1]+=' ('+english.join(' or ')+')';}
+}
 export const MAIN_QUESTS:readonly QuestStep[]=steps;
 // Preserve numeric saves while retiring the opening combat gate and extra dialogue.
 for(const id of ['grox-five','gruk-reward'])steps.find(q=>q.id===id)!.kind='openingSkip';

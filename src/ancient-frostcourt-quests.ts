@@ -45,3 +45,6 @@ for(const [before,target,region,kind,npc]of [['court-forge',190,0,'frost_oathgua
   {id:gate,title:['准备深入王庭','Ready for the Inner Court'],goal:[`达到${target}级`,`Reach level ${target}`],kind:'level',level:target,map:'frostcourt',reward:{}}
  ];FROSTCOURT_QUESTS.splice(FROSTCOURT_QUESTS.findIndex(q=>q.id===before),0,...steps);
 }
+
+// The last region has a mixed frontline; both ordinary archetypes count, never bosses.
+for(const q of FROSTCOURT_QUESTS )if(q.kind==='kill'&&q.region===3&&q.kinds?.includes('frost_oathguard'))q.kinds=['frost_oathguard', 'chain_executor'];

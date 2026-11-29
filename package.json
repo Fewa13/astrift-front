@@ -36,7 +36,8 @@
     "check:dev": "npm run build:modes && node scripts/build-devbuild.mjs && node scripts/ancient-dev-movement-browser-check.mjs",
     "check:lobby": "node scripts/ancient-lobby-regression-browser-check.mjs && node scripts/ancient-lobby-transitions-browser-check.mjs",
     "check:terminus": "node scripts/ancient-terminus-check.mjs && node scripts/ancient-terminus-browser-check.mjs",
-    "check:health": "node scripts/ancient-combat-balance-check.mjs && node scripts/ancient-world-health-check.mjs && node scripts/ancient-boss-ai-health-check.mjs"
+    "check:health": "node scripts/ancient-combat-balance-check.mjs && node scripts/ancient-world-health-check.mjs && node scripts/ancient-boss-ai-health-check.mjs",
+    "check:maps": "node scripts/ancient-mixed-quest-check.mjs && node scripts/ancient-tower-check.mjs && node scripts/ancient-map-layout-browser-check.mjs"
   },
   "devDependencies": {
     "@types/node": "latest",

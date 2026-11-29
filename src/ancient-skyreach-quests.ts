@@ -37,3 +37,6 @@ export const SKYREACH_QUESTS:QuestStep[]=[
  kill('sovereign','sky_sovereign',1,3,['寂雷终响','Let Thunder Resound']),
  talk('end','skyaster',['云海之外','Beyond the Cloudsea'],['雷声回来了。我们不再让天空听从旧命令。谢谢你，将这一段旅途的结局带到了这里。','Thunder has returned. The sky no longer obeys the old command. Thank you for bringing this journey to its end.'])
 ];
+
+// The last region has a mixed frontline; both ordinary archetypes count, never bosses.
+for(const q of SKYREACH_QUESTS )if(q.kind==='kill'&&q.region===3&&q.kinds?.includes('sky_lancer'))q.kinds=['sky_lancer', 'prism_golem'];

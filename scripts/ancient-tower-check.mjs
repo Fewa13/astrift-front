@@ -1,5 +1,5 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
-import assert from 'node:assert/strict';import {CLIENT_RELEASE} from '../src/client-release.ts';import {towerRunes} from '../public/ancient-dungeon.js';import{DatabaseSync}from'node:sqlite';import vm from'node:vm';import{build}from'esbuild';
+import assert from 'node:assert/strict';import {CLIENT_RELEASE} from '../src/client-release.ts';import{DatabaseSync}from'node:sqlite';import vm from'node:vm';import{build}from'esbuild';
 const compiled=await build({entryPoints:['src/ancient-world.ts'],bundle:true,write:false,format:'cjs',platform:'node',external:['cloudflare:workers']});
 let now=Date.now();const db=new DatabaseSync(':memory:'),sql={exec(q,...args){const rows=db.prepare(q).all(...args);return{toArray:()=>rows,one:()=>{assert.equal(rows.length,1);return rows[0]}}}},sockets=[],messages=[],module={exports:{}};
 const ctx={getWebSockets:()=>sockets,storage:{sql,setAlarm:async()=>{},transactionSync(fn){db.exec('BEGIN');try{const r=fn();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}};
@@ -9,19 +9,11 @@ const cmd=(action,data={})=>server.command(name,action,data);
 let start=await cmd('towerStart');assert(start.ok);let run=server.dungeons().get(name);actor.map=run.map;run.joined=[name];server.dungeons().save(run);assert.equal((await cmd('towerStart')).dungeonState.run.id,run.id,'start resumes active run');
 for(let floor=1;floor<=100;floor++){
  if(floor===47)server=new module.exports.AncientWorld(ctx,{});run=server.dungeons().get(name);assert.equal(run.tower.floor,floor);const world=server.world(run.map);assert.equal(world.monsters.length,1,'one enemy per floor');const m=world.monsters[0];assert.equal(m.level,floor*5);assert(Number.isFinite(m.hp)&&m.hp>0);const boss=m.kind==='lord'||m.kind.startsWith('crystal_')||['emptyking','blight_lord','immaculate_judge','starbound_heart','frost_crowned','sky_sovereign'].includes(m.kind);assert.equal(boss,floor%5===0);
- const runes=towerRunes(floor);assert(runes.length>=5&&runes.length<=20);
- if(floor>1)assert.equal(run.tower.runes,undefined,'new floor resets its runes');
+ // Legacy unsolved mechanism state must not prevent combat completion.
+ run.tower.runes=[0,0,0];server.dungeons().save(run);
  const before=server.read(name);server.damageMonster(ws,actor,m,m.maxHp*2);server.persist(world);assert.equal(server.damageMonster(ws,actor,m,1e30),0,'duplicate kill rejected');const killed=server.read(name);assert.equal(killed.xp,before.xp,'no repeatable XP farm');assert.equal(killed.materials.core||0,before.materials.core||0,'no normal boss loot leak');
  server.dungeonTick(run,world,[{ws,p:actor}],now);
- assert.equal(server.read(name).tower?.best||0,floor-1,'a kill alone cannot clear the floor');
- const runeAction=(index,atFloor=floor)=>server.webSocketMessage(ws,JSON.stringify({type:'towerRune',floor:atFloor,index}));
- actor.x=0;actor.z=9;await runeAction(0);assert.equal(server.dungeons().get(name).tower.runes,undefined,'cannot turn a distant rune');
- for(const [index,rune] of runes.entries()){
-  actor.x=rune.x;actor.z=rune.z;await runeAction(index,floor-1);
-  assert.equal(server.dungeons().get(name).tower.runes?.[index],undefined,'previous floor command is rejected');
-  for(let turn=0;turn<rune.target;turn++)await runeAction(index);
-  await runeAction(index);assert.equal(server.dungeons().get(name).tower.runes[index],rune.target);
- }
+ assert.equal(server.read(name).tower?.best||0,floor,'a kill clears the floor without retired mechanisms');
  server.dungeonTick(server.dungeons().get(name),world,[{ws,p:actor}],now);const after=server.read(name);assert.equal(after.tower.best,floor);assert.equal(after.tower.books,Math.floor(floor/2));assert.equal(after.gear.length,starterGear+Math.floor(floor/10),'exactly one gear reward per tenth floor');
  server.dungeonTick(server.dungeons().get(name),world,[{ws,p:actor}],now);assert.equal(server.read(name).tower.books,after.tower.books,'no double reward');if(floor<100){now+=2300;server.dungeonTick(server.dungeons().get(name),world,[{ws,p:actor}],now);assert.equal(actor.z,9);assert.equal(world.monsters.length,1);assert.equal(world.monsters[0].level,(floor+1)*5);}
 }

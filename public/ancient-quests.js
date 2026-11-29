@@ -8,7 +8,7 @@ import { STARFALL_NPCS, STARFALL_QUESTS } from "./ancient-starfall-quests.js";
 import { BESTIARY_HUNTS, bestiaryQuestSteps } from "./ancient-bestiary-quests.js";
 import { BLIGHT_NPCS, BLIGHT_QUESTS } from "./ancient-blight-quests.js";
 import { ANCIENT_SECRETS, SECRET_ORIGINS, secretLocation } from "./ancient-secrets.js";
-import { blocked, ancientMapHeight, tribeCompactZ, gainXP, xpNeeded, xpRewardBase } from "./ancient-rules.js";
+import { ANCIENT_KINDS, blocked, ancientMapHeight, tribeCompactZ, gainXP, xpNeeded, xpRewardBase } from "./ancient-rules.js";
 import { isFusionJob, PROFESSIONS, SKILLS, hasSkillBook, skillBook } from "./ancient-skills.js";
 const QUEST_NPCS = {
   gruk: { name: "\u683C\u9C81\u514B", en: "Gruk", map: "tribe", x: -10, z: 14, role: ["\u90E8\u843D\u5B88\u671B\u8005", "Tribal Watchkeeper"] },
@@ -314,6 +314,15 @@ for (const q of TERMINUS_QUESTS) if (q.kind === "talk" && q.npc && !q.resonance)
   q.goal = [(q.npc.endsWith("seal") ? "\u8C03\u67E5" : "\u4E0E") + n.name + (q.npc.endsWith("seal") ? "" : "\u4EA4\u8C08"), (q.npc.endsWith("seal") ? "Investigate " : "Talk to ") + n.en];
 }
 steps.push(...TERMINUS_QUESTS);
+const QUEST_MONSTER_NAMES = { grox: { name: "\u7A74\u5C45\u517D", en: "Grox" }, hunter: { name: "\u788E\u7259\u730E\u624B", en: "Fangbreaker Hunter" }, chief: { name: "\u788E\u9AA8\u914B\u957F", en: "Bonebreaker Chieftain" }, lord: { name: "\u8FDC\u53E4\u5927\u914B\u957F\xB7\u6208\u62C9\u4EC0", en: "Ancient Warchief Gorash" }, ...ANCIENT_KINDS };
+for (const q of steps) if (q.kind === "kill" && q.kinds?.length) {
+  const names = q.kinds.map((k) => QUEST_MONSTER_NAMES[k]?.name || k), english = q.kinds.map((k) => QUEST_MONSTER_NAMES[k]?.en || k);
+  if (/^击败\s*\d+\s*个敌人$/.test(q.goal[0]) || /^Defeat \d+ enemies$/.test(q.goal[1])) q.goal = [`\u51FB\u8D25${q.count}\u4E2A${names.join("\u6216")}`, `Defeat ${q.count} ${english.join(" or ")}`];
+  else {
+    if (!names.every((n) => q.goal[0].includes(n))) q.goal[0] += "\uFF08" + names.join("\u6216") + "\uFF09";
+    if (!english.every((n) => q.goal[1].includes(n))) q.goal[1] += " (" + english.join(" or ") + ")";
+  }
+}
 const MAIN_QUESTS = steps;
 for (const id of ["grox-five", "gruk-reward"]) steps.find((q) => q.id === id).kind = "openingSkip";
 function questState(p) {
@@ -455,6 +464,7 @@ function questCanTalk(p, npc, a, clear) {
 }
 export {
   MAIN_QUESTS,
+  QUEST_MONSTER_NAMES,
   QUEST_NPCS,
   QUEST_XP_BUDGETS,
   REVISION_SIX_IDS,

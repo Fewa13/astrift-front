@@ -45,6 +45,7 @@ for (const [before, target, region, kind, npc] of [["court-forge", 190, 0, "fros
   ];
   FROSTCOURT_QUESTS.splice(FROSTCOURT_QUESTS.findIndex((q) => q.id === before), 0, ...steps);
 }
+for (const q of FROSTCOURT_QUESTS) if (q.kind === "kill" && q.region === 3 && q.kinds?.includes("frost_oathguard")) q.kinds = ["frost_oathguard", "chain_executor"];
 export {
   FROSTCOURT_NPCS,
   FROSTCOURT_QUESTS

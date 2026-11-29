@@ -61,6 +61,7 @@ for (const [gate, target, npc, kind, region, seal] of [["dunes-level270", 270, "
   report.reward = { xpFraction: 3e-3 };
   DUNES_QUESTS.splice(at, 0, brief, fight, inspect, report);
 }
+for (const q of DUNES_QUESTS) if (q.kind === "kill" && q.region === 3 && q.kinds?.includes("dune_scarab")) q.kinds = ["dune_scarab", "glass_jackal"];
 export {
   DUNES_NPCS,
   DUNES_QUESTS

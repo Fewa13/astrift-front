@@ -278,38 +278,19 @@ body:has(#menu:not(.active)) #openWorld{display:none}
 .ancientArtifactCanvas { display:block;max-width:100%;height:auto;touch-action:none;cursor:grab; }
 
 
-.ancientRegionMap {
- position:relative; isolation:isolate; height:clamp(455px,65vw,650px);
- margin:12px 0 16px; border:1px solid #7c998e; border-radius:14px; overflow:hidden;
- background:repeating-radial-gradient(ellipse at 65% 45%,#113643 0 18px,#174350 19px 20px,#113643 21px 32px);
-}
-.ancientPage .ancientRegionMap .ancientRegion {
- position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;
- clip-path:var(--outline);
- background:var(--terrain);
- color:#fff8df;text-shadow:0 1px 3px #000,0 0 6px #000;
-}
-.ancientRegion strong,.ancientRegion small,.ancientRegionLandmark {
- position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:24%;pointer-events:none;
-}
-.ancientRegion strong {font-size:clamp(10px,1.65vw,17px);line-height:1.1;}
-.ancientRegion small {margin-top:22px;font-size:clamp(9px,1.35vw,12px);color:#fff3c5;}
-.ancientRegionLandmark {margin-top:-29px;font-size:clamp(16px,3.2vw,36px);color:var(--ink,#e1ebce);}
-.ancientPage .ancientRegionMap .ancientRegion:disabled {opacity:.82;cursor:default;}
-.ancientRegion:not(:disabled):hover,.ancientRegion:focus-visible,.ancientRegion[aria-current] {background:color-mix(in srgb,var(--terrain),white 18%);}
-.ancientRegion[data-region="skyreach"] {--x:29%;--y:16%;--terrain:#625c84;--outline:polygon(8% 17%,14% 10%,23% 8%,29% 3%,39% 7%,47% 15%,42% 28%,29% 29%,20% 34%,10% 28%);}
-.ancientRegion[data-region="frostcourt"] {--x:62%;--y:16%;--terrain:#618997;--outline:polygon(39% 7%,54% 4%,61% 8%,73% 5%,83% 12%,88% 23%,76% 29%,63% 26%,54% 32%,42% 28%,47% 15%);}
-.ancientRegion[data-region="sanctum"] {--x:34%;--y:37%;--terrain:#897844;--outline:polygon(20% 34%,29% 29%,42% 28%,54% 32%,50% 44%,42% 49%,31% 47%,22% 54%,17% 45%);}
-.ancientRegion[data-region="starfall"] {--x:69%;--y:36%;--terrain:#426f8e;--outline:polygon(54% 32%,63% 26%,76% 29%,88% 23%,92% 34%,85% 47%,76% 49%,69% 44%,59% 51%,50% 44%);}
-.ancientRegion[data-region="city"] {--x:48%;--y:56%;--terrain:#776451;--outline:polygon(31% 47%,42% 49%,50% 44%,59% 51%,69% 44%,76% 49%,68% 61%,59% 66%,47% 64%,36% 70%,29% 60%);}
-.ancientRegion[data-region="blight"] {--x:81%;--y:59%;--terrain:#704365;--outline:polygon(76% 49%,85% 47%,92% 34%,97% 48%,94% 65%,87% 77%,82% 70%,68% 68%,59% 66%,68% 61%);}
-.ancientRegion[data-region="forest"] {--x:25%;--y:63%;--terrain:#376a49;--outline:polygon(17% 45%,22% 54%,31% 47%,29% 60%,36% 70%,33% 79%,20% 83%,10% 76%,7% 63%,11% 53%);}
-.ancientRegion[data-region="tribe"] {--x:39%;--y:80%;--terrain:#6f7543;--outline:polygon(36% 70%,47% 64%,59% 66%,55% 76%,52% 89%,42% 94%,31% 93%,20% 83%,33% 79%);}
-.ancientRegion[data-region="dunes"] {--x:70%;--y:83%;--terrain:#a16536;--outline:polygon(59% 66%,68% 68%,82% 70%,87% 77%,85% 89%,74% 96%,62% 92%,52% 89%,55% 76%);}
-.ancientRegion[data-region="tower"] {--x:10%;--y:41%;--terrain:#664a75;--outline:polygon(3% 38%,7% 31%,13% 32%,17% 39%,15% 49%,9% 52%,3% 47%);}
-.ancientRegion[data-region="puzzle"] {--x:89%;--y:14%;--terrain:#386960;--outline:polygon(83% 12%,85% 5%,94% 4%,98% 11%,97% 20%,91% 24%,88% 23%);}
-.ancientRegion[data-region="tower"] strong,.ancientRegion[data-region="puzzle"] strong {width:13%;font-size:clamp(8px,1.3vw,12px);}
-.ancientRegion[data-region="tower"] small,.ancientRegion[data-region="puzzle"] small {display:none;}
+.ancientRegionMap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 18px;min-width:0}
+.ancientPage .ancientRegionMap .ancientRegion{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:1fr auto;column-gap:10px;row-gap:6px;width:100%;min-width:0;min-height:112px;padding:22px 14px 13px;border:1px solid color-mix(in srgb,var(--terrain),#a8c9c4 35%);border-radius:0;box-shadow:inset 3px 0 var(--terrain);background:linear-gradient(115deg,color-mix(in srgb,var(--terrain),#0d1d26 78%),#10212bdc);color:#e7f5ee;text-align:left;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));touch-action:pan-y}
+.ancientRegion strong,.ancientRegion small,.ancientRegionLandmark{position:static;transform:none;width:auto;min-width:0;pointer-events:none;overflow-wrap:anywhere}
+.ancientRegion strong{align-self:end;font-size:16px;line-height:1.3;padding-right:8px}
+.ancientRegion small{grid-column:2;font-size:12px;line-height:1.35;color:#c7d3c5}
+.ancientRegionLandmark{grid-column:1;grid-row:1 / 3;align-self:center;text-align:center;font-size:23px;line-height:1.3;color:color-mix(in srgb,var(--terrain),white 65%)}
+.ancientRegionChapter{position:absolute;right:9px;top:5px;font-size:9px;letter-spacing:.09em;color:#b7cbc9;pointer-events:none}
+.ancientPage .ancientRegionMap .ancientRegion:disabled{opacity:.55;cursor:default}
+.ancientPage .ancientRegionMap .ancientRegion:not(:disabled):hover,.ancientPage .ancientRegionMap .ancientRegion:focus-visible{background:linear-gradient(115deg,color-mix(in srgb,var(--terrain),#163f47 45%),#14303c);border-color:#9cddd2;outline:2px solid #8dd7d0;outline-offset:1px}
+.ancientRegion[data-region=tribe]{--terrain:#6f7543}.ancientRegion[data-region=forest]{--terrain:#376a49}.ancientRegion[data-region=city]{--terrain:#776451}.ancientRegion[data-region=blight]{--terrain:#704365}.ancientRegion[data-region=sanctum]{--terrain:#897844}.ancientRegion[data-region=starfall]{--terrain:#426f8e}.ancientRegion[data-region=frostcourt]{--terrain:#618997}.ancientRegion[data-region=skyreach]{--terrain:#625c84}.ancientRegion[data-region=dunes]{--terrain:#a16536}.ancientRegion[data-region=terminus]{--terrain:#78539b}.ancientRegion[data-region=tower]{--terrain:#664a75}.ancientRegion[data-region=puzzle]{--terrain:#386960}
+.ancientMapSelectCard>.communityActions{position:sticky;top:-2px;z-index:2;background:#10222df5;padding-top:5px;padding-bottom:8px}
+@media(max-width:800px),(max-height:500px){.ancientRegionMap{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ancientPage .ancientRegionMap .ancientRegion{min-height:88px;padding:20px 10px 10px;grid-template-columns:32px minmax(0,1fr);column-gap:8px}.ancientRegion strong{font-size:14px}.ancientRegion small{font-size:11px}.ancientRegionLandmark{font-size:19px}}
+@media(max-width:400px){.ancientRegionMap{grid-template-columns:minmax(0,1fr)}}
 
 .ancientIgnitionArt{height:clamp(96px,16vw,180px);margin-bottom:14px;border-radius:6px;background:#152635 url("./world-entry-ancient.webp") center 48%/cover no-repeat}
 .ancientIgnitionScrolls{display:grid;gap:7px;margin-top:10px}

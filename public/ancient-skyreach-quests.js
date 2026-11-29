@@ -36,6 +36,7 @@ const SKYREACH_QUESTS = [
   kill("sovereign", "sky_sovereign", 1, 3, ["\u5BC2\u96F7\u7EC8\u54CD", "Let Thunder Resound"]),
   talk("end", "skyaster", ["\u4E91\u6D77\u4E4B\u5916", "Beyond the Cloudsea"], ["\u96F7\u58F0\u56DE\u6765\u4E86\u3002\u6211\u4EEC\u4E0D\u518D\u8BA9\u5929\u7A7A\u542C\u4ECE\u65E7\u547D\u4EE4\u3002\u8C22\u8C22\u4F60\uFF0C\u5C06\u8FD9\u4E00\u6BB5\u65C5\u9014\u7684\u7ED3\u5C40\u5E26\u5230\u4E86\u8FD9\u91CC\u3002", "Thunder has returned. The sky no longer obeys the old command. Thank you for bringing this journey to its end."])
 ];
+for (const q of SKYREACH_QUESTS) if (q.kind === "kill" && q.region === 3 && q.kinds?.includes("sky_lancer")) q.kinds = ["sky_lancer", "prism_golem"];
 export {
   SKYREACH_NPCS,
   SKYREACH_QUESTS
