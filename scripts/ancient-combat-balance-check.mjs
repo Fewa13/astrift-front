@@ -21,5 +21,6 @@ const immune=player('immune','voidsword',200);immune.actor.gearReduction=.99;imm
 const temp=player('temporary','elementalist',200);temp.actor.gearReduction=.99;temp.actor.skillRuntime={mode:1,lastAux:0,cooldowns:{},effects:{prism:{until:now+1000,level:35}}};close(server.applyMapDamage(temp.actor,1000,{type:'monster',level:200,attack:'test'},now),150);
 const pvp=player('pvp','elementalist',200);close(server.applyMapDamage(pvp.actor,321,{type:'player',level:300,name:'other',attack:'test'},now),321);
 const run={artifact:{id:'elements'},level:200};server.dungeonFor=map=>map==='dungeon:999'?run:undefined;assert.deepEqual(JSON.parse(JSON.stringify(server.combatPolicy('dungeon:999'))),{suppression:false,growth:false});
-server.community=()=>({load:()=>({rules:{levelSuppression:false}})});assert.equal(server.combatPolicy('community:1').suppression,false);assert.equal(server.combatPolicy('community:1').growth,true);
+// Even legacy map data with the removed opt-out cannot bypass standard combat data.
+server.community=()=>({load:()=>({rules:{levelSuppression:false}})});assert.equal(server.combatPolicy('community:1').suppression,true);assert.equal(server.combatPolicy('community:1').growth,true);
 console.log('PASS shared base coefficients, 3750% marked finisher, four time-stop ticks, elemental DOTs, consumed abyss marks, all outgoing source paths, one-time world HP, reduction caps, invulnerability, unchanged PvP, and fixed-rule trial policy.');db.close();

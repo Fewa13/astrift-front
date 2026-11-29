@@ -851,8 +851,7 @@ const key=String(data.key||'meal:grilled'),food=Object.hasOwn(LEISURE_FOODS,key)
  private combatPolicy(map='tribe'){
  const run=isDungeonMap(map)?this.dungeonFor(map):undefined;
  const fixed=!!(run&&(run.artifact||run.authority||run.ascensionJob||run.tower||run.mechanisms));
- const rules=communityId(map)?this.community().load(communityId(map))?.rules:undefined;
- return {suppression:!fixed&&rules?.levelSuppression!==false,growth:!fixed};
+ return {suppression:!fixed,growth:!fixed};
  }
  private balanceWorld(w:{map?:string;monsters:Monster[]}){const enabled=this.combatPolicy(w.map).growth;for(const m of w.monsters){const target=enabled?monsterGrowth(m.level).health:1,prior=(m as Monster&{balanceHealthScale?:number}).balanceHealthScale||1;if(target!==prior){const ratio=m.hp/Math.max(1,m.maxHp);m.maxHp=Math.max(1,Math.round(m.maxHp*target/prior));m.hp=m.hp<=0?0:Math.max(1,Math.round(m.maxHp*ratio));}(m as Monster&{balanceHealthScale?:number}).balanceHealthScale=target;}}
  private world(map='tribe'){const w=this.worldLegacy(map);this.balanceWorld(w);return w;}
