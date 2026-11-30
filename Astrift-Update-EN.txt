@@ -47,3 +47,5 @@ Test tools
 Desktop interface and test flight
 - Desktop settings in FRONT and ANCIENT now include button opacity and separate key opacity, adjustable from 20% to 100% and saved.
 - AdminTest can toggle flight in Test: editor-style WASD horizontal movement, Space up, Control down, Shift boost and flight through scenery. Flight and airborne position survive reconnection until switched off.
+
+- AdminTest can hide all HUD and restore it with P. Leaving a map, disconnecting or losing window focus restores the interface.
