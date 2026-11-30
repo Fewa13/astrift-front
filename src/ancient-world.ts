@@ -672,7 +672,7 @@ private read(name:string,preview=0){const id=preview||this.previewId(name);if(id
   // Owner-requested test-account preview, once only; never applies to other saves.
   if(name==='admintest'&&action==='profile'&&!this.offlinePreview&&!this.previewId(name)){
    this.ctx.storage.transactionSync(()=>{
-    const sql=this.ctx.storage.sql,marker='adminTerminusPreview20261129';
+    const sql=this.ctx.storage.sql,marker='adminTerminusPreview20261129V2';
     if(sql.exec('SELECT name FROM ancient_abilities WHERE name=?',marker).toArray().length)return;
     const backup=JSON.stringify(p),q=questState(p),entry=MAIN_QUESTS.findIndex(q=>q.id==='terminus-enter');
     if(entry<0)throw Error('Terminus entry quest missing');
