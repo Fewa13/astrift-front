@@ -177,7 +177,7 @@ function skillDirectMultiplier(id, level) {
     case "stonefist":
       return 3.2 + 0.3 * level;
     case "slash":
-      return 3.2 + 0.3 * level;
+      return (3.2 + 0.3 * level) * 0.9;
     case "soulbolt":
       return 3.3 + 0.3 * level;
     case "frostburst":
@@ -249,7 +249,7 @@ function skillDescription(id, n, en = false) {
     triplecut: [`\u9501\u5B9A${range}\u7C73\u5185\u654C\u4EBA\u8FDE\u65A93\u6B21\uFF0C\u9996\u5200${330 + 30 * level}%\u57FA\u7840\u653B\u51FB\u4F24\u5BB3\uFF0C\u7B2C\u4E8C\u520050%\u3001\u7B2C\u4E09\u520025%\u9996\u5200\u4F24\u5BB3\uFF1B\u51B7\u53749\u79D2`, `Lock an enemy within ${range}m: three slashes. First: ${330 + 30 * level}% base attack damage; second: 50%, third: 25% of the first. Cooldown 9s.`],
     swordrain: [`\u9501\u5B9A${range}\u7C73\u5185\u654C\u4EBA\uFF0C3\u79D2\u5185\u843D\u4E0B6\u8F6E\u5251\u96E8\uFF0C\u6BCF\u8F6E${140 + 16 * level}%\u57FA\u7840\u653B\u51FB\u4F24\u5BB3\uFF1B\u51B7\u537418\u79D2`, `Lock an enemy within ${range}m: six sword-rain strikes over 3s, each ${140 + 16 * level}% base attack damage. Cooldown 18s.`],
     phantomblade: [`\u9501\u5B9A${range}\u7C73\u5185\u654C\u4EBA\uFF0C\u5DE8\u5251\u6295\u5F71\u84C4\u52BF0.5\u79D2\u540E\u65A9\u4E0B\uFF0C\u9020\u6210${845 + 78 * level}%\u57FA\u7840\u653B\u51FB\u4F24\u5BB3\uFF1B\u51B7\u537424\u79D2`, `Lock an enemy within ${range}m: a giant spectral sword strikes after 0.5s for ${845 + 78 * level}% base attack damage. Cooldown 24s.`],
-    slash: [`${range}\u7C73\u88C2\u5730\u65A9\uFF0C\u76EE\u6807\u5468\u56F4${skillRadius("slash", level)}\u7C73\u9020\u6210${320 + 30 * level}%\u57FA\u7840\u653B\u51FB\u4F24\u5BB3\uFF1B\u51B7\u53746\u79D2\u3002\u8F6C\u804C\u540E\u81EA\u5E261\u7EA7\uFF0C\u6309X\u4F7F\u7528`, `${range}m slash: ${320 + 30 * level}% base attack damage in a ${skillRadius("slash", level)}m area. Cooldown 6s. Starts at level 1; press X.`],
+    slash: [`${range}\u7C73\u88C2\u5730\u65A9\uFF0C\u76EE\u6807\u5468\u56F4${skillRadius("slash", level)}\u7C73\u9020\u6210${288 + 27 * level}%\u57FA\u7840\u653B\u51FB\u4F24\u5BB3\uFF1B\u51B7\u53746\u79D2\u3002\u8F6C\u804C\u540E\u81EA\u5E261\u7EA7\uFF0C\u6309X\u4F7F\u7528`, `${range}m slash: ${288 + 27 * level}% base attack damage in a ${skillRadius("slash", level)}m area. Cooldown 6s. Starts at level 1; press X.`],
     soulbolt: [`${range}\u7C73\u7075\u9B42\u5F39\uFF0C\u9020\u6210${330 + 30 * level}%\u57FA\u7840\u653B\u51FB\u4F24\u5BB3\uFF0C\u540C\u65F6\u6307\u6325\u53EC\u5524\u517D\u8FFD\u51FB\uFF1B\u51B7\u53746\u79D2\u3002\u8F6C\u804C\u540E\u81EA\u5E261\u7EA7\uFF0C\u6309X\u4F7F\u7528`, `${range}m soul bolt: ${330 + 30 * level}% base attack damage; marks the target for your beast. Cooldown 6s. Starts at level 1; press X.`],
     frostburst: [`${range}\u7C73\u971C\u68F1\u8FF8\u5C04\uFF0C\u9020\u6210${260 + 25 * level}%\u57FA\u7840\u653B\u51FB\u4F24\u5BB3\uFF0C\u534A\u5F84${skillRadius("frostburst", level)}\u7C73\uFF1B\u51B7\u53745\u79D2\u3002\u81EA\u5E261\u7EA7\uFF0C\u6309X\u4F7F\u7528\u3002`, `${range}m shard volley: ${260 + 25 * level}% base attack damage in a ${skillRadius("frostburst", level)}m radius. Cooldown 5s. Starts at level 1; press X.`],
     vitality: [`20\u79D2\u5185\u8840\u91CF\u4E0A\u9650 +${3 * level}%\uFF0C\u6BCF\u79D2\u6062\u590D\u6700\u5927\u8840\u91CF ${level}%\uFF1B\u51B7\u5374 ${cd}\u79D2`, `20s: +${3 * level}% max HP, heal ${level}% max HP/s. Cooldown ${cd}s.`],

@@ -482,7 +482,7 @@ function ancientMeleeDamage(p) {
   const d = equippedGear(p, "weapon");
   if (!d) return 0;
   const s = ancientGearStats(p);
-  return Math.floor(meleeLevelBaseDamage(ancientBaseAttack(p.level), d.damage || 0) * (1 + s.weaponDamage) * (1 + s.bonus) * (1 + s.jadeAttack) * (1 + puzzleTitleBonus(p)));
+  return Math.floor(meleeLevelBaseDamage(ancientBaseAttack(p.level), d.damage || 0) * (1 + s.weaponDamage) * (1 + s.bonus) * (1 + s.jadeAttack) * (1 + puzzleTitleBonus(p)) * (p.profession === "warrior" ? 4 : 1));
 }
 function ancientMeleeInterval(p) {
   return (equippedGear(p, "weapon")?.interval || 600) * (1 - ancientGearStats(p).haste);

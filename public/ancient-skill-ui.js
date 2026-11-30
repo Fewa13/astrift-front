@@ -133,6 +133,7 @@ export function createAncientSkillUI({getProfile,getPlayer,en,action,cast,slot,r
   el('h2',L('职业','Professions'),card);
   const currentJob=PROFESSIONS[p.profession],currentRoute=selectedRoute(p);
   if(currentJob){
+   if(p.profession==='warrior')el('p',L('被动 · 近战专精：近战普通攻击伤害+300%（4倍），自动生效，不影响技能伤害。','Passive · Melee Mastery: melee basic attack damage +300% (4×). Always active; skill damage is unchanged.'),card);
    if(currentRoute){
     const count=p.materials['supply:rollback']||0;
     const reset=btn(L('回退当前分支','Revert current branch')+' · '+count,()=>{

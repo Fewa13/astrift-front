@@ -121,7 +121,7 @@ export function skillDirectMultiplier(id:string, level:number){
   case 'rage': case 'drain': return 4+.4*level;
   case 'riftblade': return (3+.25*level)*.5;
   case 'stonefist': return 3.2+.3*level;
-  case 'slash': return 3.2+.3*level;
+  case 'slash': return (3.2+.3*level)*.9;
   case 'soulbolt': return 3.3+.3*level;
   case 'frostburst': return 2.6+.25*level;
   case 'swordwave': return 3+.25*level;
@@ -167,7 +167,7 @@ export function skillDescription(id:string,n:number,en=false){if(AUTHORITY_DESCR
  triplecut:[`锁定${range}米内敌人连斩3次，首刀${330+30*level}%基础攻击伤害，第二刀50%、第三刀25%首刀伤害；冷却9秒`,`Lock an enemy within ${range}m: three slashes. First: ${330+30*level}% base attack damage; second: 50%, third: 25% of the first. Cooldown 9s.`],
  swordrain:[`锁定${range}米内敌人，3秒内落下6轮剑雨，每轮${140+16*level}%基础攻击伤害；冷却18秒`,`Lock an enemy within ${range}m: six sword-rain strikes over 3s, each ${140+16*level}% base attack damage. Cooldown 18s.`],
  phantomblade:[`锁定${range}米内敌人，巨剑投影蓄势0.5秒后斩下，造成${845+78*level}%基础攻击伤害；冷却24秒`,`Lock an enemy within ${range}m: a giant spectral sword strikes after 0.5s for ${845+78*level}% base attack damage. Cooldown 24s.`],
- slash:[`${range}米裂地斩，目标周围${skillRadius('slash',level)}米造成${320+30*level}%基础攻击伤害；冷却6秒。转职后自带1级，按X使用`,`${range}m slash: ${320+30*level}% base attack damage in a ${skillRadius('slash',level)}m area. Cooldown 6s. Starts at level 1; press X.`],
+ slash:[`${range}米裂地斩，目标周围${skillRadius('slash',level)}米造成${288+27*level}%基础攻击伤害；冷却6秒。转职后自带1级，按X使用`,`${range}m slash: ${288+27*level}% base attack damage in a ${skillRadius('slash',level)}m area. Cooldown 6s. Starts at level 1; press X.`],
  soulbolt:[`${range}米灵魂弹，造成${330+30*level}%基础攻击伤害，同时指挥召唤兽追击；冷却6秒。转职后自带1级，按X使用`,`${range}m soul bolt: ${330+30*level}% base attack damage; marks the target for your beast. Cooldown 6s. Starts at level 1; press X.`],
  frostburst:[`${range}米霜棱迸射，造成${260+25*level}%基础攻击伤害，半径${skillRadius('frostburst',level)}米；冷却5秒。自带1级，按X使用。`,`${range}m shard volley: ${260+25*level}% base attack damage in a ${skillRadius('frostburst',level)}m radius. Cooldown 5s. Starts at level 1; press X.`],
  vitality:[`20秒内血量上限 +${3*level}%，每秒恢复最大血量 ${level}%；冷却 ${cd}秒`,`20s: +${3*level}% max HP, heal ${level}% max HP/s. Cooldown ${cd}s.`],
