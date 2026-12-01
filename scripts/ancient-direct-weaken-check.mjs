@@ -1,0 +1,5 @@
+import assert from'node:assert/strict';import{balanceFixture}from'./ancient-balance-fixture.mjs';
+const f=await balanceFixture(),v=f.player('direct-weaken','summoner',200);v.p.skills.weaken=6;f.server.save(v.actor.name,v.p);const m=f.enemy('weaken-target',1e12),c=f.server.skillContext(v.ws,v.actor,[m],'tribe'),now=Date.now();
+assert.equal(f.M.castAncientSkill(v.actor,v.p,'weaken',[0,0,1],c,now),null);assert(m.hp<1e12);assert.equal(v.actor.skillRuntime.mode,1);assert(Math.abs(m.weak-.3)<1e-9);assert(v.actor.skillRuntime.cooldowns.weaken>now);const hp=m.hp;assert.equal(f.M.castAncientSkill(v.actor,v.p,'weaken',[0,0,1],c,now+1),'技能冷却中');assert.equal(m.hp,hp);
+delete v.actor.skillRuntime.cooldowns.weaken;assert(f.M.castAncientSkill(v.actor,v.p,'weaken',[0,0,-1],c,now+2));assert(!v.actor.skillRuntime.cooldowns.weaken);assert.equal(v.actor.skillRuntime.mode,1);
+f.db.close();console.log('PASS direct skill hit, damage/debuff, unchanged weapon mode, cooldown prevents double damage, missed cast does not start cooldown.');

@@ -146,7 +146,7 @@ function castAncientSkillImpl(a:SkillActor,p:AncientProfile,id:string,direction:
 }
 function castSkillImpl(a:SkillActor,p:AncientProfile,id:string,direction:unknown,c:SkillContext,now:number,gearPower:number){
  const s=Object.hasOwn(SKILLS,id)?SKILLS[id]:undefined,n=p.skills?.[id]||0,r=runtime(a);if(a.hp<=0)return '请在存活时使用技能';if(!s||s.job!==p.profession||n<=0||p.level<s.unlock)return '技能尚未修炼';if(id==='transform'&&activeBossForm(a,now))return '变身期间不能使用变身卡';if((r.cooldowns[id]||0)>now&&!(id==='shadowreturn'&&shadowRecallReady(a,now)))return '技能冷却中';if(activeSkill(a,'transform',now))return '变身期间只能使用爪子';
- if(id==='weaken'){r.mode=r.summon?3:2;return null}
+ if(id==='weaken'){const target=selectSkillTarget(a,direction,60*potionRangeMultiplier(a,now),c);if(!target)return '请瞄准可见的敌人';r.cooldowns.weaken=now+12000*(1-ancientGearStats(p).cooldown);c.damage(target,ancientSkillDamage(p)*(2.8+.3*n)*skillDamageMultiplier(a,now)*holyPower(p),undefined,'weaken');weaken(target,Math.min(.8,.05*n),now+n*8000);queueBranchFinisher(a,p,'weaken',target,now);c.fx('weaken',target.x,target.z,1);if(r.mode===3||r.mode===2&&!r.summon)r.mode=1;return null}
  const gear=ancientGearStats(p),body=gearPower*ancientSkillDamage(p)*skillDamageMultiplier(a,now)*holyPower(p);
  const range=skillCastRange(id,n),target=range?selectSkillTarget(a,direction,range,c):undefined;
  if(range&&!target)return skillTargetError(a,direction,range,c);
@@ -214,9 +214,10 @@ export function ancientAuxShot(a:SkillActor,p:AncientProfile,direction:unknown,c
  const r=runtime(a),form=activeSkill(a,'transform',now);if(form){if(now-r.lastAux<600)return;r.lastAux=now;const target=selectSkillTarget(a,direction,4.5,c);c.fx('claw',a.x,a.z,1);if(target){c.damage(target,ancientSkillDamage(p)*((125+10*form)/100)*skillDamageMultiplier(a,now)*holyPower(p),undefined,'claw');queueBranchFinisher(a,p,'claw',target,now);}return}
  if(r.mode===1)return;if(now-r.lastAux<350)return;r.lastAux=now;const target=selectSkillTarget(a,direction,60*potionRangeMultiplier(a,now),c);if(!target)return '请瞄准可见的敌人';
  if(r.mode===2&&r.summon){r.summon.target=target.id;c.fx('mark',target.x,target.z,1);return}
- const n=p.skills?.weaken||0;if(p.profession!=='summoner'||n<=0)return '技能尚未修炼';if((r.cooldowns.weaken||0)>now)return '技能冷却中';r.cooldowns.weaken=now+12000*(1-ancientGearStats(p).cooldown);c.damage(target,ancientSkillDamage(p)*(2.8+.3*n)*skillDamageMultiplier(a,now)*holyPower(p),undefined,'weaken');weaken(target,Math.min(.8,.05*n),now+n*8000);queueBranchFinisher(a,p,'weaken',target,now);c.fx('weaken',target.x,target.z,1);
+ return '请按技能键使用削弱';
 }
 export function tickAncientSkills(a:SkillActor,p:AncientProfile,c:SkillContext,dt:number,now=Date.now()){
+ if(p.profession==='summoner'){const r=runtime(a);if(r.mode===3||r.mode===2&&!r.summon)r.mode=1;}
  tickAuthority(a,p,c,dt,now);
  const retiredFusion=isFusionJob(p.profession||'')&&!!runtime(a).advancementIdentity?.includes('|')&&runtime(a).advancementIdentity!.split('|')[1]!==p.profession;
  reconcileAdvancementRuntime(a,p,c.map,a.hp<=0);
