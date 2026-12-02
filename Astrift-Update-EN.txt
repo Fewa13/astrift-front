@@ -16,3 +16,5 @@ Story map access and camera views
 Higher-tier skin presentation
 - Reduced oversized halos, projecting ornaments, shard density and self-lit inlays on Legendary, Mythic and Transcendent skins while preserving their clothing, armor and themes. Common, Rare and Epic appearances are unchanged.
 - Existing ownership, fragments, acquisition and combat stats are unchanged.
+
+- Fixed clipped mobile leaderboards that could not scroll down. The leaderboard now owns a bounded touch-scroll area, keeping final entries and pagination reachable.

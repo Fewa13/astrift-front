@@ -310,7 +310,7 @@ function drawPanel(){closeArtifactPreview?.();closeArtifactPreview=undefined;if(
  else if(view==='skins'){skinUI.render(card,{profile,english:en(),action,account:accountSession()?.name})}
  else if(view==='workshop'){renderWorkshopBrowser(card,{call:activityRequest,en})}
  else if(view==='market'){marketUI.render(card)}
- else if(view==='leaderboard'){leaderboardUI.render(card)}
+ else if(view==='leaderboard'){card.classList.add('ancientLeaderboardCard');leaderboardUI.render(card)}
  else if(view==='titles'){void renderAncientTitles(node('section','',card),{en,request:activityRequest,onProfile:activityProfile})}
  else if(view==='mail'){mailUI.render(card);void mailUI.poll()}
  else if(view==='friends'||view==='invite'){friendUI.render(card,view==='invite');const links=node('nav','',card);links.className='ancientSocialLinks';button(L('队伍','Party'),()=>openMenu('party'),links);if(active)button(L('本图玩家','Players in this map'),()=>openMenu('online'),links);card.prepend(links);void friendUI.poll()}
