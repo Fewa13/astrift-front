@@ -10,11 +10,14 @@ const torso=tailoredBox.clone();for(let i=0;i<torso.attributes.position.count;i+
 const face=new T.SphereGeometry(.5,16,12);for(let i=0;i<face.attributes.position.count;i++){const a=face.attributes.position,y=a.getY(i);if(y<-.05)a.setX(i,a.getX(i)*(1+(y+.05)*.38));}face.computeVertexNormals();
 const shapes={box:tailoredBox,torso,flat:new T.BoxGeometry(),head:face,gem:new T.OctahedronGeometry(.5),ring:new T.TorusGeometry(.5,.055,5,20)};
 const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.86});
-const luminousMaterial=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
+const inlayMaterial=new T.MeshStandardMaterial({vertexColors:true,metalness:.35,roughness:.58});
 function makeModel(skin){
  const root=new T.Group(),body=new T.Group();body.name='body';root.add(body);
  const batch=new Map(),matrix=new T.Object3D();
  function part(parent,shape,color,x,y,z,w,h,d,rz=0){
+  // Reserve oversized magical silhouettes for future designs; retain tailored armor.
+  if(skin.rarity>=3&&skin.rarity<=5&&(shape==='ring'||shape==='gem'&&(Math.abs(x)>.28||y>1.95))){x*=.82;y=1.35+(y-1.35)*.88;w*=.78;h*=.78;d*=.85;}
+
   const geometry=shapes[shape],source=geometry.clone();
   matrix.position.set(x,y,z);matrix.scale.set(w,h,d);matrix.rotation.set(0,0,rz);matrix.updateMatrix();source.applyMatrix4(matrix.matrix);
   if(!batch.has(parent))batch.set(parent,{position:[],normal:[],color:[],indices:[]});
@@ -199,15 +202,15 @@ function makeModel(skin){
     b('gem',accent,side*.095,1.8,-.255,.047,.065,.033);
    }
   }else if(style==='moon'){
-   b('ring',trim,0,1.87,.38,1.16,1.16,1.15);
+
    b('ring',accent,0,1.87,.414,.97,.97,.72);
-   for(let i=0;i<9;i++){
-    const angle=Math.PI*.22+i*Math.PI*.17;
+   for(let i=0;i<5;i++){
+    const angle=Math.PI*.22+i*Math.PI*.34;
     b('gem',i%2?accent:trim,Math.cos(angle)*.49,1.87+Math.sin(angle)*.49,.44,.08,.19,.09,angle-Math.PI/2);
    }
    for(const side of [-1,1])b('gem',accent,side*.27,.94,.31,.11,.82,.1,side*.2);
   }else if(style==='feather'){
-   for(const side of [-1,1])for(let i=0;i<5;i++){
+   for(const side of [-1,1])for(let i=0;i<3;i++){
     const x=side*(.31+i*.085),y=1.15+.17*i;
     b('gem',trim,x,y,.31,.17,.68,.13,side*(.36+i*.13));
     b('gem',accent,x,y+.045,.366,.08,.55,.077,side*(.36+i*.13));
@@ -240,7 +243,7 @@ function makeModel(skin){
   glint('gem',0,1.31,-.293,.165,.23,.085);
   for(const [i,side] of [-1,1].entries()){
    const arm=root.getObjectByName('arm'+i),knee=root.getObjectByName('knee'+i);
-   for(let layer=0;layer<3;layer++){
+   for(let layer=0;layer<2;layer++){
     part(arm,'box',layer===1?accent:pale,side*layer*.025,.025-layer*.065,.015,.29-layer*.025,.092,.37-layer*.026,side*.24);
     part(knee,'box',layer===1?accent:pale,0,-.08-layer*.086,-.109,.176-layer*.012,.07,.064);
    }
@@ -251,9 +254,9 @@ function makeModel(skin){
   if(style==='orbit'){
    b('ring',dark,0,1.85,.405,1.65,1.65,1.4);
    b('ring',pale,0,1.85,.42,1.44,1.44,.87);
-   b('ring',pale,0,1.85,.45,1.21,1.21,.66);
-   for(let i=0;i<12;i++){
-    const angle=i*Math.PI/6,x=Math.cos(angle)*.72,y=1.85+Math.sin(angle)*.72;
+
+   for(let i=0;i<6;i++){
+    const angle=i*Math.PI/3,x=Math.cos(angle)*.72,y=1.85+Math.sin(angle)*.72;
     b('gem',dark,x,y,.415,.16,.27,.13,angle-Math.PI/2);
     glint('gem',x,y,.49,.079,.13,.065,angle-Math.PI/2);
    }
@@ -266,7 +269,7 @@ function makeModel(skin){
   }else if(style==='ivory'){
    for(const side of [-1,1]){
     b('box',pale,side*.24,1.73,.19,.1,.66,.25,side*.48);
-    for(let layer=0;layer<5;layer++){
+    for(let layer=0;layer<3;layer++){
      const x=side*(.32+.105*layer),y=1.39+.115*layer;
      b('gem',dark,x,y,.32,.16,.92-layer*.045,.13,side*(.42+.14*layer));
      b('gem',pale,x,y+.026,.34,.105,.83-layer*.045,.13,side*(.42+.14*layer));
@@ -279,7 +282,7 @@ function makeModel(skin){
    glint('gem',0,2.16,-.09,.12,.33,.12);
   }else{
    for(const side of [-1,1]){
-    for(let i=0;i<5;i++){
+    for(let i=0;i<3;i++){
      const x=side*(.32+i*.105),y=1.26+i*.185;
      b('gem',dark,x,y,.33,.2,.82-i*.07,.2,side*(.43+i*.14));
      b('gem',pale,x+side*.055,y+.07,.39,.105,.55-i*.03,.135,side*(.43+i*.14));
@@ -344,7 +347,7 @@ function makeModel(skin){
   const {indices,...attributes}=data;
   for(const [key,values]of Object.entries(attributes))geometry.setAttribute(key,new T.Float32BufferAttribute(values,3));
   geometry.setIndex(indices);
-  geometry.computeBoundingSphere();joint.add(new T.Mesh(geometry,joint.name==='skin-inlay'?luminousMaterial:material));
+  geometry.computeBoundingSphere();joint.add(new T.Mesh(geometry,joint.name==='skin-inlay'?inlayMaterial:material));
  }
  return root;
 }
