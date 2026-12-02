@@ -1,0 +1,4 @@
+// Unreleased standalone design study. Does not stage assets or deploy any game host.
+import{build}from'esbuild';import fs from'node:fs';import path from'node:path';
+const result=await build({entryPoints:['prototypes/celestial/preview.js'],bundle:true,write:false,format:'iife',platform:'browser',minify:true,legalComments:'none'}),css=fs.readFileSync('prototypes/celestial/style.css','utf8'),output=process.env.CELESTIAL_OUTPUT||'artifacts/celestial-preview.html';
+const html='<!doctype html><!-- © 2026 Felix — Astrift. Unreleased local prototype. --><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Celestial · 星穹执政官 · Astrift</title><style>'+css+'</style><body><div id="app"></div><script>'+result.outputFiles[0].text+'</script></body></html>';fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,html);console.log(output+' · '+Buffer.byteLength(html)+' bytes · standalone/offline');

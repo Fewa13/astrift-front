@@ -1,0 +1,25 @@
+# Celestial · Astral Sovereign / 星穹执政官
+
+Unreleased visual study. No changes to the game's skin catalogue, draw pool, inventory, purchase flow or combat. Primordial is intentionally not implemented.
+
+- Layered silver/gold armor and eight-point chest core, fitted to the existing body/arm/leg/knee rig.
+- Three independent armillary tracks with moving astronomical instruments.
+- Six floating armor plates, luminous seams and GPU-animated stardust (192 full / 64 reduced).
+- Short shoulder mantle over three split cloth tails; double-sided lining, woven star map, raised back seal and animated gold tracery.
+- Desktop/mobile orbit preview, front/back controls, idle/walk/gesture modes, three effect levels and bilingual captions.
+
+Build the self-contained, offline HTML:
+
+```sh
+node scripts/build-celestial-prototype.mjs
+```
+
+Set `CELESTIAL_OUTPUT` to override the default `artifacts/celestial-preview.html`. Open that file in a WebGL-capable browser. It requires no server or network requests.
+
+Browser check:
+
+```sh
+node scripts/celestial-preview-browser-check.mjs
+```
+
+The complete showcase currently renders about 55 draw calls / 21,770 triangles, including the pedestal and background. Desktop and mobile browser rendering is verified; this is not a multiplayer performance certification. The model is isolated under `prototypes/` and is not staged by official game deployment scripts. Materials, geometries and generated textures are released by `dispose()`.
