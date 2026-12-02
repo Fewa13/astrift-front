@@ -2,7 +2,7 @@
 import * as T from '../../public/three.module.js';
 import {createAncientSkinModel} from '../../public/ancient-skin-model.js';
 export const CELESTIAL_SKIN={id:'celestial-astral-sovereign',zh:'星穹执政官',en:'Astral Sovereign',tier:'Celestial',released:false};
-const gold=0xe5c584,ivory=0xc9deeb,navy=0x10233e,cyan=0x85eeff;
+const gold=0xc5a76f,ivory=0x9bafbf,navy=0x10233e,cyan=0x85eeff;
 function mergeParts(parts){const position=[],normal=[],color=[];for(const{geo,matrix,tint}of parts){const g=geo.index?geo.toNonIndexed():geo.clone();g.applyMatrix4(matrix);position.push(...g.attributes.position.array);normal.push(...g.attributes.normal.array);const c=new T.Color(tint);for(let i=0;i<g.attributes.position.count;i++)color.push(c.r,c.g,c.b);g.dispose();}const g=new T.BufferGeometry();for(const[key,a]of Object.entries({position,normal,color}))g.setAttribute(key,new T.Float32BufferAttribute(a,3));g.computeBoundingSphere();return g;}
 function plate(points,depth=.04){const s=new T.Shape();s.moveTo(...points[0]);for(const p of points.slice(1))s.lineTo(...p);s.closePath();const g=new T.ExtrudeGeometry(s,{depth,steps:1,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:2,curveSegments:1});g.translate(0,0,-depth/2);return g;}
 function star(radius=.12,points=8){const p=[];for(let i=0;i<points*2;i++){const a=i*Math.PI/points,r=i%2?radius*.34:radius;p.push([Math.sin(a)*r,Math.cos(a)*r]);}return plate(p,.025);}
@@ -54,7 +54,7 @@ function cape({short=false}={}){
 function particles(count=192){const g=new T.BufferGeometry(),p=[],seed=[];for(let i=0;i<count;i++){const f=Math.sin(i*127.1+13.2)*43758.5453;seed.push(f-Math.floor(f));p.push(0,0,0);}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('seed',new T.Float32BufferAttribute(seed,1));const m=new T.ShaderMaterial({uniforms:{time:{value:0},strength:{value:1},pixelRatio:{value:1}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`attribute float seed;uniform float time;uniform float strength;uniform float pixelRatio;varying float alpha;varying float hue;void main(){float t=fract(seed+time*.045);float a=seed*150.+time*.15;float r=.60+.50*seed;vec3 p=vec3(cos(a)*r,.1+t*2.8,sin(a)*r*.55+.2);vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=min(15.,(2.+3.*seed)*pixelRatio*3./max(1.,-v.z));alpha=sin(t*3.14159)*(.35+.65*seed)*strength;hue=seed;}`,fragmentShader:`varying float alpha;varying float hue;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float cross=exp(-abs(p.x)*45.)*exp(-abs(p.y)*8.)+exp(-abs(p.y)*45.)*exp(-abs(p.x)*8.);float a=(exp(-d*d*60.)*.45+cross*.28)*alpha;gl_FragColor=vec4(mix(vec3(.35,.75,1.),vec3(1.,.85,.5),step(.8,hue)),a);}`});const mesh=new T.Points(g,m);mesh.frustumCulled=false;return mesh;}
 export function createCelestialSkin(){
  const root=createAncientSkinModel('wanderer'),body=root.userData.body,owned=new Set(),materials=new Set(),textures=new Set(),batches=new Map(),shapes=[],moving=[];
- const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t).getHex(),basePalette=new Map([[0x615547,navy],[0xc4a479,gold],[0x45484a,0x152b41],[mix(0x45484a,0x5b3828,.35),0x26384e],[mix(0xc4a479,0x615547,.6),0x8da7be],[mix(0xc4a479,0x4c5960,.65),0x9bb7c8],[mix(0x615547,0xc8c1ac,.13),0x263c59]]);root.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();o.geometry=geo;owned.add(geo);const c=geo.attributes.color;for(let i=0;i<c.count;i++){const current=new T.Color(c.getX(i),c.getY(i),c.getZ(i));for(const[from,to]of basePalette){if(Math.abs(current.r-new T.Color(from).r)+Math.abs(current.g-new T.Color(from).g)+Math.abs(current.b-new T.Color(from).b)<.00001){const n=new T.Color(to);c.setXYZ(i,n.r,n.g,n.b);break;}}}c.needsUpdate=true;});
+ const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t).getHex(),basePalette=new Map([[0x615547,navy],[0xc4a479,gold],[0x45484a,0x152b41],[mix(0x45484a,0x5b3828,.35),0x26384e],[mix(0xc4a479,0x615547,.6),0x8da7be],[mix(0xc4a479,0x4c5960,.65),0x9bb7c8],[mix(0x615547,0xc8c1ac,.13),0x263c59]]);root.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();o.geometry=geo;owned.add(geo);const c=geo.attributes.color;for(let i=0;i<c.count;i++){const current=new T.Color(c.getX(i),c.getY(i),c.getZ(i));for(const[from,to]of basePalette){if(Math.abs(current.r-new T.Color(from).r)+Math.abs(current.g-new T.Color(from).g)+Math.abs(current.b-new T.Color(from).b)<.00001){const n=new T.Color(to);c.setXYZ(i,n.r,n.g,n.b);break;}}}if(o.parent===body&&geo.index){const keep=[],pos=geo.attributes.position;for(let n=0;n<geo.index.count;n+=3){const a=geo.index.getX(n),b=geo.index.getX(n+1),d=geo.index.getX(n+2);if(pos.getY(a)>1.56&&pos.getY(b)>1.56&&pos.getY(d)>1.56)continue;keep.push(a,b,d);}geo.setIndex(keep);geo.computeBoundingSphere();}c.needsUpdate=true;});
  const metal=new T.MeshStandardMaterial({vertexColors:true,metalness:.72,roughness:.30}),glow=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),shadow=new T.MeshStandardMaterial({vertexColors:true,metalness:.45,roughness:.48});materials.add(metal);materials.add(glow);materials.add(shadow);const matrix=new T.Object3D();
  const box=new T.BoxGeometry(1,1,1),gem=new T.OctahedronGeometry(.5),spark=star(.5);shapes.push(box,gem,spark);
  function add(parent,geo,tint,x,y,z,w=1,h=1,d=1,rx=0,ry=0,rz=0,mat=metal){matrix.position.set(x,y,z);matrix.scale.set(w,h,d);matrix.rotation.set(rx,ry,rz);matrix.updateMatrix();if(!batches.has(parent))batches.set(parent,new Map());const list=batches.get(parent);if(!list.has(mat))list.set(mat,[]);list.get(mat).push({geo,matrix:matrix.matrix.clone(),tint});}
@@ -67,27 +67,34 @@ export function createCelestialSkin(){
  for(const[i,side]of[-1,1].entries()){
   const arm=root.userData.arms[i],knee=root.userData.knees[i],leg=root.userData.legs[i];
   for(let layer=0;layer<3;layer++){poly(arm,[[-.12,.10],[.10,.11],[.19,-.03],[.07,-.11],[-.13,-.06]],layer===1?gold:ivory,side*.035,.03-layer*.065,-.015,1-layer*.12,side*-.12);}
-  poly(arm,[[-.10,.12],[.09,.11],[.085,-.10],[0,-.18],[-.09,-.10]],ivory,0,-.28,-.101);add(arm,box,gold,0,-.25,-.13,.14,.022,.014);add(arm,spark,cyan,0,-.285,-.145,.105,.105,.1,0,0,0,glow);
+  poly(arm,[[-.10,.12],[.09,.11],[.085,-.10],[0,-.18],[-.09,-.10]],ivory,0,-.28,-.101);poly(arm,[[-.075,.06],[.07,.06],[.075,-.045],[.025,-.075],[-.06,-.06]],0x7891a4,0,-.43,-.075,.86);add(arm,box,gold,0,-.25,-.13,.14,.022,.014);add(arm,spark,cyan,0,-.285,-.145,.105,.105,.1,0,0,0,glow);
   poly(knee,[[-.10,.09],[.10,.09],[.12,-.05],[0,-.14],[-.12,-.05]],ivory,0,-.02,-.11);for(let j=0;j<3;j++){add(knee,box,j===1?gold:0x7e9eb7,0,-.11-j*.075,-.115,.16-j*.012,.038,.035);}add(knee,box,cyan,0,-.24,-.14,.026,.17,.012,0,0,0,glow);
   poly(leg,[[-.12,.15],[.12,.15],[.10,-.15],[0,-.22],[-.09,-.14]],navy,side*.025,-.15,-.12,.91);add(leg,box,gold,side*.08,-.14,-.153,.014,.24,.016);
   // Long split tassets are attached to the hips, not the swinging knees.
   poly(body,[[-.12,.15],[.12,.15],[.17,-.40],[0,-.56],[-.14,-.37]],0x19334d,side*.24,.82,.045,1,side*.12);poly(body,[[-.12,.15],[.12,.15],[.17,-.40],[0,-.56],[-.14,-.37]],gold,side*.24,.82,.019,.92,side*.12);poly(body,[[-.12,.15],[.12,.15],[.17,-.40],[0,-.56],[-.14,-.37]],navy,side*.24,.82,-.005,.85,side*.12);
  }
- // Open-face circlet: leave the eyes and expression unobstructed.
+ // Hard-edged steel command helm: planar brow, segmented cheeks and an angular jaw.
+ const helm=new T.Group();helm.name='celestial-integrated-helm';body.add(helm);
+ const rings=[[1.57,.065,.075,.075],[1.65,.135,.135,.12],[1.79,.19,.18,.16],[1.90,.19,.175,.16],[2.01,.145,.12,.115],[2.055,.055,.045,.045]],verts=[],indices=[];
+ for(const[y,w,f,b]of rings)for(const[x,z]of[[0,-f],[w*.68,-f*.85],[w,-f*.18],[w*.85,b*.70],[0,b],[-w*.85,b*.70],[-w,-f*.18],[-w*.68,-f*.85]])verts.push(x,y,z);
+ for(let row=0;row<rings.length-1;row++)for(let col=0;col<8;col++){const a=row*8+col,b=row*8+(col+1)%8,c=a+8,d=b+8;indices.push(a,c,b,b,c,d);}
+ for(let i=1;i<7;i++){indices.push(0,i,i+1);const top=(rings.length-1)*8;indices.push(top,top+i+1,top+i);}
+ const indexed=new T.BufferGeometry();indexed.setAttribute('position',new T.Float32BufferAttribute(verts,3));indexed.setIndex(indices);const shell=indexed.toNonIndexed();shell.computeVertexNormals();indexed.dispose();shapes.push(shell);add(helm,shell,0x8fA4b3,0,0,0,1,1,1,0,0,0,metal);
+ // The forehead is a riveted plate with a recessed command insignia.
+ poly(helm,[[-.12,.085],[0,.14],[.12,.085],[.10,-.025],[0,-.06],[-.10,-.025]],0x5d7486,0,1.93,-.136,.87);
+ add(helm,spark,gold,0,1.958,-.166,.065,.075,.07);add(helm,gem,cyan,0,1.958,-.182,.018,.03,.012,0,0,0,glow);
  for(const side of[-1,1]){
-  add(body,box,gold,side*.082,1.878,-.143,.16,.022,.024,0,0,side*.13);
-  add(body,box,ivory,side*.176,1.836,-.025,.029,.13,.115,0,0,side*.10);
-  poly(body,[[-.055,-.13],[.015,.13],[.07,-.10],[0,-.18]],gold,side*.16,2.00,.005,1,side*-.3);
+  // Separate wedged brow plates give the eye line a firm inward cant.
+  const brow=[[-.088,.025],[-.02,.055],[.095,.024],[.09,-.005],[-.02,.022],[-.085,-.002]].map(([x,y])=>[x*side,y]);poly(helm,brow,0x657d90,side*.075,1.855,-.163,.86);
+  const shape=new T.Shape(),points=[[-.050,.004],[-.034,.014],[.047,.004],[.040,-.008],[-.033,-.006]];shape.moveTo(points[0][0]*side,points[0][1]);for(const[x,y]of points.slice(1))shape.lineTo(x*side,y);shape.closePath();const eye=new T.ShapeGeometry(shape);eye.rotateY(Math.PI);shapes.push(eye);add(helm,eye,0x071929,side*.073,1.827,-.170,1,1,1,0,-side*.20,0,shadow);add(helm,eye,0x9decff,side*.073,1.827,-.173,.80,.35,1,0,-side*.20,0,glow);
+  const cheek=[[-.035,.055],[.055,.105],[.085,.025],[.043,-.115],[-.018,-.075]].map(([x,y])=>[x*side,y]);poly(helm,cheek,0x718b9e,side*.105,1.737,-.133,.82);
+  add(helm,box,gold,side*.16,1.751,-.105,.012,.15,.014,0,0,-side*.27);
+  for(let n=0;n<3;n++)add(helm,box,0x263e50,side*.086,1.716-n*.019,-.157,.042-n*.004,.005,.010,0,-side*.22,side*-.18);
+  // Short swept steel vanes extend the helmet rather than reading as soft ears.
+  poly(helm,[[-.032,-.075],[.01,.13],[.055,.18],[.04,-.05]],0x9eb2c1,side*.173,1.987,.037,.76,side*-.18);poly(helm,[[-.004,-.06],[.006,.12],[.018,.15],[.01,-.04]],gold,side*.173,1.987,.012,.76,side*-.18);
  }
- add(body,gem,gold,0,1.903,-.145,.075,.105,.035);
- add(body,gem,cyan,0,1.906,-.166,.035,.055,.018,0,0,0,glow);
- add(body,spark,gold,0,2.045,-.015,.18,.27,.16);
- // Sculpted lower-face mask; the upper edge stays below the eyes.
- poly(body,[[-.155,.045],[-.075,.08],[0,.10],[.075,.08],[.155,.045],[.12,-.06],[.055,-.125],[0,-.15],[-.055,-.125],[-.12,-.06]],gold,0,1.677,-.171,.91);
- poly(body,[[-.155,.045],[-.075,.08],[0,.10],[.075,.08],[.155,.045],[.12,-.06],[.055,-.125],[0,-.15],[-.055,-.125],[-.12,-.06]],ivory,0,1.681,-.192,.83);
- poly(body,[[-.045,.075],[0,.115],[.045,.075],[.027,-.05],[0,-.10],[-.027,-.05]],0x8eaebf,0,1.684,-.219,.84);
- for(const side of[-1,1]){add(body,box,0x28465b,side*.071,1.679,-.224,.048,.009,.009,0,0,side*.12);add(body,box,gold,side*.11,1.711,-.215,.015,.06,.012,0,0,side*-.6);}
- add(body,gem,cyan,0,1.61,-.221,.024,.038,.012,0,0,0,glow);
+ poly(helm,[[-.045,.09],[0,.11],[.045,.09],[.032,-.06],[0,-.11],[-.032,-.06]],0x7c94a6,0,1.746,-.174,.78);
+ poly(helm,[[-.073,.025],[.073,.025],[.054,-.015],[0,-.045],[-.054,-.015]],0x496478,0,1.64,-.135,.80);
  // Soft additive halos supplement geometry without a screen-wide post-processing pass.
  const glowData=new Uint8Array(64*64*4);for(let y=0;y<64;y++)for(let x=0;x<64;x++){const i=(y*64+x)*4,r=Math.hypot((x-31.5)/31.5,(y-31.5)/31.5);glowData[i]=glowData[i+1]=glowData[i+2]=255;glowData[i+3]=Math.round(Math.exp(-r*r*7)*Math.max(0,1-r)*255);}const glowTex=new T.DataTexture(glowData,64,64,T.RGBAFormat);glowTex.needsUpdate=true;glowTex.magFilter=T.LinearFilter;glowTex.minFilter=T.LinearFilter;textures.add(glowTex);
  const glowMat=new T.SpriteMaterial({map:glowTex,color:cyan,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.7,toneMapped:false});materials.add(glowMat);const coreGlow=new T.Sprite(glowMat);coreGlow.position.set(0,0,-.11);coreGlow.scale.set(.72,.72,1);core.add(coreGlow);
