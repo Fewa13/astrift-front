@@ -2,7 +2,7 @@
 
 Unreleased visual study. No changes to the game's skin catalogue, draw pool, inventory, purchase flow or combat. Primordial is intentionally not implemented.
 
-- Layered silver/gold armor and eight-point chest core, fitted to the existing body/arm/leg/knee rig.
+- Jeweled circlet and silver lower-face mask with unobstructed eyes, layered silver/gold armor and eight-point chest core, fitted to the existing body/arm/leg/knee rig.
 - Three independent armillary tracks with moving astronomical instruments.
 - Six floating armor plates, luminous seams and GPU-animated stardust (192 full / 64 reduced).
 - Short shoulder mantle over three split cloth tails; double-sided lining, woven star map, raised back seal and animated gold tracery.

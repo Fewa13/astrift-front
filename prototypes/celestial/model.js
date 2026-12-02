@@ -73,8 +73,21 @@ export function createCelestialSkin(){
   // Long split tassets are attached to the hips, not the swinging knees.
   poly(body,[[-.12,.15],[.12,.15],[.17,-.40],[0,-.56],[-.14,-.37]],0x19334d,side*.24,.82,.045,1,side*.12);poly(body,[[-.12,.15],[.12,.15],[.17,-.40],[0,-.56],[-.14,-.37]],gold,side*.24,.82,.019,.92,side*.12);poly(body,[[-.12,.15],[.12,.15],[.17,-.40],[0,-.56],[-.14,-.37]],navy,side*.24,.82,-.005,.85,side*.12);
  }
- // A fitted faceplate and three-pronged celestial coronet replace a giant hat.
- poly(body,[[-.18,.06],[-.12,.12],[0,.085],[.12,.12],[.18,.06],[.13,-.055],[0,-.10],[-.13,-.055]],0x203b54,0,1.79,-.17,.94);for(const side of[-1,1]){add(body,box,cyan,side*.075,1.795,-.205,.085,.015,.014,0,0,side*.10,glow);poly(body,[[-.055,-.13],[.015,.13],[.07,-.10],[0,-.18]],gold,side*.16,2.00,.005,1,side*-.3);add(body,box,ivory,side*.181,1.77,.03,.055,.21,.21,0,0,side*.1);}add(body,spark,gold,0,2.045,-.015,.18,.27,.16);
+ // Open-face circlet: leave the eyes and expression unobstructed.
+ for(const side of[-1,1]){
+  add(body,box,gold,side*.082,1.878,-.143,.16,.022,.024,0,0,side*.13);
+  add(body,box,ivory,side*.176,1.836,-.025,.029,.13,.115,0,0,side*.10);
+  poly(body,[[-.055,-.13],[.015,.13],[.07,-.10],[0,-.18]],gold,side*.16,2.00,.005,1,side*-.3);
+ }
+ add(body,gem,gold,0,1.903,-.145,.075,.105,.035);
+ add(body,gem,cyan,0,1.906,-.166,.035,.055,.018,0,0,0,glow);
+ add(body,spark,gold,0,2.045,-.015,.18,.27,.16);
+ // Sculpted lower-face mask; the upper edge stays below the eyes.
+ poly(body,[[-.155,.045],[-.075,.08],[0,.10],[.075,.08],[.155,.045],[.12,-.06],[.055,-.125],[0,-.15],[-.055,-.125],[-.12,-.06]],gold,0,1.677,-.171,.91);
+ poly(body,[[-.155,.045],[-.075,.08],[0,.10],[.075,.08],[.155,.045],[.12,-.06],[.055,-.125],[0,-.15],[-.055,-.125],[-.12,-.06]],ivory,0,1.681,-.192,.83);
+ poly(body,[[-.045,.075],[0,.115],[.045,.075],[.027,-.05],[0,-.10],[-.027,-.05]],0x8eaebf,0,1.684,-.219,.84);
+ for(const side of[-1,1]){add(body,box,0x28465b,side*.071,1.679,-.224,.048,.009,.009,0,0,side*.12);add(body,box,gold,side*.11,1.711,-.215,.015,.06,.012,0,0,side*-.6);}
+ add(body,gem,cyan,0,1.61,-.221,.024,.038,.012,0,0,0,glow);
  // Soft additive halos supplement geometry without a screen-wide post-processing pass.
  const glowData=new Uint8Array(64*64*4);for(let y=0;y<64;y++)for(let x=0;x<64;x++){const i=(y*64+x)*4,r=Math.hypot((x-31.5)/31.5,(y-31.5)/31.5);glowData[i]=glowData[i+1]=glowData[i+2]=255;glowData[i+3]=Math.round(Math.exp(-r*r*7)*Math.max(0,1-r)*255);}const glowTex=new T.DataTexture(glowData,64,64,T.RGBAFormat);glowTex.needsUpdate=true;glowTex.magFilter=T.LinearFilter;glowTex.minFilter=T.LinearFilter;textures.add(glowTex);
  const glowMat=new T.SpriteMaterial({map:glowTex,color:cyan,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.7,toneMapped:false});materials.add(glowMat);const coreGlow=new T.Sprite(glowMat);coreGlow.position.set(0,0,-.11);coreGlow.scale.set(.72,.72,1);core.add(coreGlow);
