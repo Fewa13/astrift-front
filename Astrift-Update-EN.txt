@@ -1,28 +1,3 @@
-ASTRIFT Update · 2026-12-01
+ASTRIFT Update · 2026-12-02
 
-- Mobile quick items activate on touch press, supporting potion use while holding the movement joystick without waiting for a synthesized click or double use.
-- Skill-book drops use the shared boss classification, including Terminus bosses. Existing probabilities, quantities and contribution ownership are preserved.
-
-- Reverted the recent boss XP tier changes and higher-level boss reward cap. Previous boss rewards are restored; ordinary monsters, level requirements and existing player levels/XP are unchanged.
-
-Character skin visual update
-- Refined faces, bevelled clothing and tapered silhouettes. Added layered garments, armor, cowls and practical accessories, focusing on Wanderer, Reed Scout, Red Dune Caravaner, Tidewatch Guard, Ash Duelist and Kiln Smith.
-- Existing ownership, fragments, acquisition and profession animation remain unchanged. No combat changes; geometry remains batched without additional skin particles.
-
-Story map access and camera views
-- Official story maps now require both their level and main-story entry milestone. Previously reached maps remain available; invitations cannot bypass story progress. Community maps and independent trials retain their existing access rules.
-- Ancient Settings now toggle first/third person, saved with the account. Third person displays your skin, equipment and animation with wall-aware camera retraction; movement and combat still use the original authoritative player position.
-
-Higher-tier skin presentation
-- Reduced oversized halos, projecting ornaments, shard density and self-lit inlays on Legendary, Mythic and Transcendent skins while preserving their clothing, armor and themes. Common, Rare and Epic appearances are unchanged.
-- Existing ownership, fragments, acquisition and combat stats are unchanged.
-
-- Fixed clipped mobile leaderboards that could not scroll down. The leaderboard now owns a bounded touch-scroll area, keeping final entries and pagination reachable.
-
-- Celestial Astral Sovereign visual preview: https://play.astrift.com/skillpreview/astral-sovereign . Rotate the model and inspect its mantle and effects. The skin is not yet available through game acquisition or payments.
-
-- Astral Sovereign preview now features a faceted steel helmet, segmented face armor and cold-steel plating, with a new head-detail view.
-- Broadened Astral Sovereign wing armor with layered steel plates, reinforced ribs and luminous spines.
-- Astral Sovereign inspection: raise the left hand, rotate a mechanical orb, then crush it into dispersing metal fragments. Press V or tap the icon; press again to cancel.
-- Astral Sovereign is designated as an exclusive Celestial appearance for the Lord of Space. The preview identifies its profession and mechanical spatial core; acquisition remains unreleased.
-- Lord of Time Celestial preview: Eternal Regent, with ivory-steel armor, clockwork halo, hourglass breastplate and six pendulum wings. Its exclusive inspection sweeps open a dial, freezes time and reverses it. Press V or tap the icon; not yet released in game. https://play.astrift.com/skillpreview/eternal-regent
+- Updated the built-in Astrift preset at html-testing123.surge.sh to the current complete dual-mode HTML. Click Astrift to reload the new version; upload and editing remain available.
