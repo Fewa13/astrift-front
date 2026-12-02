@@ -4,3 +4,7 @@ ASTRIFT Update · 2026-12-01
 - Skill-book drops use the shared boss classification, including Terminus bosses. Existing probabilities, quantities and contribution ownership are preserved.
 
 - Reverted the recent boss XP tier changes and higher-level boss reward cap. Previous boss rewards are restored; ordinary monsters, level requirements and existing player levels/XP are unchanged.
+
+Character skin visual update
+- Refined faces, bevelled clothing and tapered silhouettes. Added layered garments, armor, cowls and practical accessories, focusing on Wanderer, Reed Scout, Red Dune Caravaner, Tidewatch Guard, Ash Duelist and Kiln Smith.
+- Existing ownership, fragments, acquisition and profession animation remain unchanged. No combat changes; geometry remains batched without additional skin particles.

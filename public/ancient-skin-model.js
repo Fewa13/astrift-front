@@ -3,7 +3,12 @@ import * as T from './three.module.js';
 import {ancientProfessionSkins} from './ancient-skins.js';
 const templates=new Map();
 const skinTone=0xc08d69;
-const shapes={box:new T.BoxGeometry(),head:new T.SphereGeometry(.5,14,9),gem:new T.OctahedronGeometry(.5),ring:new T.TorusGeometry(.5,.055,5,20)};
+// Bevelled, tapered low-poly clothing keeps the existing joint/batch layout.
+const outline=new T.Shape();outline.moveTo(-.43,-.43);outline.lineTo(.43,-.43);outline.lineTo(.43,.43);outline.lineTo(-.43,.43);outline.closePath();
+const tailoredBox=new T.ExtrudeGeometry(outline,{depth:.86,steps:1,bevelEnabled:true,bevelSegments:1,bevelSize:.07,bevelThickness:.07,curveSegments:1});tailoredBox.translate(0,0,-.43);
+const torso=tailoredBox.clone();for(let i=0;i<torso.attributes.position.count;i++){const a=torso.attributes.position,y=a.getY(i);a.setX(i,a.getX(i)*(.89+.11*(y+.5)));}torso.computeVertexNormals();
+const face=new T.SphereGeometry(.5,16,12);for(let i=0;i<face.attributes.position.count;i++){const a=face.attributes.position,y=a.getY(i);if(y<-.05)a.setX(i,a.getX(i)*(1+(y+.05)*.38));}face.computeVertexNormals();
+const shapes={box:tailoredBox,torso,flat:new T.BoxGeometry(),head:face,gem:new T.OctahedronGeometry(.5),ring:new T.TorusGeometry(.5,.055,5,20)};
 const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.86});
 const luminousMaterial=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});
 function makeModel(skin){
@@ -21,28 +26,36 @@ function makeModel(skin){
   source.dispose();
  }
  const {cloth,accent,boots,style}=skin;
+ const shade=(color,tone,amount)=>new T.Color(color).lerp(new T.Color(tone),amount).getHex(),leather=shade(boots,0x5b3828,.35),trim=shade(accent,cloth,.6),steel=shade(accent,0x4c5960,.65),clothLight=shade(cloth,0xc8c1ac,.13);
  const b=(shape,color,x,y,z,w,h,d,roll)=>part(body,shape,color,x,y,z,w,h,d,roll);
- b('box',cloth,0,1.19,0,.53,.62,.32);
+ b('torso',cloth,0,1.19,0,.53,.62,.32);
  b('box',boots,0,.86,0,.47,.13,.34);
  b('box',accent,0,.86,-.18,.11,.09,.034);
  b('box',skinTone,0,1.52,0,.14,.15,.15);
- b('head',skinTone,0,1.76,0,.38,.45,.37);
- b('head',boots,0,1.89,.034,.4,.23,.4);
- for(const x of [-.079,.079])b('box',0x322823,x,1.79,-.173,.04,.035,.016);
+ b('head',skinTone,0,1.76,0,.355,.435,.345);
+ for(const side of[-1,1])b('head',skinTone,side*.174,1.75,.005,.05,.091,.065);
+ b('head',boots,0,1.892,.035,.37,.245,.355);
+ for(const side of[-1,1])b('box',boots,side*.151,1.813,.012,.036,.108,.17,side*.12);
+ for(const x of[-.069,.069]){b('box',0x7d5948,x,1.788,-.153,.064,.037,.026);b('box',0xd8d5bd,x,1.786,-.17,.046,.019,.008);b('box',0x302b25,x-.003,1.787,-.175,.021,.022,.006);}
  for(const side of [-1,1])b('box',0x4b362c,side*.081,1.824,-.172,.067,.014,.02,side*.1);
- b('gem',0xca9979,0,1.74,-.182,.055,.074,.037);
- b('box',0x9b624d,0,1.68,-.17,.07,.02,.02);
- b('box',accent,-.12,1.19,-.174,.065,.56,.04,-.42);
+ b('head',0xba805e,0,1.736,-.164,.033,.055,.034);
+ b('box',0x865b4a,0,1.681,-.147,.058,.012,.012);
+ b('box',leather,-.10,1.19,-.183,.052,.57,.025,-.42);
+ b('box',steel,-.055,1.11,-.204,.071,.065,.018,-.42);
+ for(const side of[-1,1]){b('box',clothLight,side*.116,1.455,-.11,.13,.125,.044,side*-.42);b('box',trim,side*.218,1.18,-.155,.014,.42,.016);}
+ b('box',leather,0,.87,-.018,.49,.075,.36);b('box',steel,0,.87,-.212,.09,.063,.018);b('box',boots,0,.87,-.226,.047,.032,.009);
  for(const [i,side]of [-1,1].entries()){
   const leg=new T.Group(),knee=new T.Group(),arm=new T.Group();
   leg.name='leg'+i;leg.position.set(side*.145,.82,0);body.add(leg);
   knee.name='knee'+i;knee.position.y=-.37;leg.add(knee);
   arm.name='arm'+i;arm.position.set(side*.33,1.41,0);body.add(arm);
-  part(leg,'box',boots,0,-.17,0,.21,.37,.23);
+  part(leg,'torso',shade(boots,cloth,.17),0,-.17,0,.21,.37,.23);
+  part(leg,'box',trim,side*.083,-.16,-.06,.015,.29,.024);
   part(knee,'box',boots,0,-.17,0,.18,.34,.2);
+  part(knee,'box',leather,0,-.055,-.01,.197,.075,.22);part(knee,'box',trim,0,-.08,-.124,.10,.018,.009);
   part(knee,'box',boots,0,-.38,-.047,.21,.13,.32);
-  part(arm,'box',cloth,0,-.15,0,.17,.35,.2);
-  part(arm,'box',accent,0,-.35,0,.155,.09,.17);
+  part(arm,'torso',cloth,0,-.15,0,.175,.35,.20);
+  part(arm,'box',leather,0,-.325,-.005,.18,.135,.205);part(arm,'box',trim,0,-.365,-.112,.11,.025,.012);
   part(arm,'head',skinTone,0,-.44,0,.14,.18,.15);
   if(['guard','thorn','smith','sun','crystal','feather','crown','ivory','void'].includes(style))
    part(arm,['thorn','crystal','feather','void'].includes(style)?'gem':'box',accent,0,-.02,.015,.26,.24,.34,side*.27);
@@ -67,16 +80,17 @@ function makeModel(skin){
   }
  }
  if(['hood','moon','void'].includes(style)){
-  b('head',cloth,0,1.88,.09,.48,.45,.48);
-  for(const side of [-1,1])b('box',cloth,side*.2,1.72,-.035,.1,.32,.36);
+  b('head',cloth,0,1.875,.086,.455,.465,.44);
+  for(const side of [-1,1]){b('torso',cloth,side*.175,1.765,.034,.065,.245,.25,side*-.16);b('box',trim,side*.162,1.81,-.085,.016,.16,.019,side*-.16);}
  }
  if(['scarf','coat','sun','moon','crown','orbit','void'].includes(style)){
   b('box',accent,0,1.51,0,.44,.11,.37);
   b('box',cloth,0,1.02,.23,.52,.93,.085);
   for(const side of [-1,1])b('box',accent,side*.23,1.02,.28,.036,.93,.03,side*.06);
  }
- if(style==='smith')b('box',accent,0,1.02,-.19,.34,.5,.055);
- if(style==='guard'||style==='ivory')b('box',accent,0,1.31,-.18,.47,.27,.10);
+ if(style==='smith'){b('torso',leather,0,1.10,-.186,.35,.62,.048);b('box',trim,0,1.35,-.218,.23,.045,.018);}
+ if(style==='guard'){b('head',steel,0,1.884,.035,.384,.285,.363);b('box',trim,0,1.858,-.126,.32,.042,.065);for(const side of[-1,1])b('torso',steel,side*.169,1.764,.04,.065,.19,.24,side*.08);b('box',trim,0,1.99,.034,.037,.035,.22);}
+ if(style==='guard'||style==='ivory'){b('torso',style==='guard'?steel:accent,0,1.285,-.179,.45,.36,.085);for(const side of[-1,1])b('box',trim,side*.19,1.30,-.231,.019,.22,.018,side*.10);}
  if(style==='jackal'){
   b('gem',accent,0,1.74,-.19,.34,.31,.18);
   for(const side of [-1,1])b('gem',accent,side*.14,2.02,.01,.14,.43,.12,side*.13);
@@ -88,6 +102,27 @@ function makeModel(skin){
  }
  if(style==='scarf')b('box',accent,.33,1.39,.2,.15,.5,.065,.72);
  if(style==='orbit')for(const side of [-1,1])b('gem',accent,side*.51,1.93,.22,.16,.29,.16);
+ // Practical garments and equipment create recognizable low-tier silhouettes.
+ if(skin.rarity<=2){
+  for(const side of[-1,1]){b('torso',cloth,side*.135,.745,.035,.245,.27,.33,side*.045);b('box',trim,side*.135,.619,-.144,.22,.018,.014,side*.045);}
+  if(style==='plain'){
+   b('torso',leather,.245,.94,.025,.15,.21,.21,-.08);b('box',trim,.249,1.035,-.085,.12,.025,.016);b('torso',boots,0,1.18,.215,.30,.37,.15);b('box',leather,0,1.18,.296,.032,.31,.014);
+  }else if(style==='hood'){
+   b('torso',cloth,0,1.38,.19,.59,.32,.10);b('torso',cloth,0,1.07,.23,.48,.54,.075);b('box',trim,0,.815,.275,.35,.018,.017);b('torso',leather,-.23,.88,.04,.14,.23,.18);
+  }else if(style==='scarf'){
+   for(let i=0;i<3;i++)b('box',i%2?trim:accent,0,1.49-i*.027,-.005,.43,.027,.36);
+   b('torso',leather,.24,.90,-.005,.16,.25,.22);b('torso',clothLight,0,1.18,.238,.34,.44,.16);for(const y of[1.04,1.28])b('box',leather,0,y,.326,.35,.032,.016);
+  }else if(style==='guard'){
+   for(const[i,side]of[-1,1].entries()){const arm=root.getObjectByName('arm'+i);for(let j=0;j<2;j++)part(arm,'box',j?trim:steel,0,.015-j*.075,0,.25-j*.025,.075,.29-j*.025,side*.17);}
+   for(let i=0;i<3;i++)b('box',i===1?trim:steel,0,1.065-i*.067,-.19,.39-i*.025,.065,.055);b('gem',accent,0,1.34,-.245,.09,.12,.025);
+  }else if(style==='coat'){
+   for(const side of[-1,1]){b('torso',clothLight,side*.14,1.31,-.19,.15,.31,.032,side*-.25);b('box',leather,side*.18,.95,-.18,.105,.13,.036);}
+  }else if(style==='smith'){
+   b('box',boots,.065,1.07,-.225,.18,.13,.018);for(const x of[-.12,.015,.13])b('head',steel,x,1.34,-.219,.022,.022,.016);b('torso',leather,-.26,.91,.01,.17,.20,.23);
+  }else if(style==='thorn'){
+   b('torso',cloth,0,1.16,.23,.45,.54,.065);for(const side of[-1,1])b('box',leather,side*.22,1.00,-.13,.12,.17,.07);for(let i=0;i<3;i++)b('gem',trim,-.11+i*.11,1.49,.17,.09,.20,.075,(i-1)*.4);
+  }
+ }
  const profession=skin.profession,crest=skin.rarity>=3;
  const silhouette={warrior:1.15,summoner:1.03,ice:.93,lightning:.98,curse:.91,swordsman:1,shadowblade:.89,stonewright:1.22};
  body.scale.x=silhouette[profession]||1;
@@ -96,7 +131,7 @@ function makeModel(skin){
   b('box',accent,0,.67,.26,.48,.067,.033);
  }
  if(profession==='warrior'){
-  b('box',accent,0,1.34,-.188,.48,.22,.09);
+  b('torso',shade(steel,boots,.42),0,1.32,-.188,.43,.26,.07);b('box',trim,0,1.43,-.231,.33,.021,.018);for(const side of[-1,1])b('head',accent,side*.175,1.41,-.237,.022,.022,.013);
   if(crest)b('gem',accent,0,1.37,-.27,.22,.24,.13);
  }else if(profession==='summoner'){
   b('gem',accent,0,1.28,-.23,.14,.24,.13);
@@ -117,7 +152,7 @@ function makeModel(skin){
   b('box',cloth,0,1.68,-.177,.31,.115,.09);
   if(crest)for(const x of [-.19,.19])b('gem',accent,x,1.02,.24,.12,.59,.12,x);
  }else if(profession==='stonewright'){
-  b('box',accent,0,1.1,-.195,.36,.23,.085);
+  b('torso',steel,0,1.1,-.195,.34,.23,.065);b('box',trim,0,1.19,-.231,.26,.022,.018);
   if(crest)for(const x of [-.31,.31])b('box',accent,x,1.5,.11,.23,.25,.39,x);
  }
  if(skin.rarity>=2&&skin.rarity<=4){
