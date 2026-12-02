@@ -1,4 +1,5 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
+import { isAncientBoss } from "./ancient-boss.js";
 import { potionDamageMultiplier, potionSpeedMultiplier, potionIncomingMultiplier, potionMeleeMultiplier, potionRangeMultiplier } from "./ancient-potion-effects.js";
 import { AUTHORITY_JOBS, AUTHORITY_SKILLS, AUTHORITY_DESCRIPTIONS, isAuthorityJob } from "./ancient-authority.js";
 import { ARTIFACT_COMBAT } from "./ancient-artifacts.js";
@@ -301,7 +302,7 @@ function skillHealth(a, base, now) {
   a.hp = Math.min(a.hp, a.maxHp);
 }
 function skillDrops(kind, random = Math.random, job, monsterLevel = 0, playerLevel = 0) {
-  const boss = kind === "buried_marshal" || kind === "hourglass_regent" || kind === "sky_sovereign" || kind === "thunder_warden" || kind === "frost_crowned" || kind === "furnace_regent" || kind === "starbound_heart" || kind === "immaculate_judge" || kind === "blight_lord" || kind === "oathknight" || kind === "emptyking" || kind === "chief" || kind === "lord" || kind === "rootwarden" || ["metal", "wood", "water", "fire", "earth"].some((e) => kind === "crystal_" + e);
+  const boss = isAncientBoss(kind);
   if (!boss) return {};
   const ids = Object.keys(SKILLS).filter(hasSkillBook);
   const weight = (id) => SKILLS[id].job === job ? 2 : 1;

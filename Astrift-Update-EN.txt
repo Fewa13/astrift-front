@@ -1,4 +1,4 @@
-ASTRIFT Update · 2026-11-30
+ASTRIFT Update · 2026-12-01
 
-Summoner controls
-- Cast the weakening sigil directly with its skill key (default Z), without switching to weapon slot 2 or 3. Damage, weakening and cooldown are preserved; the beast command sigil is unchanged.
+- Mobile quick items activate on touch press, supporting potion use while holding the movement joystick without waiting for a synthesized click or double use.
+- Skill-book drops use the shared boss classification, including Terminus bosses. Existing probabilities, quantities and contribution ownership are preserved.
