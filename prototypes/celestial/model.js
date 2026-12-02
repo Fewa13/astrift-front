@@ -115,19 +115,33 @@ export function createCelestialSkin(){
   const shard=new T.Group();shard.position.set(side*(.58+i*.29),1.43+i*.18,.40+i*.08);shard.rotation.z=side*(-.25-i*.20);shard.name='celestial-floating-plate';body.add(shard);moving.push({node:shard,type:'plate',side,index:i,base:shard.position.clone(),angle:shard.rotation.z});
   const p=[[-.17,-.24],[-.13,.25],[.025,.55],[.21,.17],[.19,-.30],[.035,-.46]];poly(shard,p,gold,0,0,0);poly(shard,p,ivory,0,0,-.045,.85);poly(shard,[[-.13,-.20],[-.09,.18],[.025,.42],[.05,-.30]],0x496478,0,0,-.073,.90);poly(shard,[[-.018,-.28],[-.012,.26],[.025,.37],[.032,-.27],[0,-.36]],cyan,0,0,-.10,1,0,glow);for(let rib=0;rib<3;rib++)add(shard,box,gold,.045,-.12+rib*.13,-.085,.20,.025,.035,0,0,.18);
  }
+ // Left-hand inspection prop: articulated steel fingers surround a rotating mechanical orb.
+ const leftArm=root.userData.arms[1],inspection=new T.Group();inspection.name='celestial-inspection';leftArm.add(inspection);
+ const orb=new T.Group();orb.name='celestial-inspection-orb';orb.position.set(0,-.69,-.025);inspection.add(orb);
+ add(orb,sphere,0x233b50,0,0,0,2.0,2.0,2.0);add(orb,gem,cyan,0,0,0,.15,.15,.15,0,0,0,glow);
+ for(let i=0;i<3;i++)ring(orb,.145,.012,i===1?gold:ivory,Math.PI*1.8,i*Math.PI/3,i*.65,.3);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;add(orb,box,gold,Math.cos(a)*.135,Math.sin(a)*.135,0,.04,.035,.045,0,0,a);}
+ const fingers=[];for(let i=0;i<4;i++){const f=new T.Group();f.position.set(-.065+i*.042,-.46,-.055);inspection.add(f);add(f,box,ivory,0,-.055,0,.031,.11,.035);add(f,box,gold,0,-.105,-.005,.034,.025,.04);fingers.push(f);}
+ const debris=[];for(let i=0;i<14;i++){const shard=new T.Group();shard.name='celestial-inspection-fragment';inspection.add(shard);add(shard,gem,i%3?ivory:cyan,0,0,0,.035,.055,.025,0,0,0,i%3?metal:glow);debris.push(shard);}
  const dust=particles();dust.name='celestial-stardust';body.add(dust);owned.add(dust.geometry);materials.add(dust.material);
  for(const[parent,groups]of batches)for(const[mat,parts]of groups){const g=mergeParts(parts),mesh=new T.Mesh(g,mat);owned.add(g);parent.add(mesh);}shapes.forEach(g=>g.dispose());
  root.name=CELESTIAL_SKIN.id;root.userData.height=2.95;let disposed=false;
  function update(seconds,{motion='idle',effects='full',pixelRatio=1,inspect=-1}={}){if(disposed)return;const t=seconds;const walk=motion==='walk',attack=motion==='attack';body.position.y=Math.sin(t*(walk?7:1.6))*(walk?.018:.008);for(let i=0;i<2;i++){const sign=i?1:-1;root.userData.legs[i].rotation.x=walk?Math.sin(t*7+Math.PI*i)*.40:0;root.userData.knees[i].rotation.x=walk?Math.max(0,Math.sin(t*7+Math.PI*i))*.36:0;root.userData.arms[i].rotation.x=walk?-Math.sin(t*7+Math.PI*i)*.24:attack?Math.sin(t*3)*.45-.7:Math.sin(t*1.4+sign)*.035;}
   halo.rotation.z=Math.sin(t*.16)*.035;for(const item of moving){if(item.type==='ring')item.node.rotation.z=t*item.speed;else if(item.type==='orbit'){item.node.rotation.z=t*item.speed;item.node.rotation.y=Math.sin(t*.2)*.25;}else{item.node.position.y=item.base.y+Math.sin(t*1.4+item.index*.85+item.side)*.035;item.node.rotation.z=item.angle+Math.sin(t*.8+item.index)*.025;}}
-  // Inspection is a cosmetic envelope: all transforms return to their normal update values.
-  const active=inspect>=0&&inspect<5.6,phase=active?Math.sin(Math.PI*Math.min(1,inspect/5.6)):0;
-  body.rotation.y=active?Math.sin(Math.min(1,inspect/4.4)*Math.PI*2)*.23:0;
-  body.position.y+=phase*.055;
-  if(active){for(let i=0;i<2;i++){const arm=root.userData.arms[i];arm.rotation.x=-phase*.82;arm.rotation.z=(i?1:-1)*phase*.48;}}
-  else for(const arm of root.userData.arms)arm.rotation.z=0;
-  for(const item of moving)if(item.type==='plate'){item.node.position.x=item.base.x+item.side*phase*(.15+item.index*.08);item.node.position.y+=phase*(.06+item.index*.045);item.node.rotation.z+=item.side*phase*-.22;}
-  inner.rotation.x=phase*.85;tilted.rotation.x=-phase*.65;halo.rotation.y=phase*.28;halo.scale.setScalar(1+phase*.12);
+  const active=inspect>=0&&inspect<5.6;
+  const smooth=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
+  const lift=active?smooth(0,.9,inspect)*(1-smooth(4.7,5.6,inspect)):0;
+  const crush=active?smooth(3.35,3.65,inspect):0,burst=active?Math.max(0,inspect-3.65):0;
+  body.rotation.y=-lift*.12;
+  for(const arm of root.userData.arms)arm.rotation.z=0;
+  if(active){leftArm.rotation.x=lift*2.05;leftArm.rotation.z=-lift*.18;}
+  inspection.visible=active&&inspect>.55&&inspect<4.8;
+  orb.visible=active&&inspect>.75&&inspect<3.7;
+  orb.rotation.set(inspect*.85,inspect*1.45,inspect*.5);orb.position.y=-.69+crush*.16;
+  orb.scale.setScalar(active?smooth(.75,1.15,inspect)*(1-crush*.92):0);
+  for(const f of fingers)f.rotation.x=-crush*1.75;
+  for(let i=0;i<debris.length;i++){const d=debris[i],a=i*2.399;d.visible=burst>0&&burst<1.05;d.position.set(Math.cos(a)*burst*.30,-.53+Math.sin(a)*burst*.26+burst*burst*.18,-.025+Math.sin(i*4.1)*burst*.30);d.rotation.set(burst*(i+1),burst*3,a);d.scale.setScalar(Math.max(0,1-burst/1.05));}
+  inner.rotation.x=0;tilted.rotation.x=0;halo.rotation.y=0;halo.scale.setScalar(1);
   core.rotation.z=Math.sin(t*.8)*.04;const strength=effects==='off'?0:effects==='reduced'?.38:1;dust.visible=effects!=='off';dust.geometry.setDrawRange(0,effects==='full'?192:effects==='reduced'?64:0);coreGlow.visible=effects!=='off';aura.visible=effects!=='off';glowMat.opacity=(.58+Math.sin(t*1.5)*.12)*strength;auraMat.opacity=.15*strength;dust.material.uniforms.time.value=t;dust.material.uniforms.strength.value=strength;dust.material.uniforms.pixelRatio.value=Math.min(2,pixelRatio);mantle.material.uniforms.time.value=t;mantle.material.uniforms.strength.value=strength;shortMantle.material.uniforms.time.value=t;shortMantle.material.uniforms.strength.value=strength;halo.visible=effects!=='off';for(const item of moving)if(item.type==='plate')item.node.visible=effects!=='off';
  }
  function dispose(){if(disposed)return;disposed=true;root.removeFromParent();owned.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
