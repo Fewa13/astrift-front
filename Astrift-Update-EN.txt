@@ -18,3 +18,5 @@ Higher-tier skin presentation
 - Existing ownership, fragments, acquisition and combat stats are unchanged.
 
 - Fixed clipped mobile leaderboards that could not scroll down. The leaderboard now owns a bounded touch-scroll area, keeping final entries and pagination reachable.
+
+- Celestial Astral Sovereign visual preview: https://play.astrift.com/skillpreview/astral-sovereign . Rotate the model and inspect its mantle and effects. The skin is not yet available through game acquisition or payments.

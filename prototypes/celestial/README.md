@@ -22,4 +22,4 @@ Browser check:
 node scripts/celestial-preview-browser-check.mjs
 ```
 
-The complete showcase currently renders about 55 draw calls / 21,770 triangles, including the pedestal and background. Desktop and mobile browser rendering is verified; this is not a multiplayer performance certification. The model is isolated under `prototypes/` and is not staged by official game deployment scripts. Materials, geometries and generated textures are released by `dispose()`.
+The complete showcase currently renders about 55 draw calls / 21,770 triangles, including the pedestal and background. Desktop and mobile browser rendering is verified; this is not a multiplayer performance certification. The model source is isolated under `prototypes/`. The separately published visual preview is at `https://play.astrift.com/skillpreview/astral-sovereign`; the skin itself is not in the game. To explicitly refresh that preview asset, run `node scripts/build-celestial-prototype.mjs --stage`. Normal prototype builds do not stage or deploy it. Materials, geometries and generated textures are released by `dispose()`.
