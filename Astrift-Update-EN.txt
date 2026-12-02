@@ -22,3 +22,4 @@ Higher-tier skin presentation
 - Celestial Astral Sovereign visual preview: https://play.astrift.com/skillpreview/astral-sovereign . Rotate the model and inspect its mantle and effects. The skin is not yet available through game acquisition or payments.
 
 - Astral Sovereign preview now features a faceted steel helmet, segmented face armor and cold-steel plating, with a new head-detail view.
+- Broadened Astral Sovereign wing armor with layered steel plates, reinforced ribs and luminous spines.

@@ -4,7 +4,7 @@ Unreleased visual study. No changes to the game's skin catalogue, draw pool, inv
 
 - Faceted steel helmet with angular brow, segmented cheek guards and defined jaw, layered cold-steel/brass armor and eight-point chest core, fitted to the existing body/arm/leg/knee rig.
 - Three independent armillary tracks with moving astronomical instruments.
-- Six floating armor plates, luminous seams and GPU-animated stardust (192 full / 64 reduced).
+- Six broad, layered steel wing plates with reinforced gold ribs, luminous seams and GPU-animated stardust (192 full / 64 reduced).
 - Short shoulder mantle over three split cloth tails; double-sided lining, woven star map, raised back seal and animated gold tracery.
 - Desktop/mobile orbit preview, front/back/head-detail controls, idle/walk/gesture modes, three effect levels and bilingual captions.
 
@@ -22,4 +22,4 @@ Browser check:
 node scripts/celestial-preview-browser-check.mjs
 ```
 
-The complete showcase currently renders about 57 draw calls / 20,452 triangles, including the pedestal and background. Desktop and mobile browser rendering is verified; this is not a multiplayer performance certification. The model source is isolated under `prototypes/`. The separately published visual preview is at `https://play.astrift.com/skillpreview/astral-sovereign`; the skin itself is not in the game. To explicitly refresh that preview asset, run `node scripts/build-celestial-prototype.mjs --stage`. Normal prototype builds do not stage or deploy it. Materials, geometries and generated textures are released by `dispose()`.
+The complete showcase currently renders about 57 draw calls / 21,292 triangles, including the pedestal and background. Desktop and mobile browser rendering is verified; this is not a multiplayer performance certification. The model source is isolated under `prototypes/`. The separately published visual preview is at `https://play.astrift.com/skillpreview/astral-sovereign`; the skin itself is not in the game. To explicitly refresh that preview asset, run `node scripts/build-celestial-prototype.mjs --stage`. Normal prototype builds do not stage or deploy it. Materials, geometries and generated textures are released by `dispose()`.
