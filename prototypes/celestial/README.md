@@ -25,3 +25,5 @@ node scripts/celestial-preview-browser-check.mjs
 The complete showcase currently renders about 57 draw calls / 21,292 triangles, including the pedestal and background. Desktop and mobile browser rendering is verified; this is not a multiplayer performance certification. The model source is isolated under `prototypes/`. The separately published visual preview is at `https://play.astrift.com/skillpreview/astral-sovereign`; the skin itself is not in the game. To explicitly refresh that preview asset, run `node scripts/build-celestial-prototype.mjs --stage`. Normal prototype builds do not stage or deploy it. Materials, geometries and generated textures are released by `dispose()`.
 
 Exclusive 5.6-second inspection: V or the icon-only touch button. Left-hand lift, rotating mechanical orb, finger closure and dispersing metal fragments are cosmetic; press again, orbit the model, change motion/view, or background the page to cancel. No gameplay integration yet.
+
+Profession: `spacelord` / 空间之主 / Lord of Space. The inspection orb represents a mechanical spatial core. This designation does not grant or equip the unreleased skin.

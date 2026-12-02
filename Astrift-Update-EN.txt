@@ -24,3 +24,4 @@ Higher-tier skin presentation
 - Astral Sovereign preview now features a faceted steel helmet, segmented face armor and cold-steel plating, with a new head-detail view.
 - Broadened Astral Sovereign wing armor with layered steel plates, reinforced ribs and luminous spines.
 - Astral Sovereign inspection: raise the left hand, rotate a mechanical orb, then crush it into dispersing metal fragments. Press V or tap the icon; press again to cancel.
+- Astral Sovereign is designated as an exclusive Celestial appearance for the Lord of Space. The preview identifies its profession and mechanical spatial core; acquisition remains unreleased.
