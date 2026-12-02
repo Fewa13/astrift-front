@@ -25,3 +25,4 @@ Higher-tier skin presentation
 - Broadened Astral Sovereign wing armor with layered steel plates, reinforced ribs and luminous spines.
 - Astral Sovereign inspection: raise the left hand, rotate a mechanical orb, then crush it into dispersing metal fragments. Press V or tap the icon; press again to cancel.
 - Astral Sovereign is designated as an exclusive Celestial appearance for the Lord of Space. The preview identifies its profession and mechanical spatial core; acquisition remains unreleased.
+- Lord of Time Celestial preview: Eternal Regent, with ivory-steel armor, clockwork halo, hourglass breastplate and six pendulum wings. Its exclusive inspection sweeps open a dial, freezes time and reverses it. Press V or tap the icon; not yet released in game. https://play.astrift.com/skillpreview/eternal-regent
