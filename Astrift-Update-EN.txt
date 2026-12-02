@@ -2,3 +2,5 @@ ASTRIFT Update · 2026-12-01
 
 - Mobile quick items activate on touch press, supporting potion use while holding the movement joystick without waiting for a synthesized click or double use.
 - Skill-book drops use the shared boss classification, including Terminus bosses. Existing probabilities, quantities and contribution ownership are preserved.
+
+- Reverted the recent boss XP tier changes and higher-level boss reward cap. Previous boss rewards are restored; ordinary monsters, level requirements and existing player levels/XP are unchanged.
