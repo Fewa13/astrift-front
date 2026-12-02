@@ -355,6 +355,11 @@ function questState(p) {
   }
   return state;
 }
+function questMapUnlocked(p, map) {
+  if (map === "tribe") return true;
+  const entry = MAIN_QUESTS.findIndex((q) => q.kind === "enter" && q.map === map);
+  return entry < 0 || questState(p).step >= entry;
+}
 function currentQuest(p) {
   return MAIN_QUESTS[questState(p).step];
 }
@@ -472,6 +477,7 @@ export {
   currentQuest,
   mapSecret,
   questCanTalk,
+  questMapUnlocked,
   questReward,
   questRewardInfo,
   questSkillBook,

@@ -8,3 +8,7 @@ ASTRIFT Update · 2026-12-01
 Character skin visual update
 - Refined faces, bevelled clothing and tapered silhouettes. Added layered garments, armor, cowls and practical accessories, focusing on Wanderer, Reed Scout, Red Dune Caravaner, Tidewatch Guard, Ash Duelist and Kiln Smith.
 - Existing ownership, fragments, acquisition and profession animation remain unchanged. No combat changes; geometry remains batched without additional skin particles.
+
+Story map access and camera views
+- Official story maps now require both their level and main-story entry milestone. Previously reached maps remain available; invitations cannot bypass story progress. Community maps and independent trials retain their existing access rules.
+- Ancient Settings now toggle first/third person, saved with the account. Third person displays your skin, equipment and animation with wall-aware camera retraction; movement and combat still use the original authoritative player position.
