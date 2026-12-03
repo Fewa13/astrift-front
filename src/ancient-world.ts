@@ -913,7 +913,7 @@ const key=String(data.key||'meal:grilled'),food=Object.hasOwn(LEISURE_FOODS,key)
  private balanceWorld(w:{map?:string;monsters:Monster[]}){
   const policy=this.combatPolicy(w.map),official=!communityId(w.map)&&!isDungeonMap(w.map);
   for(const m of w.monsters){
-   const tracked=m as Monster&{balanceHealthScale?:number},target=(policy.growth?monsterGrowth(m.level).health:1)*(isAncientBoss(m.kind)?5:1),prior=tracked.balanceHealthScale||1;
+   const tracked=m as Monster&{balanceHealthScale?:number},target=(policy.growth?monsterGrowth(m.level).health:1)*(isAncientBoss(m.kind)?6:1),prior=tracked.balanceHealthScale||1;
    // Official monsters use immutable species/level data, never their previously scaled maxHp.
    // Instances and authored community monsters retain their own base stats and mechanics.
    const base=official&&!m.judgment&&!m.authorityOriginalHp?this.monsterBaseHealth(m):0;
