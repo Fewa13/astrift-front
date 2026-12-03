@@ -913,7 +913,7 @@ const key=String(data.key||'meal:grilled'),food=Object.hasOwn(LEISURE_FOODS,key)
  private balanceWorld(w:{map?:string;monsters:Monster[]}){
   const policy=this.combatPolicy(w.map),official=!communityId(w.map)&&!isDungeonMap(w.map);
   for(const m of w.monsters){
-   const tracked=m as Monster&{balanceHealthScale?:number},target=(policy.growth?monsterGrowth(m.level).health:1)*(isAncientBoss(m.kind)?9:1),prior=tracked.balanceHealthScale||1;
+   const tracked=m as Monster&{balanceHealthScale?:number},target=(policy.growth?monsterGrowth(m.level).health:1)*(isAncientBoss(m.kind)?5:1),prior=tracked.balanceHealthScale||1;
    // Official monsters use immutable species/level data, never their previously scaled maxHp.
    // Instances and authored community monsters retain their own base stats and mechanics.
    const base=official&&!m.judgment&&!m.authorityOriginalHp?this.monsterBaseHealth(m):0;
@@ -1265,7 +1265,7 @@ private syncQuestHealth(a:Player,p:AncientProfile){if(a.map&&p.corrupted&&corrup
   return absorbed;
  }
  private applyMapDamage(target:Parameters<typeof applyAncientDamage>[0],amount:number,cause:Parameters<typeof applyAncientDamage>[2],now=Date.now()){const a=target as Player;if(cause.type!=='environment'&&this.communityNoCombat(a))return 0;const before=a.hp,shield=a.skillRuntime?.authority?.shield,monster=cause.type==='monster',policy=this.combatPolicy(a.map),owner=(a.name?.startsWith('@pet:')||a.name?.startsWith('@skeleton:'))?this.connections().map(ws=>this.readSocket(ws)).find(p=>p?.name===a.name.split(':').slice(1).join(':')):undefined;
- const raw=amount*(monster&&policy.growth?monsterGrowth(cause.level||1).damage:1)*(monster&&isAncientBoss(cause.kind||'')?2:1);
+ const raw=amount*(monster&&policy.growth?monsterGrowth(cause.level||1).damage:1);
  const exposedRaw=raw*potionIncomingMultiplier(a,now)*(activeSkill(a,'rage',now)?2:1),snowProtected=monster&&this.connections().some(ws=>{const p=this.readSocket(ws);return p&&p.map===a.map&&p.hp>0&&activeSkill(p,'snowVeil',now)&&Math.hypot(p.x-a.x,p.z-a.z)<=9;});if(monster)amount=raw*skillIncoming(a,now)*(snowProtected?.75:1);let shieldBlocked=0;if(!monster){const unshielded=amount;amount=absorbTimeShield(a,amount,now);shieldBlocked=unshielded-amount;}
 
 
