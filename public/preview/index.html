@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d16">
+<title>ASTRIFT // SKIN PREVIEWS</title>
+<style>
+:root{color-scheme:dark;--bg:#080d16;--panel:#0c1521;--line:#26394a;--muted:#91a8b9;--cyan:#77e5ec;--gold:#e9c778}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% -25%,#18324a 0,#0a1420 48%,var(--bg) 78%);color:#edf7fa;font:15px/1.4 Inter,"SF Pro Display",system-ui,-apple-system,"PingFang SC",sans-serif}body{display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:clamp(12px,2vw,26px);gap:14px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.eyebrow{font-size:11px;letter-spacing:.24em;color:var(--cyan);text-transform:uppercase}.top h1{font-size:clamp(20px,3vw,32px);letter-spacing:.08em;margin:3px 0 0}.open{color:#c6d9e7;text-decoration:none;border:1px solid #34495b;padding:8px 12px;font-size:12px;white-space:nowrap}.open:hover{border-color:var(--cyan);color:white}.selector{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.skin{position:relative;text-align:left;color:#eaf4f8;background:linear-gradient(135deg,#101c29,#0a111b);border:1px solid var(--line);padding:12px 15px;min-height:67px;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}.skin:hover{border-color:#69899a;transform:translateY(-1px)}.skin[aria-pressed="true"]{border-color:var(--cyan);background:linear-gradient(110deg,#15303a,#101c29 62%);box-shadow:inset 3px 0 var(--cyan)}.skin[data-key="astral"]:before,.skin[data-key="regent"]:before,.skin[data-key="dragon"]:before{content:"";position:absolute;right:12px;top:12px;width:7px;height:7px;border:1px solid var(--gold);transform:rotate(45deg)}.skin strong{display:block;font-size:15px;letter-spacing:.03em}.skin span{display:block;color:var(--muted);font-size:12px;margin-top:3px}.stage{min-height:0;border:1px solid #263a4b;background:#060a11;box-shadow:0 18px 65px #0008;position:relative}.stage iframe{border:0;width:100%;height:100%;display:block;background:#070e1a}.hint{position:absolute;right:12px;bottom:10px;z-index:2;font-size:10px;letter-spacing:.14em;color:#a9c1d0;background:#07111ccc;padding:5px 8px;pointer-events:none}@media(max-width:620px){body{gap:9px;padding:10px}.top h1{font-size:19px}.eyebrow{font-size:9px}.selector{gap:6px}.skin{padding:10px 9px;min-height:62px}.skin strong{font-size:12px}.skin span{font-size:10px}.open{padding:7px 8px;font-size:10px}}
+</style>
+</head>
+<body>
+<header class="top"><div><div class="eyebrow">ASTRIFT FRONT · CELESTIAL COLLECTION</div><h1>皮肤检视 / SKIN PREVIEW</h1></div><a class="open" id="openDirect" href="/skillpreview/astral-sovereign.html" target="_blank" rel="noopener">单独打开 ↗</a></header>
+<nav class="selector" aria-label="选择皮肤 / Choose a skin">
+<button class="skin" type="button" data-key="astral" data-title="星穹执政官 · 星空权柄" data-src="/skillpreview/astral-sovereign.html" aria-pressed="true"><strong>星穹执政官</strong><span>ASTRAL SOVEREIGN · 星空权柄</span></button>
+<button class="skin" type="button" data-key="regent" data-title="永序执政官 · 时间之主" data-src="/skillpreview/eternal-regent.html" aria-pressed="false"><strong>永序执政官</strong><span>ETERNAL REGENT · 时间之主</span></button>
+<button class="skin" type="button" data-key="dragon" data-title="苍龙御刃 · 虚空剑师" data-src="/skillpreview/azure-dragonblade.html" aria-pressed="false"><strong>苍龙御刃</strong><span>AZURE DRAGONBLADE · 虚空剑师</span></button>
+</nav>
+<main class="stage"><iframe id="skinFrame" src="/skillpreview/astral-sovereign.html" title="星穹执政官皮肤预览" allow="autoplay; fullscreen" allowfullscreen></iframe><div class="hint">SELECT A SKIN TO INSPECT</div></main>
+<script>
+const frame=document.getElementById('skinFrame'),open=document.getElementById('openDirect'),buttons=[...document.querySelectorAll('.skin')];
+for(const button of buttons)button.addEventListener('click',()=>{buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));frame.src=button.dataset.src;frame.title=button.dataset.title+'皮肤预览';open.href=button.dataset.src;open.setAttribute('aria-label','单独打开 '+button.dataset.title+' 预览')});
+</script>
+</body>
+</html>
