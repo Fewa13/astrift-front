@@ -16,7 +16,7 @@ function cape({short=false}={}){
    const width=short?.29+.04*v:.20+.06*v;
    const length=short?.32+.055*Math.sin(u*Math.PI):panel===1?1.40:1.15;
    const scallop=Math.pow(v,8)*(short?.025*Math.cos(u*Math.PI*10):.04*Math.cos(local*Math.PI*2));
-   vertices.push(.26+(u-.5)*width*2,1.49-v*length+scallop,(short?.41:.25)+v*(short?.05:.18)+Math.sin(u*Math.PI)*.09+Math.cos(u*Math.PI*6)*.012);
+   vertices.push(.26+(u-.5)*width*2,1.49-v*length+scallop,(short?.24:.14)+v*(short?.03:.11)+Math.sin(u*Math.PI)*.07+Math.cos(u*Math.PI*6)*.012);
    uv.push(u,1-v);
   }
   for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){const a=offset+j*(columns+1)+i,b=a+columns+1;idx.push(a,a+1,b,a+1,b+1,b);}
@@ -114,7 +114,7 @@ export function createCelestialSkin(){
   const scrollCurve=new T.CatmullRomCurve3(Array.from({length:16},(_,i)=>new T.Vector3(.045+Math.sin(i*.6)*.055,-.30-i*.068,.055))),scroll=new T.TubeGeometry(scrollCurve,40,.006,4,false);shapes.push(scroll);add(parent,scroll,gold,0,0,0);poly(parent,[[-.04,-.03],[-.05,.04],[-.02,.07],[0,.035],[.035,.065],[.05,.03],[.025,-.04]],gold,.045,-.30,.065,.7);add(parent,gem,cyan,.045,-.30,.085,.025,.035,.015,0,0,0,glow);
  }
  const inner=new T.Group(),tilted=new T.Group();halo.add(inner,tilted);
- const backSword=new T.Group();backSword.name='azure-back-dao';backSword.position.set(-.33,1.69,.37);backSword.rotation.z=.35;body.add(backSword);dragonDao(backSword);
+ const backSword=new T.Group();backSword.name='azure-back-dao';backSword.position.set(-.33,1.69,.56);backSword.rotation.z=.35;body.add(backSword);dragonDao(backSword);
  const sword=new T.Group();sword.name='azure-inspection-dao';body.add(sword);dragonDao(sword);
  // One continuous articulated dragon, with a sinuous body, dorsal spines, antlers,
  // whiskers and four claws; no downloaded model or per-frame geometry allocation.
@@ -149,8 +149,8 @@ export function createCelestialSkin(){
   const smooth=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
   const reach=active?smooth(0,.75,inspect):0,draw=active?smooth(.75,1.65,inspect):0,returning=active?smooth(5.6,6.7,inspect):0,settle=active?smooth(6.7,7.4,inspect):0;
   body.rotation.y=active?(-.18*reach+.34*draw)*(1-settle):0;
-  for(const arm of root.userData.arms)arm.rotation.z=0;
-  if(active){const right=root.userData.arms[0];right.rotation.x=(-2.3*reach+3.55*draw-3.55*returning)*(1-settle);right.rotation.z=(-.10*reach+.48*draw-.48*returning)*(1-settle);root.userData.arms[1].rotation.x=.22*draw*(1-returning);}
+  for(const arm of root.userData.arms){arm.rotation.z=0;arm.position.z=0;}
+  if(active){const right=root.userData.arms[0];right.position.z=.17*reach*(1-draw+returning)*(1-settle);right.rotation.x=(-2.3*reach+3.55*draw-3.55*returning)*(1-settle);right.rotation.z=(-.10*reach+.48*draw-.48*returning)*(1-settle);root.userData.arms[1].rotation.x=.22*draw*(1-returning);}
   sword.visible=active&&inspect>.73&&inspect<6.75;backSword.visible=!sword.visible;
   body.updateMatrixWorld(true);sword.position.copy(body.worldToLocal(root.userData.arms[0].localToWorld(gripPoint.clone())));
   sword.rotation.set(0,-.10*draw*(1-returning),.35-1.40*draw*(1-returning));sword.scale.setScalar(1);

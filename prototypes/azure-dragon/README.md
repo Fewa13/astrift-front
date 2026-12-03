@@ -13,3 +13,5 @@ Build: `node scripts/build-celestial-prototype.mjs --dragon`. Add `--stage` to r
 Check: `node scripts/azure-dragon-preview-browser-check.mjs`. Desktop/mobile WebGL, animation, dragon/held/back weapon lifecycle, cancellation, auto-completion, bilingual controls, effect levels and repeated disposal. Standalone-showcase checks are not a multiplayer performance certification.
 
 Preview: https://play.astrift.com/skillpreview/azure-dragonblade
+
+Back dao and cloak use separated depth layers, including the cape shader flutter envelope. The drawing arm reaches back to the revised mount and resets its position when inspection ends or is cancelled.
