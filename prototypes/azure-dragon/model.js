@@ -117,22 +117,38 @@ export function createCelestialSkin(){
   const blade=[[-.095,-.12],[-.11,-1.26],[-.07,-1.51],[.09,-1.74],[.28,-1.52],[.31,-1.21],[.24,-.73],[.18,-.12]];
   poly(parent,blade,ivory,0,0,0);poly(parent,blade,0x224e85,.014,0,-.035,.89);
   poly(parent,[[.11,-.20],[.16,-.69],[.24,-1.20],[.20,-1.48],[.09,-1.65],[.16,-1.44],[.17,-1.20],[.11,-.70]],cyan,0,0,-.065,1,0,glow);
-  // Flat enamel dragon engraving laid directly on the blade face.
+  // Jewel-enamel dragon relief, laid flat against the blade so its silhouette reads at a glance.
   const engraving=new T.Group();engraving.name='azure-coiling-dragon-engraving';parent.add(engraving);
-  const dragonInk=0x74c9ed;
-  const dragonLine=[[-.018,-.26],[.02,-.33],[.08,-.40],[.13,-.48],[.11,-.54],[.045,-.59],[-.015,-.64],[-.045,-.72],[-.02,-.82],[.055,-.89],[.14,-.96],[.19,-1.06],[.18,-1.16],[.115,-1.22],[.045,-1.20],[-.015,-1.14],[-.045,-1.06],[-.015,-.99],[.065,-.95],[.13,-.97],[.17,-1.03]];
-  for(let i=0;i<dragonLine.length-1;i++){
-   const [x1,y1]=dragonLine[i],[x2,y2]=dragonLine[i+1],dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
-   add(engraving,box,dragonInk,(x1+x2)/2,(y1+y2)/2,-.071,len,.009,.003,0,0,Math.atan2(dy,dx),.9,glow);
+  function ribbon(points,width,color,z,emissive=0){
+   const curve=new T.CatmullRomCurve3(points.map(([x,y])=>new T.Vector3(x,y,0))),samples=curve.getPoints(52),left=[],right=[];
+   for(let i=0;i<samples.length;i++){const before=samples[Math.max(0,i-1)],after=samples[Math.min(samples.length-1,i+1)],dx=after.x-before.x,dy=after.y-before.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;left.push([samples[i].x+nx*width/2,samples[i].y+ny*width/2]);right.push([samples[i].x-nx*width/2,samples[i].y-ny*width/2]);}
+   const sh=new T.Shape();sh.moveTo(...left[0]);for(const p of left.slice(1))sh.lineTo(...p);for(const p of right.reverse())sh.lineTo(...p);sh.closePath();const geo=new T.ShapeGeometry(sh,2);geo.computeVertexNormals();shapes.push(geo);const mat=new T.MeshStandardMaterial({color,emissive:emissive||color,emissiveIntensity:emissive?.72:.12,metalness:.68,roughness:.27,side:T.DoubleSide});materials.add(mat);const mesh=new T.Mesh(geo,mat);mesh.position.z=z;engraving.add(mesh);
   }
-  // Small angular head, horns and whiskers complete the engraving silhouette.
-  poly(engraving,[[.13,-.43],[.20,-.39],[.24,-.33],[.20,-.30],[.15,-.33],[.12,-.39],[.08,-.36],[.10,-.42]],dragonInk,0,0,-.072,1,0,glow);
-  poly(engraving,[[.19,-.35],[.26,-.30],[.23,-.38],[.28,-.35],[.23,-.42]],gold,0,0,-.073,.75,0,metal);
-  poly(engraving,[[.15,-.42],[.21,-.46],[.27,-.44],[.22,-.48]],dragonInk,0,0,-.073,.75,0,glow);
-  for(let i=0;i<5;i++)poly(engraving,[[-.025,-.69],[.025,-.72],[.008,-.78],[-.035,-.75]],i%2?gold:dragonInk,.015+Math.sin(i*1.7)*.025,-.65-i*.105,-.073,.55,0,i%2?metal:glow);
+  const spine=[[.08,-1.48],[-.045,-1.36],[-.07,-1.17],[.01,-1.02],[.17,-.89],[.22,-.75],[.15,-.63],[.02,-.56],[-.01,-.49],[.07,-.43],[.17,-.42]];
+  ribbon(spine,.075,0xd4aa55,-.145);ribbon(spine,.043,0x2383c0,-.153,0x1478bd);
+  // Clearly readable horned head, jaw and whiskers.
+  poly(engraving,[[.10,-.47],[.18,-.49],[.245,-.445],[.285,-.405],[.247,-.378],[.188,-.39],[.148,-.355],[.113,-.382],[.084,-.37],[.108,-.42]],0xe2b75d,0,0,-.16,.9,0,metal);
+  poly(engraving,[[.105,-.40],[.12,-.34],[.16,-.30],[.152,-.39],[.198,-.335],[.181,-.415]],0xe2b75d,0,0,-.162,.8,0,metal);
+  poly(engraving,[[.13,-.455],[.22,-.463],[.268,-.425],[.225,-.437],[.185,-.423]],0x70dfff,0,0,-.164,.8,0,glow);
+  add(engraving,gem,0xffedb2,.206,-.414,-.177,.015,.009,.006,0,0,0,glow);
+  // Broad turquoise dragon head with a sharp muzzle, a luminous eye and swept crown antlers.
+  poly(engraving,[[.115,-.47],[.17,-.505],[.235,-.475],[.30,-.435],[.34,-.405],[.29,-.38],[.23,-.39],[.195,-.355],[.145,-.37],[.11,-.415]],0x48acd8,0,0,-.168,.92,0,glow);
+  poly(engraving,[[.20,-.385],[.225,-.32],[.275,-.275],[.263,-.375],[.315,-.325],[.295,-.415]],0xe6bd69,0,0,-.173,.88,0,metal);
+  poly(engraving,[[.148,-.405],[.166,-.35],[.205,-.31],[.194,-.397],[.24,-.34],[.225,-.425]],0xc9a45f,0,0,-.175,.8,0,metal);
+  add(engraving,gem,0xffeaa0,.259,-.413,-.19,.022,.014,.008,0,0,0,glow);
+  poly(engraving,[[.285,-.435],[.355,-.411],[.29,-.397]],0xf0d39b,0,0,-.177,.82,0,glow);
+  ribbon([[.16,-.45],[.08,-.40],[.015,-.385],[-.045,-.405]],.014,0xedd18f,-.178,.45);
+  ribbon([[.17,-.46],[.115,-.50],[.055,-.515],[.005,-.50]],.011,0x8edcf5,-.179,.6);
+  // Four swept legs with bright hooked claws make the long body unmistakably draconic.
+  for(const [x,y,dir] of [[.08,-.73,-1],[.16,-.86,1],[-.015,-1.08,-1],[.01,-1.22,1]]){
+   poly(engraving,[[0,.025],[dir*.07,-.018],[dir*.12,-.09],[dir*.095,-.12],[dir*.05,-.075],[dir*.025,-.055]],0xd5ae60,x,y,-.158,.8,dir*.16,metal);
+   for(let c=0;c<3;c++)poly(engraving,[[0,.012],[.022,-.005],[.03,-.034],[.014,-.028]],0xeaf7ff,x+dir*(.085+c*.014),y-.09,-.166,.7,dir*.16,glow);
+  }
+  // Gold-backed raised scale diamonds travel the length of the spine.
+  for(let i=0;i<13;i++){const p=.06+i/12*.85,q=p*(spine.length-1),j=Math.min(spine.length-2,Math.floor(q)),f=q-j,x=spine[j][0]*(1-f)+spine[j+1][0]*f,y=spine[j][1]*(1-f)+spine[j+1][1]*f;poly(engraving,[[-.018,.03],[.018,.03],[.027,0],[0,-.038],[-.027,0]],i%3?0x8fdcf5:0xf0d18a,x,y,-.183,.72,Math.atan2(spine[j+1][1]-spine[j][1],spine[j+1][0]-spine[j][0]),i%3?glow:metal);if(i%2===0)add(engraving,gem,0xc8f6ff,x+.018,y+.012,-.198,.011,.011,.007,0,0,0,glow);}
  }
  const inner=new T.Group(),tilted=new T.Group();halo.add(inner,tilted);
- const backSword=new T.Group();backSword.name='azure-back-dao';backSword.position.set(-.33,1.69,.56);backSword.rotation.z=.35;body.add(backSword);dragonDao(backSword);
+ const backSword=new T.Group();backSword.name='azure-back-dao';backSword.position.set(-.33,1.69,.56);backSword.rotation.set(0,Math.PI,-.35);body.add(backSword);dragonDao(backSword);
  const sword=new T.Group();sword.name='azure-inspection-dao';body.add(sword);dragonDao(sword);
  for(const y of[.98,1.015])add(body,box,ivory,0,y,-.225,.40,.014,.018);add(body,gem,gold,.02,1.0,-.25,.09,.09,.03);add(body,gem,cyan,.02,1.0,-.27,.04,.055,.018,0,0,0,glow);
  const gripPoint=new T.Vector3(0,-.45,-.075);
