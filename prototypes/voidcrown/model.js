@@ -8,15 +8,15 @@ function plate(points,depth=.04){const s=new T.Shape();s.moveTo(...points[0]);fo
 function star(radius=.12,points=8){const p=[];for(let i=0;i<points*2;i++){const a=i*Math.PI/points,r=i%2?radius*.34:radius;p.push([Math.sin(a)*r,Math.cos(a)*r]);}return plate(p,.025);}
 function cape({short=false}={}){
  const vertices=[],uv=[],idx=[],columns=12,rows=26;
- for(let panel=0;panel<3;panel++){
+ for(let panel=0;panel<2;panel++){
   const offset=vertices.length/3;
   for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
    const v=j/rows,local=i/columns,gap=short?0:Math.max(0,(v-.35)/.65)*.022;
-   const u=(panel+local)/3+(panel===0?-gap*local:panel===2?gap*(1-local):gap*(local*2-1));
-   const width=short?.47+.12*v:.38+.20*v;
-   const length=short?.40+.065*Math.sin(u*Math.PI):panel===1?1.18:1.05;
+   const u=(panel+local)/2+(panel===0?-gap*local:panel===2?gap*(1-local):gap*(local*2-1));
+   const width=short?.24+.025*v:.115-.025*v;
+   const length=short?.32+.055*Math.sin(u*Math.PI):panel===1?1.40:1.15;
    const scallop=Math.pow(v,8)*(short?.025*Math.cos(u*Math.PI*10):.04*Math.cos(local*Math.PI*2));
-   vertices.push((u-.5)*width*2,1.49-v*length+scallop,(short?.41:.25)+v*(short?.05:.18)+Math.sin(u*Math.PI)*.09+Math.cos(u*Math.PI*6)*.012);
+   vertices.push(.26+(u-.5)*width*2,1.49-v*length+scallop,(short?.41:.25)+v*(short?.05:.18)+Math.sin(u*Math.PI)*.09+Math.cos(u*Math.PI*6)*.012);
    uv.push(u,1-v);
   }
   for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){const a=offset+j*(columns+1)+i,b=a+columns+1;idx.push(a,a+1,b,a+1,b+1,b);}
@@ -59,51 +59,61 @@ export function createCelestialSkin(){
  const box=new T.BoxGeometry(1,1,1),gem=new T.OctahedronGeometry(.5),spark=star(.5);shapes.push(box,gem,spark);
  function add(parent,geo,tint,x,y,z,w=1,h=1,d=1,rx=0,ry=0,rz=0,mat=metal){matrix.position.set(x,y,z);matrix.scale.set(w,h,d);matrix.rotation.set(rx,ry,rz);matrix.updateMatrix();if(!batches.has(parent))batches.set(parent,new Map());const list=batches.get(parent);if(!list.has(mat))list.set(mat,[]);list.get(mat).push({geo,matrix:matrix.matrix.clone(),tint});}
  function poly(parent,points,color,x,y,z,scale=1,rz=0,mat=metal){const geo=plate(points);shapes.push(geo);add(parent,geo,color,x,y,z,scale,scale,scale,0,0,rz,mat);}
- const breast=[[-.24,.19],[-.12,.25],[0,.20],[.12,.25],[.24,.19],[.19,-.12],[0,-.26],[-.19,-.12]];
- poly(body,breast,0x263f5c,0,1.25,-.195);poly(body,breast,gold,0,1.255,-.22,.91);poly(body,breast,ivory,0,1.26,-.245,.82);
- for(const side of[-1,1]){poly(body,[[-.12,.12],[.13,.09],[.09,-.14],[-.06,-.19]],0x27405a,side*.16,1.12,-.27,.75,side*.18);add(body,box,gold,side*.13,1.37,-.28,.018,.22,.014,0,0,side*-.54);}
- const core=new T.Group();core.position.set(0,1.28,-.31);core.name='voidcrown-rift-core';body.add(core);
- poly(core,[[-.13,.14],[0,.23],[.13,.14],[.08,-.13],[0,-.24],[-.08,-.13]],gold,0,0,0);
- poly(core,[[-.06,.11],[0,.18],[.025,.025],[-.005,-.04],[.04,-.11],[0,-.18],[-.025,-.01]],cyan,0,0,-.03,1,0,glow);
- for(let row=0;row<3;row++)for(const side of[-1,1])poly(body,[[-.13,.05],[.13,.05],[.11,-.03],[-.08,-.09]],row===1?gold:ivory,side*.12,1.01-row*.062,-.19,.82,side*.08);
+ // Lightweight asymmetric sword robes, with no breastplate, armored skirt or large core.
+ poly(body,[[-.21,.22],[.17,.18],[.15,-.16],[.03,-.25],[-.18,-.19]],0x514563,0,1.25,-.18,1,0,shadow);
+ poly(body,[[-.19,.20],[-.10,.22],[.16,-.17],[.10,-.23]],0xaea5c8,0,1.25,-.205,.85,0,shadow);
+ poly(body,[[-.12,.17],[-.09,.19],[.15,-.18],[.12,-.21]],gold,0,1.25,-.225);
+ for(let i=0;i<3;i++)add(body,box,navy,0,.99-i*.034,-.20,.42,.025,.045);
+ const core=new T.Group();core.position.set(-.17,1.04,-.235);core.name='voidcrown-rift-seal';body.add(core);add(core,gem,cyan,0,0,0,.04,.075,.035,0,0,0,glow);
  for(const[i,side]of[-1,1].entries()){
   const arm=root.userData.arms[i],knee=root.userData.knees[i],leg=root.userData.legs[i];
-  for(let layer=0;layer<3;layer++){poly(arm,[[-.12,.10],[.10,.11],[.19,-.03],[.07,-.11],[-.13,-.06]],layer===1?gold:ivory,side*.035,.03-layer*.065,-.015,1-layer*.12,side*-.12);}
-  poly(arm,[[-.10,.12],[.09,.11],[.085,-.10],[0,-.18],[-.09,-.10]],ivory,0,-.28,-.101);poly(arm,[[-.075,.06],[.07,.06],[.075,-.045],[.025,-.075],[-.06,-.06]],0x7891a4,0,-.43,-.075,.86);add(arm,box,gold,0,-.25,-.13,.14,.022,.014);add(arm,spark,cyan,0,-.285,-.145,.105,.105,.1,0,0,0,glow);
-  poly(knee,[[-.10,.09],[.10,.09],[.12,-.05],[0,-.14],[-.12,-.05]],ivory,0,-.02,-.11);for(let j=0;j<3;j++){add(knee,box,j===1?gold:0x7e9eb7,0,-.11-j*.075,-.115,.16-j*.012,.038,.035);}add(knee,box,cyan,0,-.24,-.14,.026,.17,.012,0,0,0,glow);
-  poly(leg,[[-.12,.15],[.12,.15],[.10,-.15],[0,-.22],[-.09,-.14]],navy,side*.025,-.15,-.12,.91);add(leg,box,gold,side*.08,-.14,-.153,.014,.24,.016);
-  // Long split tassets are attached to the hips, not the swinging knees.
-  poly(body,[[-.12,.15],[.12,.15],[.17,-.40],[0,-.56],[-.14,-.37]],0x19334d,side*.24,.82,.045,1,side*.12);poly(body,[[-.12,.15],[.12,.15],[.17,-.40],[0,-.56],[-.14,-.37]],gold,side*.24,.82,.019,.92,side*.12);poly(body,[[-.12,.15],[.12,.15],[.17,-.40],[0,-.56],[-.14,-.37]],navy,side*.24,.82,-.005,.85,side*.12);
+  if(i===1)poly(arm,[[-.11,.075],[.09,.07],[.145,-.025],[.05,-.07],[-.10,-.035]],0x79748d,0,.025,-.02,.85,side*-.12);
+  for(let j=0;j<3;j++)add(arm,box,i?navy:0x5e526e,0,-.23-j*.055,-.105,.16,.025,.02);
+  poly(arm,[[-.065,.07],[.055,.05],[.045,-.11],[0,-.15],[-.05,-.08]],0x6a617d,0,-.28,-.115,.78);add(arm,box,cyan,0,-.28,-.137,.009,.12,.01,0,0,0,glow);
+  add(knee,box,navy,0,-.045,-.115,.17,.075,.025);add(knee,box,gold,side*.055,-.23,-.12,.012,.19,.012);
+  // Cloth coat tails remain close to the legs and split for movement.
+  poly(body,[[-.105,.10],[.10,.10],[.08,-.35],[0,-.46],[-.08,-.34]],0x211c32,side*.15,.78,-.075,.88,side*.07);
+  poly(body,[[-.005,.06],[.005,.06],[.005,-.32],[-.005,-.35]],gold,side*.15,.78,-.098,.88,side*.07);
  }
- // A distinct blade-faced helm: broken crown, single diagonal visor, tapered jaw.
- const helm=new T.Group();helm.name='voidcrown-blade-mask';body.add(helm);
- const shell=new T.BoxGeometry(.31,.31,.27);shapes.push(shell);add(helm,shell,navy,0,1.82,.025);
- const mask=[[-.18,.11],[-.10,.23],[.035,.20],[.17,.10],[.13,-.10],[0,-.25],[-.13,-.12]];
- poly(helm,mask,gold,0,1.81,-.14);poly(helm,mask,0x303446,0,1.81,-.17,.92);
- poly(helm,[[-.17,.055],[.14,.105],[.16,.055],[-.15,-.005]],0x080912,0,1.83,-.20);
- poly(helm,[[-.14,.025],[.12,.068],[.13,.048],[-.13,.006]],cyan,0,1.83,-.228,1,0,glow);
- for(const side of[-1,1])poly(helm,[[-.07,.025],[.06,.07],[.08,-.055],[0,-.17],[-.04,-.09]].map(([x,y])=>[x*side,y]),0x4c5265,side*.08,1.75,-.20);
- poly(helm,[[-.022,.12],[.018,.09],[.035,-.06],[0,-.18],[-.025,-.08]],gold,0,1.76,-.24);
- for(let i=0;i<3;i++)poly(helm,[[-.035,-.03],[-.02,.11+i*.03],[.025,.15+i*.03],[.045,-.03]],i===1?gold:ivory,(i-1)*.09,2.01,.005,1,(i-1)*-.24);
+ poly(body,[[-.12,.13],[.15,.16],[.21,-.03],[.13,-.24],[-.04,-.16]],0x867997,.25,1.40,-.14,.85,-.15,shadow);
+ // Open head, swept hair and a thin one-eye porcelain shard: no steel helmet.
+ const helm=new T.Group();helm.name='voidcrown-shard-halfmask';body.add(helm);
+ const face=new T.SphereGeometry(.5,12,10),hair=new T.SphereGeometry(.5,10,6,0,Math.PI*2,0,Math.PI*.52);shapes.push(face,hair);
+ add(helm,face,0xc5aa9e,0,1.77,.012,.275,.36,.25,0,0,0,shadow);add(helm,hair,0x373047,0,1.855,.025,.30,.235,.285,0,0,-.12,shadow);
+ poly(helm,[[-.12,.025],[-.075,.075],[.045,.07],[.115,.01],[.045,-.018],[-.005,-.05],[-.08,-.065]],0x393044,-.025,1.895,-.10,.90,-.12,shadow);
+ // Flat matte facial marks keep eyelids fine at this stylized scale.
+ const inkMaterial=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});materials.add(inkMaterial);
+ function ink(points,tint,x,y,z){const shape=new T.Shape();shape.moveTo(...points[0]);for(const q of points.slice(1))shape.lineTo(...q);shape.closePath();const g=new T.ShapeGeometry(shape);shapes.push(g);add(helm,g,tint,x,y,z,1,1,1,0,0,0,inkMaterial);}
+ for(const side of[-1,1]){
+  const eye=[[-.025,0],[-.011,.009],[.009,.008],[.025,0],[.010,-.006],[-.010,-.006]].map(([x,y])=>[x*side,y]);
+  ink(eye,0xc1b8b2,side*.059,1.813,-.138);
+  const iris=[];for(let n=0;n<12;n++){const a=n*Math.PI/6;iris.push([Math.cos(a)*.0065,Math.sin(a)*.008]);}ink(iris,0x62536c,side*.059,1.813,-.14);
+  ink([[-.0025,-.005],[.0025,-.005],[.0025,.005],[-.0025,.005]],0x29232f,side*.059,1.813,-.142);
+  ink([[-.026,0],[-.012,.010],[.010,.009],[.026,-.001],[.010,.006],[-.012,.007]].map(([x,y])=>[x*side,y]),0x41313d,side*.059,1.813,-.144);
+  ink([[-.026,0],[.023,.004],[.023,.007],[-.022,.004]].map(([x,y])=>[x*side,y]),0x4b3947,side*.060,1.848,-.12);
+ }
+ add(helm,gem,0xb79a8d,0,1.762,-.115,.016,.035,.017,0,0,0,shadow);
+ ink([[-.019,0],[0,-.002],[.019,.001],[.012,-.001],[-.011,-.003]],0x936b6b,0,1.708,-.111);
+ add(helm,box,0xc5aa9e,0,1.565,.015,.11,.10,.10,0,0,0,shadow);
+ const maskShape=new T.Shape();maskShape.moveTo(-.015,.13);for(const q of[[.07,.19],[.145,.10],[.15,-.025],[.09,-.105],[.045,-.04],[-.015,.02]])maskShape.lineTo(...q);maskShape.closePath();const eyeHole=new T.Path();eyeHole.absellipse(.061,.023,.031,.015,0,Math.PI*2,true);maskShape.holes.push(eyeHole);
+ const mask=new T.ExtrudeGeometry(maskShape,{depth:.012,steps:1,bevelEnabled:true,bevelSize:.002,bevelThickness:.002,bevelSegments:1});shapes.push(mask);add(helm,mask,0xc8c2dc,0,1.79,-.145);
+ poly(helm,[[.10,.13],[.07,.07],[.09,.025],[.065,-.035],[.071,.025],[.05,.07]],cyan,0,1.79,-.153,1,0,glow);
+ for(let i=0;i<2;i++)poly(helm,[[-.018,-.055],[.018,.07],[.035,.12],[.025,-.035]],gold,.155+i*.035,1.94+i*.06,.02,.7,-.3);
  // Soft additive halos supplement geometry without a screen-wide post-processing pass.
  const glowData=new Uint8Array(64*64*4);for(let y=0;y<64;y++)for(let x=0;x<64;x++){const i=(y*64+x)*4,r=Math.hypot((x-31.5)/31.5,(y-31.5)/31.5);glowData[i]=glowData[i+1]=glowData[i+2]=255;glowData[i+3]=Math.round(Math.exp(-r*r*7)*Math.max(0,1-r)*255);}const glowTex=new T.DataTexture(glowData,64,64,T.RGBAFormat);glowTex.needsUpdate=true;glowTex.magFilter=T.LinearFilter;glowTex.minFilter=T.LinearFilter;textures.add(glowTex);
  const glowMat=new T.SpriteMaterial({map:glowTex,color:cyan,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.7,toneMapped:false});materials.add(glowMat);const coreGlow=new T.Sprite(glowMat);coreGlow.position.set(0,0,-.11);coreGlow.scale.set(.72,.72,1);core.add(coreGlow);
  const auraMat=new T.SpriteMaterial({map:glowTex,color:0x983dff,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.15,toneMapped:false});materials.add(auraMat);const aura=new T.Sprite(auraMat);aura.position.set(0,1.48,.56);aura.scale.set(3.2,3.8,1);body.add(aura);
  const mantle=cape();mantle.name='celestial-starwoven-mantle';body.add(mantle);owned.add(mantle.geometry);materials.add(mantle.material);
  const shortMantle=cape({short:true});shortMantle.name='celestial-shoulder-mantle';body.add(shortMantle);owned.add(shortMantle.geometry);materials.add(shortMantle.material);
- const backSeal=new T.Group();backSeal.position.set(0,1.13,.59);backSeal.name='celestial-mantle-seal';body.add(backSeal);add(backSeal,spark,gold,0,0,0,.40,.40,.7);add(backSeal,spark,navy,0,0,.025,.29,.29,.8);add(backSeal,spark,cyan,0,0,.05,.13,.13,.5,0,0,0,glow);
- for(const side of[-1,1]){const curve=new T.CatmullRomCurve3([new T.Vector3(side*.35,1.47,.51),new T.Vector3(side*.24,1.37,.56),new T.Vector3(0,1.32,.57)]);const chain=new T.TubeGeometry(curve,18,.006,4,false);shapes.push(chain);add(body,chain,gold,0,0,0);}
  const halo=new T.Group();halo.position.set(0,1.83,.39);halo.name='celestial-armillary';body.add(halo);
  function ring(parent,radius,width,color,arc=Math.PI*2,rx=0,ry=0,rz=0,mat=metal){const g=new T.TorusGeometry(radius,width,5,72,arc);shapes.push(g);add(parent,g,color,0,0,0,1,1,1,rx,ry,rz,mat);}
  // Six broken blades frame an open rift instead of another circular halo.
  const inner=new T.Group(),tilted=new T.Group();halo.add(inner,tilted);
  for(const side of[-1,1])for(let i=0;i<3;i++){
-  const shard=new T.Group();shard.position.set(side*(.52+i*.27),1.43+i*.13,.40+i*.055);shard.rotation.z=side*(-.20-i*.31);shard.name='celestial-floating-plate';body.add(shard);moving.push({node:shard,type:'plate',side,index:i,base:shard.position.clone(),angle:shard.rotation.z});
+  const shard=new T.Group();shard.position.set(side*(.40+i*.14),.87+i*.21,.48+i*.08);shard.rotation.z=side*(.12+i*.11);shard.name='celestial-floating-plate';body.add(shard);moving.push({node:shard,type:'plate',side,index:i,base:shard.position.clone(),angle:shard.rotation.z});
   const blade=[[-.11,-.31],[-.13,.11],[-.045,.12],[-.075,.26],[.02,.60],[.15,.23],[.10,-.12],[.015,-.40]];
-  poly(shard,blade,gold,0,0,0);poly(shard,blade,0x252a3c,0,0,-.035,.86);poly(shard,[[-.015,-.23],[.005,.12],[-.025,.18],[.025,.42],[.04,.12],[.018,-.26]],cyan,0,0,-.07,1,0,glow);
+  shard.scale.setScalar(.76);poly(shard,blade,gold,0,0,0);poly(shard,blade,0x252a3c,0,0,-.035,.86);poly(shard,[[-.015,-.23],[.005,.12],[-.025,.18],[.025,.42],[.04,.12],[.018,-.26]],cyan,0,0,-.07,1,0,glow);
  }
- const crest=[[-.035,-.33],[.02,-.08],[-.04,.06],[.045,.48],[.12,.15],[.045,-.08],[.07,-.20],[0,-.49]];
- poly(halo,crest,cyan,0,.10,0,1,0,glow);poly(halo,crest,0x242033,.07,.10,-.025,1.2);
  // Sword and sheath are cosmetic props, never combat entities.
  const sheath=new T.Group();sheath.position.set(.29,.80,.04);sheath.rotation.z=-.38;body.add(sheath);poly(sheath,[[-.065,.14],[.065,.14],[.05,-.66],[0,-.78],[-.05,-.66]],0x101321,0,0,0);add(sheath,box,gold,0,.10,-.04,.16,.055,.09);
  const sword=new T.Group();sword.name='voidcrown-inspection-sword';root.userData.arms[0].add(sword);sword.position.set(0,-.45,-.08);sword.rotation.z=Math.PI;
