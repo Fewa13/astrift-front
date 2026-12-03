@@ -15,3 +15,5 @@ Check: `node scripts/azure-dragon-preview-browser-check.mjs`. Desktop/mobile Web
 Preview: https://play.astrift.com/skillpreview/azure-dragonblade
 
 Back dao and cloak use separated depth layers, including the cape shader flutter envelope. The drawing arm reaches back to the revised mount and resets its position when inspection ends or is cancelled.
+
+Inspection presents the dao inward across the chest, with the blade face tilted up, a supporting hand and an independently pivoted head looking down toward it. The head uses cloned base geometry; ordinary character models are unaffected.

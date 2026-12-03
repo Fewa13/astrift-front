@@ -57,6 +57,13 @@ function particles(count=192){const g=new T.BufferGeometry(),p=[],seed=[];for(le
 export function createCelestialSkin(){
  const root=createAncientSkinModel('wanderer'),body=root.userData.body,owned=new Set(),materials=new Set(),textures=new Set(),batches=new Map(),shapes=[],moving=[];
  const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t).getHex(),basePalette=new Map([[0x615547,navy],[0xc4a479,gold],[0x45484a,0x152b41],[mix(0x45484a,0x5b3828,.35),0x26384e],[mix(0xc4a479,0x615547,.6),0x8da7be],[mix(0xc4a479,0x4c5960,.65),0x9bb7c8],[mix(0x615547,0xc8c1ac,.13),0x263c59]]);root.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();o.geometry=geo;owned.add(geo);const c=geo.attributes.color;for(let i=0;i<c.count;i++){const current=new T.Color(c.getX(i),c.getY(i),c.getZ(i));for(const[from,to]of basePalette){if(Math.abs(current.r-new T.Color(from).r)+Math.abs(current.g-new T.Color(from).g)+Math.abs(current.b-new T.Color(from).b)<.00001){const n=new T.Color(to);c.setXYZ(i,n.r,n.g,n.b);break;}}}c.needsUpdate=true;});
+ // Separate the cloned head into its own pivot so the character can actually look at the dao.
+ const headRig=new T.Group();headRig.name='azure-inspection-head';headRig.position.y=1.56;
+ for(const mesh of [...body.children].filter(n=>n.isMesh&&n.geometry.index)){
+  const g=mesh.geometry,pos=g.attributes.position,headIndices=[],bodyIndices=[];
+  for(let i=0;i<g.index.count;i+=3){const tri=[g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2)];(tri.every(n=>pos.getY(n)>1.56)?headIndices:bodyIndices).push(...tri);}
+  if(headIndices.length){const h=g.clone();h.setIndex(headIndices);h.translate(0,-1.56,0);h.computeBoundingSphere();owned.add(h);headRig.add(new T.Mesh(h,mesh.material));g.setIndex(bodyIndices);g.computeBoundingSphere();}
+ }body.add(headRig);
  const metal=new T.MeshStandardMaterial({vertexColors:true,metalness:.72,roughness:.30}),glow=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),shadow=new T.MeshStandardMaterial({vertexColors:true,metalness:.45,roughness:.48});materials.add(metal);materials.add(glow);materials.add(shadow);const matrix=new T.Object3D();
  const box=new T.BoxGeometry(1,1,1),gem=new T.OctahedronGeometry(.5),spark=star(.5);shapes.push(box,gem,spark);
  function add(parent,geo,tint,x,y,z,w=1,h=1,d=1,rx=0,ry=0,rz=0,mat=metal){matrix.position.set(x,y,z);matrix.scale.set(w,h,d);matrix.rotation.set(rx,ry,rz);matrix.updateMatrix();if(!batches.has(parent))batches.set(parent,new Map());const list=batches.get(parent);if(!list.has(mat))list.set(mat,[]);list.get(mat).push({geo,matrix:matrix.matrix.clone(),tint});}
@@ -80,7 +87,7 @@ export function createCelestialSkin(){
  poly(body,[[-.12,.13],[.15,.16],[.21,-.03],[.13,-.24],[-.04,-.16]],0x4476a7,.25,1.40,-.14,.85,-.15,shadow);
  // Keep the game's established sculpted head, hair, eyes, brows, nose and mouth.
  // The inherited base geometry is cloned above, so ordinary skins remain untouched.
- const helm=new T.Group();helm.name='voidcrown-shard-halfmask';body.add(helm);
+ const helm=new T.Group();helm.name='azure-dragon-brow';helm.position.y=-1.56;headRig.add(helm);
  const facialMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.86});materials.add(facialMaterial);
  for(const x of[-.069,.069])add(helm,box,0xe4dbc5,x-.006,1.792,-.180,.005,.005,.002,0,0,0,facialMaterial);
  // Subtle lower lip supports the existing clearly defined mouth line.
@@ -150,10 +157,10 @@ export function createCelestialSkin(){
   const reach=active?smooth(0,.75,inspect):0,draw=active?smooth(.75,1.65,inspect):0,returning=active?smooth(5.6,6.7,inspect):0,settle=active?smooth(6.7,7.4,inspect):0;
   body.rotation.y=active?(-.18*reach+.34*draw)*(1-settle):0;
   for(const arm of root.userData.arms){arm.rotation.z=0;arm.position.z=0;}
-  if(active){const right=root.userData.arms[0];right.position.z=.17*reach*(1-draw+returning)*(1-settle);right.rotation.x=(-2.3*reach+3.55*draw-3.55*returning)*(1-settle);right.rotation.z=(-.10*reach+.48*draw-.48*returning)*(1-settle);root.userData.arms[1].rotation.x=.22*draw*(1-returning);}
+  if(active){const right=root.userData.arms[0];right.position.z=.17*reach*(1-draw+returning)*(1-settle);right.rotation.x=(-2.3*reach+3.85*draw-3.85*returning)*(1-settle);right.rotation.z=(-.10*reach-.05*draw+.05*returning)*(1-settle);root.userData.arms[1].rotation.x=1.16*draw*(1-returning);root.userData.arms[1].position.z=-.07*draw*(1-returning);}
   sword.visible=active&&inspect>.73&&inspect<6.75;backSword.visible=!sword.visible;
   body.updateMatrixWorld(true);sword.position.copy(body.worldToLocal(root.userData.arms[0].localToWorld(gripPoint.clone())));
-  sword.rotation.set(0,-.10*draw*(1-returning),.35-1.40*draw*(1-returning));sword.scale.setScalar(1);
+  const viewing=draw*(1-returning);headRig.rotation.set(-.24*viewing,-.25*viewing,0);sword.rotation.set(.45*viewing,.10*viewing,.35+1.0*viewing);sword.scale.setScalar(1);
   const flight=active?smooth(1.8,2.8,inspect)*(1-smooth(5.0,5.8,inspect)):0;dragon.visible=active&&inspect>1.5&&inspect<6.0&&effects!=='off';
   if(dragon.visible)animateDragon(t,flight);
   inner.rotation.x=0;tilted.rotation.x=0;halo.rotation.z=Math.sin(t*.18)*.025;
