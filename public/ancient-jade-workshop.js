@@ -288,7 +288,7 @@ function applyVolumeAssay(a, assay, measurements) {
   a.cut.assay = { ...assay, retention, kerf: 0.97 };
 }
 
-// node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
+// ../../../astrift-front/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
 import {
   BufferAttribute,
   BufferGeometry,

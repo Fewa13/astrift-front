@@ -199,7 +199,7 @@ function jadeBlankPoint(b, r, t, angle) {
   return b.point.map((x, i) => x + b.u[i] * r * Math.cos(angle) + b.v[i] * r * Math.sin(angle) - b.normal[i] * t);
 }
 
-// node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
+// ../../../astrift-front/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
 import {
   BufferAttribute,
   BufferGeometry,
