@@ -165,11 +165,15 @@ export function createCelestialSkin(){
   const smooth=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
   const reach=active?smooth(0,.75,inspect):0,draw=active?smooth(.75,1.65,inspect):0,returning=active?smooth(5.6,6.7,inspect):0,settle=active?smooth(6.7,7.4,inspect):0;
   body.rotation.y=active?(-.18*reach+.34*draw)*(1-settle):0;
-  for(const arm of root.userData.arms){arm.rotation.z=0;arm.position.z=0;}
-  if(active){const right=root.userData.arms[0];right.position.z=.17*reach*(1-draw+returning)*(1-settle);right.rotation.x=(-2.3*reach+3.85*draw-3.85*returning)*(1-settle);right.rotation.z=(-.10*reach-.05*draw+.05*returning)*(1-settle);root.userData.arms[1].rotation.x=1.16*draw*(1-returning);root.userData.arms[1].position.z=-.07*draw*(1-returning);}
+  for(let i=0;i<root.userData.arms.length;i++){const arm=root.userData.arms[i];arm.rotation.z=0;arm.position.z=0;arm.position.x=i===0?-.33:.33;}
+  const right=root.userData.arms[0];
+  if(active){const progress=draw*(1-returning);right.position.x=-.33-.10*reach*(1-draw)-.25*progress;right.position.z=.17*reach*(1-draw+returning)*(1-settle);right.rotation.x=(-2.3*reach+3.85*draw-3.85*returning)*(1-settle);right.rotation.z=(-.10*reach-.05*draw+.05*returning)*(1-settle);root.userData.arms[1].rotation.x=1.16*draw*(1-returning);root.userData.arms[1].position.z=-.07*draw*(1-returning);}
   sword.visible=active&&inspect>.73&&inspect<6.75;backSword.visible=!sword.visible;
-  body.updateMatrixWorld(true);sword.position.copy(body.worldToLocal(root.userData.arms[0].localToWorld(gripPoint.clone())));
-  const viewing=draw*(1-returning);headRig.rotation.set(-.24*viewing,-.25*viewing,0);sword.rotation.set(.45*viewing,.10*viewing,.35+1.0*viewing);sword.scale.setScalar(1);
+  body.updateMatrixWorld(true);
+  const viewing=draw*(1-returning),startGrip=body.worldToLocal(backSword.localToWorld(gripPoint.clone())),endGrip=body.worldToLocal(right.localToWorld(gripPoint.clone()));
+  const u=viewing,v=1-u,gripTarget=new T.Vector3(v*v*v*startGrip.x+3*v*v*u*(-.70)+3*v*u*u*(-.73)+u*u*u*endGrip.x,v*v*v*startGrip.y+3*v*v*u*1.83+3*v*u*u*1.55+u*u*u*endGrip.y,v*v*v*startGrip.z+3*v*v*u*.18+3*v*u*u*(-.48)+u*u*u*endGrip.z);
+  sword.rotation.set(0,Math.PI*(1-viewing),-.35*(1-viewing));const gripOffset=gripPoint.clone().applyEuler(sword.rotation);sword.position.copy(gripTarget.sub(gripOffset));sword.scale.setScalar(1);
+  headRig.rotation.set(-.24*viewing,-.25*viewing,0);
   inner.rotation.x=0;tilted.rotation.x=0;halo.rotation.z=Math.sin(t*.18)*.025;
   for(const item of animatedDragonParts)item.material.uniforms.time.value=t;
   core.rotation.z=Math.sin(t*.8)*.04;const strength=effects==='off'?0:effects==='reduced'?.38:1;dust.visible=effects!=='off';dust.geometry.setDrawRange(0,effects==='full'?192:effects==='reduced'?64:0);coreGlow.visible=effects!=='off';aura.visible=effects!=='off';glowMat.opacity=(.58+Math.sin(t*1.5)*.12)*strength;auraMat.opacity=.15*strength;dust.material.uniforms.time.value=t;dust.material.uniforms.strength.value=strength;dust.material.uniforms.pixelRatio.value=Math.min(2,pixelRatio);mantle.material.uniforms.time.value=t;mantle.material.uniforms.strength.value=strength;shortMantle.material.uniforms.time.value=t;shortMantle.material.uniforms.strength.value=strength;halo.visible=effects!=='off';for(const item of moving)if(item.type==='plate')item.node.visible=effects!=='off';
