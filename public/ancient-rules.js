@@ -224,15 +224,18 @@ function previousXPNeeded(level) {
   const start = legacyXPNeeded(220) / ancientKillExperience(legacyAncientMonsterXP("grox", 220), 220), t = Math.min(1, (level - 220) / 80), kills = start + (80 - start) * t;
   return Math.ceil(ancientKillExperience(ancientMonsterXP("grox", level), level) * kills);
 }
-function xpNeeded(level) {
+function versionTwoXPNeeded(level) {
   const l = Math.max(1, Number.isFinite(level) ? Math.floor(level) : 1);
   return l < 30 ? legacyXPNeeded(l) : Math.ceil(ancientKillExperience(ancientMonsterXP("grox", l), l) * levelKillTarget(l));
 }
+function xpNeeded(level) {
+  return versionTwoXPNeeded(level) * 2;
+}
 function migrateAncientGrowth(p) {
-  if ((p.growthVersion || 0) >= 2) return false;
-  const old = p.growthVersion === 1 ? previousXPNeeded(p.level) : legacyXPNeeded(p.level), needed = xpNeeded(p.level), progress = Math.max(0, Math.min(1 - Number.EPSILON, (Number.isFinite(p.xp) ? p.xp : 0) / old));
+  if ((p.growthVersion || 0) >= 3) return false;
+  const old = p.growthVersion === 2 ? versionTwoXPNeeded(p.level) : p.growthVersion === 1 ? previousXPNeeded(p.level) : legacyXPNeeded(p.level), needed = xpNeeded(p.level), progress = Math.max(0, Math.min(1 - Number.EPSILON, (Number.isFinite(p.xp) ? p.xp : 0) / old));
   p.xp = Math.min(needed - 1, needed === old ? Math.max(0, Math.floor(Number.isFinite(p.xp) ? p.xp : 0)) : Math.floor(needed * progress));
-  p.growthVersion = 2;
+  p.growthVersion = 3;
   return true;
 }
 function gainXP(p, amount, applyBoost = true) {
@@ -247,7 +250,7 @@ function gainXP(p, amount, applyBoost = true) {
 }
 function newAncientProfile() {
   const weapon = { id: crypto.randomUUID(), gun: "R6", quality: 1, level: 1, stars: 1 };
-  const p = { artifactRevision: 2, growthVersion: 2, level: 1, xp: 0, coins: 0, potions: {}, materials: { wood: 20, stone: 15, bone: 10, core: 0 }, weapons: [weapon], equipped: weapon.id };
+  const p = { artifactRevision: 2, growthVersion: 3, level: 1, xp: 0, coins: 0, potions: {}, materials: { wood: 20, stone: 15, bone: 10, core: 0 }, weapons: [weapon], equipped: weapon.id };
   ensureAncientGear(p);
   return p;
 }
@@ -423,6 +426,7 @@ export {
   tribeSafePosition,
   tribeSurface,
   upgradeCost,
+  versionTwoXPNeeded,
   weaponDamage,
   weaponLootInfo,
   weaponLootName,
