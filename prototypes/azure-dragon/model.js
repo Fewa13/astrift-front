@@ -117,30 +117,37 @@ export function createCelestialSkin(){
   poly(parent,[[-.24,-.08],[-.15,.02],[0,-.045],[.15,.02],[.29,-.10],[.18,-.16],[0,-.10],[-.18,-.15]],gold,0,0,0);
   const blade=[[-.095,-.12],[-.11,-1.26],[-.07,-1.51],[.09,-1.74],[.28,-1.52],[.31,-1.21],[.24,-.73],[.18,-.12]];
   poly(parent,blade,ivory,0,0,0);poly(parent,blade,0x224e85,.014,0,-.035,.89);
-  poly(parent,[[.11,-.20],[.16,-.69],[.24,-1.20],[.20,-1.48],[.09,-1.65],[.16,-1.44],[.17,-1.20],[.11,-.70]],cyan,0,0,-.065,1,0,glow);
-  // Jewel-enamel dragon relief, laid flat against the blade so its silhouette reads at a glance.
+  // A continuous gilded-and-enamel dragon illustration, clipped to the actual blade silhouette.
   const engraving=new T.Group();engraving.name='azure-coiling-dragon-engraving';parent.add(engraving);
-  function ribbon(points,width,color,z,emissive=0,animate=false){
-   const curve=new T.CatmullRomCurve3(points.map(([x,y])=>new T.Vector3(x,y,0))),samples=curve.getPoints(52),left=[],right=[];
-   for(let i=0;i<samples.length;i++){const before=samples[Math.max(0,i-1)],after=samples[Math.min(samples.length-1,i+1)],dx=after.x-before.x,dy=after.y-before.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;left.push([samples[i].x+nx*width/2,samples[i].y+ny*width/2]);right.push([samples[i].x-nx*width/2,samples[i].y-ny*width/2]);}
-   const sh=new T.Shape();sh.moveTo(...left[0]);for(const p of left.slice(1))sh.lineTo(...p);for(const p of right.reverse())sh.lineTo(...p);sh.closePath();const geo=new T.ShapeGeometry(sh,2);geo.computeVertexNormals();shapes.push(geo);const mat=new T.MeshStandardMaterial({color,emissive:emissive||color,emissiveIntensity:emissive?.72:.12,metalness:.68,roughness:.27,side:T.DoubleSide});materials.add(mat);const mesh=new T.Mesh(geo,mat);mesh.position.z=z;engraving.add(mesh);if(animate)animatedDragonParts.push({geo,base:geo.attributes.position.array.slice(),phase:animatedDragonParts.length*.8});
-  }
-  const spine=[[.08,-1.48],[-.045,-1.36],[-.07,-1.17],[.01,-1.02],[.17,-.89],[.22,-.75],[.15,-.63],[.02,-.56],[-.01,-.49],[.07,-.43],[.17,-.42]];
-  ribbon(spine,.075,0xd4aa55,-.145,0,true);ribbon(spine,.043,0x2383c0,-.153,0x1478bd,true);
-  // Clearly readable horned head, jaw and whiskers.
-  const dragonHead=new T.Group();dragonHead.position.set(-.12,-.015,-.006);dragonHead.scale.set(.58,.72,1);engraving.add(dragonHead);
-  poly(dragonHead,[[.10,-.47],[.18,-.49],[.245,-.445],[.285,-.405],[.247,-.378],[.188,-.39],[.148,-.355],[.113,-.382],[.084,-.37],[.108,-.42]],0x48acd8,0,0,-.16,.9,0,glow);
-  poly(dragonHead,[[.105,-.40],[.12,-.34],[.16,-.30],[.152,-.39],[.198,-.335],[.181,-.415]],0xe6bd69,0,0,-.163,.8,0,metal);
-  poly(dragonHead,[[.13,-.455],[.22,-.463],[.268,-.425],[.225,-.437],[.185,-.423]],0x70dfff,0,0,-.165,.8,0,glow);
-  add(dragonHead,gem,0xffeaa0,.206,-.414,-.178,.015,.009,.006,0,0,0,glow);
-  poly(dragonHead,[[.285,-.435],[.355,-.411],[.29,-.397]],0xf0d39b,0,0,-.177,.82,0,glow);
-  // Four swept legs with bright hooked claws make the long body unmistakably draconic.
-  for(const [x,y,dir] of [[.08,-.73,-1],[.16,-.86,-1],[-.015,-1.08,1],[.01,-1.22,1]]){
-   poly(engraving,[[0,.025],[dir*.07,-.018],[dir*.12,-.09],[dir*.095,-.12],[dir*.05,-.075],[dir*.025,-.055]],0xd5ae60,x,y,-.158,.8,dir*.16,metal);
-   for(let c=0;c<3;c++)poly(engraving,[[0,.012],[.022,-.005],[.03,-.034],[.014,-.028]],0xeaf7ff,x+dir*(.055+c*.009),y-.075,-.166,.58,dir*.16,glow);
-  }
-  // Gold-backed raised scale diamonds travel the length of the spine.
-  for(let i=0;i<13;i++){const p=.06+i/12*.85,q=p*(spine.length-1),j=Math.min(spine.length-2,Math.floor(q)),f=q-j,x=spine[j][0]*(1-f)+spine[j+1][0]*f,y=spine[j][1]*(1-f)+spine[j+1][1]*f;poly(engraving,[[-.018,.03],[.018,.03],[.027,0],[0,-.038],[-.027,0]],i%3?0x8fdcf5:0xf0d18a,x,y,-.183,.55,Math.atan2(spine[j+1][1]-spine[j][1],spine[j+1][0]-spine[j][0]),i%3?glow:metal);if(i%2===0)add(engraving,gem,0xc8f6ff,x+.006,y+.007,-.198,.008,.008,.005,0,0,0,glow);}
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=1024;const ctx=canvas.getContext('2d');
+  const X=x=>(x+.29)/.74*512,Y=y=>(-.07-y)/1.72*1024;
+  ctx.save();ctx.beginPath();[[ -.095,-.12],[-.11,-1.26],[-.07,-1.51],[.09,-1.74],[.28,-1.52],[.31,-1.21],[.24,-.73],[.18,-.12]].forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));ctx.closePath();ctx.clip();
+  const strokeDragon=(draw,width,color)=>{ctx.beginPath();draw();ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();};
+  const spine=()=>{ctx.moveTo(X(.17),Y(-.43));ctx.bezierCurveTo(X(.02),Y(-.55),X(-.04),Y(-.62),X(-.035),Y(-.78));ctx.bezierCurveTo(X(-.03),Y(-.96),X(.22),Y(-.98),X(.205),Y(-1.12));ctx.bezierCurveTo(X(.19),Y(-1.28),X(-.08),Y(-1.29),X(-.055),Y(-1.43));ctx.bezierCurveTo(X(-.045),Y(-1.51),X(.005),Y(-1.56),X(.07),Y(-1.63));};
+  strokeDragon(spine,40,'#583b19');strokeDragon(spine,32,'#e5bd68');strokeDragon(spine,21,'#167eb2');strokeDragon(spine,10,'#82e9ff');
+  // Gold filigree scales sit on the body centerline; the silhouette stays inside the blade.
+  const scales=[[-.01,-.77],[.03,-.85],[.10,-.92],[.17,-1.00],[.20,-1.10],[.13,-1.18],[.04,-1.22],[-.035,-1.30],[-.035,-1.39]];
+  for(let i=0;i<scales.length;i++){const [x,y]=scales[i];ctx.save();ctx.translate(X(x),Y(y));ctx.rotate((i%2?-.35:.35));ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(10,0);ctx.lineTo(0,13);ctx.lineTo(-10,0);ctx.closePath();ctx.fillStyle=i%2?'#89eaff':'#f6d38a';ctx.shadowColor='#78eaff';ctx.shadowBlur=8;ctx.fill();ctx.restore();}
+  // Four compact legs and three-point claws, tucked within the dao edge.
+  for(const [x,y,dir] of [[-.015,-.86,1],[.14,-1.04,-1],[.075,-1.24,1],[-.04,-1.39,1]]){strokeDragon(()=>{ctx.moveTo(X(x),Y(y));ctx.quadraticCurveTo(X(x+dir*.045),Y(y+.015),X(x+dir*.07),Y(y+.045));ctx.lineTo(X(x+dir*.055),Y(y+.015));ctx.moveTo(X(x+dir*.07),Y(y+.045));ctx.lineTo(X(x+dir*.09),Y(y+.017));},5,'#e0b96c');}
+  ctx.restore();
+  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;textures.add(texture);
+  const geometry=new T.PlaneGeometry(.74,1.72,24,56);shapes.push(geometry);const mat=new T.ShaderMaterial({uniforms:{map:{value:texture},time:{value:0}},transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform sampler2D map;uniform float time;varying vec2 vUv;void main(){vec2 uv=vUv;uv.x+=sin(uv.y*17.0-time*1.8)*0.003;vec4 c=texture2D(map,uv);gl_FragColor=c;}'});materials.add(mat);const image=new T.Mesh(geometry,mat);image.name='azure-dragon-artwork';image.position.set(.08,-.93,-.214);engraving.add(image);animatedDragonParts.push({material:mat});
+  // A small sculpted head catches light above the moving enamel body.
+  const face=new T.Group();face.name='azure-dragon-sculpted-head';face.position.set(.045,-.515,-.238);engraving.add(face);
+  const orb=new T.SphereGeometry(1,20,14);shapes.push(orb);
+  add(face,orb,0x153b60,-.012,0,0,.096,.067,.026,0,0,0,metal);add(face,orb,0x328bb5,.025,.008,-.025,.072,.047,.018,0,0,-.16,glow);
+  poly(face,[[-.005,-.01],[.045,.025],[.105,.028],[.155,.005],[.19,-.012],[.155,-.03],[.09,-.032],[.035,-.025]],0xe2bd72,0,0,-.036,.95,0,metal);
+  poly(face,[[.005,-.018],[.055,-.035],[.12,-.039],[.17,-.025],[.145,-.045],[.075,-.05],[.025,-.04]],0x8bdcf0,0,0,-.043,.9,0,glow);
+  poly(face,[[-.045,-.012],[-.015,-.045],[.035,-.05],[.065,-.025],[.025,-.006]],0x58a6ce,-.015,-.005,-.047,.78,0,glow);
+  add(face,orb,0x0d2034,.157,.006,-.05,.008,.006,.004,0,0,0,metal);
+  add(face,orb,0xf0ce83,.037,.027,-.047,.034,.025,.012,0,0,0,metal);add(face,orb,0x38d9fa,.042,.027,-.060,.023,.018,.008,0,0,0,glow);add(face,orb,0x102238,.048,.027,-.068,.007,.015,.005,0,0,0,metal);add(face,orb,0xffffff,.047,.034,-.074,.004,.004,.003,0,0,0,glow);
+  function horn(points,color,radius){const path=new T.CatmullRomCurve3(points.map(([x,y,z])=>new T.Vector3(x,y,z))),geo=new T.TubeGeometry(path,24,radius,7,false);shapes.push(geo);add(face,geo,color,0,0,0,1,1,1,0,0,0,metal);}
+  horn([[-.045,.035,-.008],[-.08,.078,-.005],[-.105,.135,-.002],[-.092,.19,-.002]],0xe6c47f,.010);horn([[-.088,.12,-.002],[-.125,.15,-.002],[-.145,.20,-.002]],0xffe4a3,.006);
+  horn([[.006,.045,-.006],[.015,.095,-.004],[.048,.145,-.002],[.04,.20,-.002]],0xd4aa66,.009);horn([[.035,.132,-.002],[.075,.164,-.002],[.085,.205,-.002]],0xf4d991,.0055);
+  horn([[-.045,-.005,-.02],[-.092,-.026,-.018],[-.15,-.025,-.015],[-.19,-.004,-.012]],0xe7c77d,.005);horn([[-.04,-.025,-.018],[-.10,-.055,-.015],[-.16,-.07,-.013]],0x83e6fb,.004);
+  for(let i=0;i<5;i++)poly(face,[[-.012,.012],[.012,.02],[.018,0],[0,-.012],[-.016,0]],i%2?0x9eeaff:0xffdfa0,-.038+i*.021,.058,-.055,.68,0,i%2?glow:metal);
+  poly(face,[[-.07,.01],[-.03,.065],[.005,.09],[-.015,.045]],0x78cbe6,-.01,.01,-.034,.8,0,glow);poly(face,[[-.08,-.005],[-.045,.034],[-.015,.048],[-.04,.005]],0xc9a667,-.005,-.018,-.035,.8,0,metal);
  }
  const inner=new T.Group(),tilted=new T.Group();halo.add(inner,tilted);
  const backSword=new T.Group();backSword.name='azure-back-dao';backSword.position.set(-.33,1.69,.56);backSword.rotation.set(0,Math.PI,-.35);body.add(backSword);dragonDao(backSword);
@@ -162,7 +169,7 @@ export function createCelestialSkin(){
   body.updateMatrixWorld(true);sword.position.copy(body.worldToLocal(root.userData.arms[0].localToWorld(gripPoint.clone())));
   const viewing=draw*(1-returning);headRig.rotation.set(-.24*viewing,-.25*viewing,0);sword.rotation.set(.45*viewing,.10*viewing,.35+1.0*viewing);sword.scale.setScalar(1);
   inner.rotation.x=0;tilted.rotation.x=0;halo.rotation.z=Math.sin(t*.18)*.025;
-  for(const{geo,base,phase}of animatedDragonParts){const a=geo.attributes.position;for(let i=0;i<a.count;i++){const k=i*3,x=base[k],y=base[k+1];a.array[k]=x+Math.sin(t*2.4+y*8+phase)*.012;a.array[k+1]=y+Math.sin(t*1.9+x*9+phase)*.009;}a.needsUpdate=true;geo.computeVertexNormals();}
+  for(const item of animatedDragonParts)item.material.uniforms.time.value=t;
   core.rotation.z=Math.sin(t*.8)*.04;const strength=effects==='off'?0:effects==='reduced'?.38:1;dust.visible=effects!=='off';dust.geometry.setDrawRange(0,effects==='full'?192:effects==='reduced'?64:0);coreGlow.visible=effects!=='off';aura.visible=effects!=='off';glowMat.opacity=(.58+Math.sin(t*1.5)*.12)*strength;auraMat.opacity=.15*strength;dust.material.uniforms.time.value=t;dust.material.uniforms.strength.value=strength;dust.material.uniforms.pixelRatio.value=Math.min(2,pixelRatio);mantle.material.uniforms.time.value=t;mantle.material.uniforms.strength.value=strength;shortMantle.material.uniforms.time.value=t;shortMantle.material.uniforms.strength.value=strength;halo.visible=effects!=='off';for(const item of moving)if(item.type==='plate')item.node.visible=effects!=='off';
  }
  function dispose(){if(disposed)return;disposed=true;root.removeFromParent();owned.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
