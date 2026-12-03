@@ -54,7 +54,7 @@ function cape({short=false}={}){
 function particles(count=192){const g=new T.BufferGeometry(),p=[],seed=[];for(let i=0;i<count;i++){const f=Math.sin(i*127.1+13.2)*43758.5453;seed.push(f-Math.floor(f));p.push(0,0,0);}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('seed',new T.Float32BufferAttribute(seed,1));const m=new T.ShaderMaterial({uniforms:{time:{value:0},strength:{value:1},pixelRatio:{value:1}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`attribute float seed;uniform float time;uniform float strength;uniform float pixelRatio;varying float alpha;varying float hue;void main(){float t=fract(seed+time*.045);float a=seed*150.+time*.15;float r=.60+.50*seed;vec3 p=vec3(cos(a)*r,.1+t*2.8,sin(a)*r*.55+.2);vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=min(15.,(2.+3.*seed)*pixelRatio*3./max(1.,-v.z));alpha=sin(t*3.14159)*(.35+.65*seed)*strength;hue=seed;}`,fragmentShader:`varying float alpha;varying float hue;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float cross=exp(-abs(p.x)*45.)*exp(-abs(p.y)*8.)+exp(-abs(p.y)*45.)*exp(-abs(p.x)*8.);float a=(exp(-d*d*60.)*.45+cross*.28)*alpha;gl_FragColor=vec4(mix(vec3(.55,.24,1.),vec3(.92,.82,1.),step(.8,hue)),a);}`});const mesh=new T.Points(g,m);mesh.frustumCulled=false;return mesh;}
 export function createCelestialSkin(){
  const root=createAncientSkinModel('wanderer'),body=root.userData.body,owned=new Set(),materials=new Set(),textures=new Set(),batches=new Map(),shapes=[],moving=[];
- const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t).getHex(),basePalette=new Map([[0x615547,navy],[0xc4a479,gold],[0x45484a,0x152b41],[mix(0x45484a,0x5b3828,.35),0x26384e],[mix(0xc4a479,0x615547,.6),0x8da7be],[mix(0xc4a479,0x4c5960,.65),0x9bb7c8],[mix(0x615547,0xc8c1ac,.13),0x263c59]]);root.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();o.geometry=geo;owned.add(geo);const c=geo.attributes.color;for(let i=0;i<c.count;i++){const current=new T.Color(c.getX(i),c.getY(i),c.getZ(i));for(const[from,to]of basePalette){if(Math.abs(current.r-new T.Color(from).r)+Math.abs(current.g-new T.Color(from).g)+Math.abs(current.b-new T.Color(from).b)<.00001){const n=new T.Color(to);c.setXYZ(i,n.r,n.g,n.b);break;}}}if(o.parent===body&&geo.index){const keep=[],pos=geo.attributes.position;for(let n=0;n<geo.index.count;n+=3){const a=geo.index.getX(n),b=geo.index.getX(n+1),d=geo.index.getX(n+2);if(pos.getY(a)>1.56&&pos.getY(b)>1.56&&pos.getY(d)>1.56)continue;keep.push(a,b,d);}geo.setIndex(keep);geo.computeBoundingSphere();}c.needsUpdate=true;});
+ const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t).getHex(),basePalette=new Map([[0x615547,navy],[0xc4a479,gold],[0x45484a,0x152b41],[mix(0x45484a,0x5b3828,.35),0x26384e],[mix(0xc4a479,0x615547,.6),0x8da7be],[mix(0xc4a479,0x4c5960,.65),0x9bb7c8],[mix(0x615547,0xc8c1ac,.13),0x263c59]]);root.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();o.geometry=geo;owned.add(geo);const c=geo.attributes.color;for(let i=0;i<c.count;i++){const current=new T.Color(c.getX(i),c.getY(i),c.getZ(i));for(const[from,to]of basePalette){if(Math.abs(current.r-new T.Color(from).r)+Math.abs(current.g-new T.Color(from).g)+Math.abs(current.b-new T.Color(from).b)<.00001){const n=new T.Color(to);c.setXYZ(i,n.r,n.g,n.b);break;}}}c.needsUpdate=true;});
  const metal=new T.MeshStandardMaterial({vertexColors:true,metalness:.72,roughness:.30}),glow=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),shadow=new T.MeshStandardMaterial({vertexColors:true,metalness:.45,roughness:.48});materials.add(metal);materials.add(glow);materials.add(shadow);const matrix=new T.Object3D();
  const box=new T.BoxGeometry(1,1,1),gem=new T.OctahedronGeometry(.5),spark=star(.5);shapes.push(box,gem,spark);
  function add(parent,geo,tint,x,y,z,w=1,h=1,d=1,rx=0,ry=0,rz=0,mat=metal){matrix.position.set(x,y,z);matrix.scale.set(w,h,d);matrix.rotation.set(rx,ry,rz);matrix.updateMatrix();if(!batches.has(parent))batches.set(parent,new Map());const list=batches.get(parent);if(!list.has(mat))list.set(mat,[]);list.get(mat).push({geo,matrix:matrix.matrix.clone(),tint});}
@@ -76,28 +76,17 @@ export function createCelestialSkin(){
   poly(body,[[-.005,.06],[.005,.06],[.005,-.32],[-.005,-.35]],gold,side*.15,.78,-.098,.88,side*.07);
  }
  poly(body,[[-.12,.13],[.15,.16],[.21,-.03],[.13,-.24],[-.04,-.16]],0x867997,.25,1.40,-.14,.85,-.15,shadow);
- // Open head, swept hair and a thin one-eye porcelain shard: no steel helmet.
+ // Keep the game's established sculpted head, hair, eyes, brows, nose and mouth.
+ // The inherited base geometry is cloned above, so ordinary skins remain untouched.
  const helm=new T.Group();helm.name='voidcrown-shard-halfmask';body.add(helm);
- const face=new T.SphereGeometry(.5,12,10),hair=new T.SphereGeometry(.5,10,6,0,Math.PI*2,0,Math.PI*.52);shapes.push(face,hair);
- add(helm,face,0xc5aa9e,0,1.77,.012,.275,.36,.25,0,0,0,shadow);add(helm,hair,0x373047,0,1.855,.025,.30,.235,.285,0,0,-.12,shadow);
- poly(helm,[[-.12,.025],[-.075,.075],[.045,.07],[.115,.01],[.045,-.018],[-.005,-.05],[-.08,-.065]],0x393044,-.025,1.895,-.10,.90,-.12,shadow);
- // Flat matte facial marks keep eyelids fine at this stylized scale.
- const inkMaterial=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});materials.add(inkMaterial);
- function ink(points,tint,x,y,z){const shape=new T.Shape();shape.moveTo(...points[0]);for(const q of points.slice(1))shape.lineTo(...q);shape.closePath();const g=new T.ShapeGeometry(shape);shapes.push(g);add(helm,g,tint,x,y,z,1,1,1,0,0,0,inkMaterial);}
- for(const side of[-1,1]){
-  const eye=[[-.025,0],[-.011,.009],[.009,.008],[.025,0],[.010,-.006],[-.010,-.006]].map(([x,y])=>[x*side,y]);
-  ink(eye,0xc1b8b2,side*.059,1.813,-.138);
-  const iris=[];for(let n=0;n<12;n++){const a=n*Math.PI/6;iris.push([Math.cos(a)*.0065,Math.sin(a)*.008]);}ink(iris,0x62536c,side*.059,1.813,-.14);
-  ink([[-.0025,-.005],[.0025,-.005],[.0025,.005],[-.0025,.005]],0x29232f,side*.059,1.813,-.142);
-  ink([[-.026,0],[-.012,.010],[.010,.009],[.026,-.001],[.010,.006],[-.012,.007]].map(([x,y])=>[x*side,y]),0x41313d,side*.059,1.813,-.144);
-  ink([[-.026,0],[.023,.004],[.023,.007],[-.022,.004]].map(([x,y])=>[x*side,y]),0x4b3947,side*.060,1.848,-.12);
- }
- add(helm,gem,0xb79a8d,0,1.762,-.115,.016,.035,.017,0,0,0,shadow);
- ink([[-.019,0],[0,-.002],[.019,.001],[.012,-.001],[-.011,-.003]],0x936b6b,0,1.708,-.111);
- add(helm,box,0xc5aa9e,0,1.565,.015,.11,.10,.10,0,0,0,shadow);
- const maskShape=new T.Shape();maskShape.moveTo(-.015,.13);for(const q of[[.07,.19],[.145,.10],[.15,-.025],[.09,-.105],[.045,-.04],[-.015,.02]])maskShape.lineTo(...q);maskShape.closePath();const eyeHole=new T.Path();eyeHole.absellipse(.061,.023,.031,.015,0,Math.PI*2,true);maskShape.holes.push(eyeHole);
- const mask=new T.ExtrudeGeometry(maskShape,{depth:.012,steps:1,bevelEnabled:true,bevelSize:.002,bevelThickness:.002,bevelSegments:1});shapes.push(mask);add(helm,mask,0xc8c2dc,0,1.79,-.145);
- poly(helm,[[.10,.13],[.07,.07],[.09,.025],[.065,-.035],[.071,.025],[.05,.07]],cyan,0,1.79,-.153,1,0,glow);
+ const facialMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.86});materials.add(facialMaterial);
+ for(const x of[-.069,.069])add(helm,box,0xe4dbc5,x-.006,1.792,-.180,.005,.005,.002,0,0,0,facialMaterial);
+ // Subtle lower lip supports the existing clearly defined mouth line.
+ add(helm,box,0x865b4a,0,1.681,-.180,.058,.009,.004,0,0,0,facialMaterial);
+ add(helm,box,0xad785e,0,1.674,-.179,.041,.005,.004,0,0,0,facialMaterial);
+ const maskShape=new T.Shape();maskShape.moveTo(-.015,.13);for(const q of[[.07,.19],[.145,.10],[.15,-.025],[.09,-.105],[.045,-.04],[-.015,.02]])maskShape.lineTo(...q);maskShape.closePath();const eyeHole=new T.Path();eyeHole.absellipse(.069,-.004,.034,.020,0,Math.PI*2,true);maskShape.holes.push(eyeHole);
+ const mask=new T.ExtrudeGeometry(maskShape,{depth:.012,steps:1,bevelEnabled:true,bevelSize:.002,bevelThickness:.002,bevelSegments:1});shapes.push(mask);add(helm,mask,0xc8c2dc,0,1.79,-.192);
+ poly(helm,[[.10,.13],[.07,.07],[.09,.025],[.065,-.035],[.071,.025],[.05,.07]],cyan,0,1.79,-.199,1,0,glow);
  for(let i=0;i<2;i++)poly(helm,[[-.018,-.055],[.018,.07],[.035,.12],[.025,-.035]],gold,.155+i*.035,1.94+i*.06,.02,.7,-.3);
  // Soft additive halos supplement geometry without a screen-wide post-processing pass.
  const glowData=new Uint8Array(64*64*4);for(let y=0;y<64;y++)for(let x=0;x<64;x++){const i=(y*64+x)*4,r=Math.hypot((x-31.5)/31.5,(y-31.5)/31.5);glowData[i]=glowData[i+1]=glowData[i+2]=255;glowData[i+3]=Math.round(Math.exp(-r*r*7)*Math.max(0,1-r)*255);}const glowTex=new T.DataTexture(glowData,64,64,T.RGBAFormat);glowTex.needsUpdate=true;glowTex.magFilter=T.LinearFilter;glowTex.minFilter=T.LinearFilter;textures.add(glowTex);
