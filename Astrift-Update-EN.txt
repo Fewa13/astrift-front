@@ -1,3 +1,4 @@
 ASTRIFT Update · 2026-12-02
 
 - Updated the built-in Astrift preset at html-testing123.surge.sh to the current complete dual-mode HTML. Click Astrift to reload the new version; upload and editing remain available.
+- Void Swordmaster Celestial preview: Rift Crown, with obsidian-steel armor, a distinct rift mask, broken crown and six floating blades. Its exclusive inspection draws a sword, cuts open space and closes the rift on return. Press V or tap the icon; not yet released in game. https://play.astrift.com/skillpreview/rift-crown
