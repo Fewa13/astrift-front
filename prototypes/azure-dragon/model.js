@@ -56,6 +56,7 @@ function cape({short=false}={}){
 function particles(count=192){const g=new T.BufferGeometry(),p=[],seed=[];for(let i=0;i<count;i++){const f=Math.sin(i*127.1+13.2)*43758.5453;seed.push(f-Math.floor(f));p.push(0,0,0);}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('seed',new T.Float32BufferAttribute(seed,1));const m=new T.ShaderMaterial({uniforms:{time:{value:0},strength:{value:1},pixelRatio:{value:1}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`attribute float seed;uniform float time;uniform float strength;uniform float pixelRatio;varying float alpha;varying float hue;void main(){float t=fract(seed+time*.045);float a=seed*150.+time*.15;float r=.60+.50*seed;vec3 p=vec3(cos(a)*r,.1+t*2.8,sin(a)*r*.55+.2);vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=min(15.,(2.+3.*seed)*pixelRatio*3./max(1.,-v.z));alpha=sin(t*3.14159)*(.35+.65*seed)*strength;hue=seed;}`,fragmentShader:`varying float alpha;varying float hue;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);float cross=exp(-abs(p.x)*45.)*exp(-abs(p.y)*8.)+exp(-abs(p.y)*45.)*exp(-abs(p.x)*8.);float a=(exp(-d*d*60.)*.45+cross*.28)*alpha;gl_FragColor=vec4(mix(vec3(.25,.55,1.),vec3(.75,.95,1.),step(.8,hue)),a);}`});const mesh=new T.Points(g,m);mesh.frustumCulled=false;return mesh;}
 export function createCelestialSkin(){
  const root=createAncientSkinModel('wanderer'),body=root.userData.body,owned=new Set(),materials=new Set(),textures=new Set(),batches=new Map(),shapes=[],moving=[];
+ const animatedDragonParts=[];
  const mix=(a,b,t)=>new T.Color(a).lerp(new T.Color(b),t).getHex(),basePalette=new Map([[0x615547,navy],[0xc4a479,gold],[0x45484a,0x152b41],[mix(0x45484a,0x5b3828,.35),0x26384e],[mix(0xc4a479,0x615547,.6),0x8da7be],[mix(0xc4a479,0x4c5960,.65),0x9bb7c8],[mix(0x615547,0xc8c1ac,.13),0x263c59]]);root.traverse(o=>{if(!o.isMesh)return;const geo=o.geometry.clone();o.geometry=geo;owned.add(geo);const c=geo.attributes.color;for(let i=0;i<c.count;i++){const current=new T.Color(c.getX(i),c.getY(i),c.getZ(i));for(const[from,to]of basePalette){if(Math.abs(current.r-new T.Color(from).r)+Math.abs(current.g-new T.Color(from).g)+Math.abs(current.b-new T.Color(from).b)<.00001){const n=new T.Color(to);c.setXYZ(i,n.r,n.g,n.b);break;}}}c.needsUpdate=true;});
  // Separate the cloned head into its own pivot so the character can actually look at the dao.
  const headRig=new T.Group();headRig.name='azure-inspection-head';headRig.position.y=1.56;
@@ -119,33 +120,27 @@ export function createCelestialSkin(){
   poly(parent,[[.11,-.20],[.16,-.69],[.24,-1.20],[.20,-1.48],[.09,-1.65],[.16,-1.44],[.17,-1.20],[.11,-.70]],cyan,0,0,-.065,1,0,glow);
   // Jewel-enamel dragon relief, laid flat against the blade so its silhouette reads at a glance.
   const engraving=new T.Group();engraving.name='azure-coiling-dragon-engraving';parent.add(engraving);
-  function ribbon(points,width,color,z,emissive=0){
+  function ribbon(points,width,color,z,emissive=0,animate=false){
    const curve=new T.CatmullRomCurve3(points.map(([x,y])=>new T.Vector3(x,y,0))),samples=curve.getPoints(52),left=[],right=[];
    for(let i=0;i<samples.length;i++){const before=samples[Math.max(0,i-1)],after=samples[Math.min(samples.length-1,i+1)],dx=after.x-before.x,dy=after.y-before.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;left.push([samples[i].x+nx*width/2,samples[i].y+ny*width/2]);right.push([samples[i].x-nx*width/2,samples[i].y-ny*width/2]);}
-   const sh=new T.Shape();sh.moveTo(...left[0]);for(const p of left.slice(1))sh.lineTo(...p);for(const p of right.reverse())sh.lineTo(...p);sh.closePath();const geo=new T.ShapeGeometry(sh,2);geo.computeVertexNormals();shapes.push(geo);const mat=new T.MeshStandardMaterial({color,emissive:emissive||color,emissiveIntensity:emissive?.72:.12,metalness:.68,roughness:.27,side:T.DoubleSide});materials.add(mat);const mesh=new T.Mesh(geo,mat);mesh.position.z=z;engraving.add(mesh);
+   const sh=new T.Shape();sh.moveTo(...left[0]);for(const p of left.slice(1))sh.lineTo(...p);for(const p of right.reverse())sh.lineTo(...p);sh.closePath();const geo=new T.ShapeGeometry(sh,2);geo.computeVertexNormals();shapes.push(geo);const mat=new T.MeshStandardMaterial({color,emissive:emissive||color,emissiveIntensity:emissive?.72:.12,metalness:.68,roughness:.27,side:T.DoubleSide});materials.add(mat);const mesh=new T.Mesh(geo,mat);mesh.position.z=z;engraving.add(mesh);if(animate)animatedDragonParts.push({geo,base:geo.attributes.position.array.slice(),phase:animatedDragonParts.length*.8});
   }
   const spine=[[.08,-1.48],[-.045,-1.36],[-.07,-1.17],[.01,-1.02],[.17,-.89],[.22,-.75],[.15,-.63],[.02,-.56],[-.01,-.49],[.07,-.43],[.17,-.42]];
-  ribbon(spine,.075,0xd4aa55,-.145);ribbon(spine,.043,0x2383c0,-.153,0x1478bd);
+  ribbon(spine,.075,0xd4aa55,-.145,0,true);ribbon(spine,.043,0x2383c0,-.153,0x1478bd,true);
   // Clearly readable horned head, jaw and whiskers.
-  poly(engraving,[[.10,-.47],[.18,-.49],[.245,-.445],[.285,-.405],[.247,-.378],[.188,-.39],[.148,-.355],[.113,-.382],[.084,-.37],[.108,-.42]],0xe2b75d,0,0,-.16,.9,0,metal);
-  poly(engraving,[[.105,-.40],[.12,-.34],[.16,-.30],[.152,-.39],[.198,-.335],[.181,-.415]],0xe2b75d,0,0,-.162,.8,0,metal);
-  poly(engraving,[[.13,-.455],[.22,-.463],[.268,-.425],[.225,-.437],[.185,-.423]],0x70dfff,0,0,-.164,.8,0,glow);
-  add(engraving,gem,0xffedb2,.206,-.414,-.177,.015,.009,.006,0,0,0,glow);
-  // Broad turquoise dragon head with a sharp muzzle, a luminous eye and swept crown antlers.
-  poly(engraving,[[.115,-.47],[.17,-.505],[.235,-.475],[.30,-.435],[.34,-.405],[.29,-.38],[.23,-.39],[.195,-.355],[.145,-.37],[.11,-.415]],0x48acd8,0,0,-.168,.92,0,glow);
-  poly(engraving,[[.20,-.385],[.225,-.32],[.275,-.275],[.263,-.375],[.315,-.325],[.295,-.415]],0xe6bd69,0,0,-.173,.88,0,metal);
-  poly(engraving,[[.148,-.405],[.166,-.35],[.205,-.31],[.194,-.397],[.24,-.34],[.225,-.425]],0xc9a45f,0,0,-.175,.8,0,metal);
-  add(engraving,gem,0xffeaa0,.259,-.413,-.19,.022,.014,.008,0,0,0,glow);
-  poly(engraving,[[.285,-.435],[.355,-.411],[.29,-.397]],0xf0d39b,0,0,-.177,.82,0,glow);
-  ribbon([[.16,-.45],[.08,-.40],[.015,-.385],[-.045,-.405]],.014,0xedd18f,-.178,.45);
-  ribbon([[.17,-.46],[.115,-.50],[.055,-.515],[.005,-.50]],.011,0x8edcf5,-.179,.6);
+  const dragonHead=new T.Group();dragonHead.position.set(-.12,-.015,-.006);dragonHead.scale.set(.58,.72,1);engraving.add(dragonHead);
+  poly(dragonHead,[[.10,-.47],[.18,-.49],[.245,-.445],[.285,-.405],[.247,-.378],[.188,-.39],[.148,-.355],[.113,-.382],[.084,-.37],[.108,-.42]],0x48acd8,0,0,-.16,.9,0,glow);
+  poly(dragonHead,[[.105,-.40],[.12,-.34],[.16,-.30],[.152,-.39],[.198,-.335],[.181,-.415]],0xe6bd69,0,0,-.163,.8,0,metal);
+  poly(dragonHead,[[.13,-.455],[.22,-.463],[.268,-.425],[.225,-.437],[.185,-.423]],0x70dfff,0,0,-.165,.8,0,glow);
+  add(dragonHead,gem,0xffeaa0,.206,-.414,-.178,.015,.009,.006,0,0,0,glow);
+  poly(dragonHead,[[.285,-.435],[.355,-.411],[.29,-.397]],0xf0d39b,0,0,-.177,.82,0,glow);
   // Four swept legs with bright hooked claws make the long body unmistakably draconic.
-  for(const [x,y,dir] of [[.08,-.73,-1],[.16,-.86,1],[-.015,-1.08,-1],[.01,-1.22,1]]){
+  for(const [x,y,dir] of [[.08,-.73,-1],[.16,-.86,-1],[-.015,-1.08,1],[.01,-1.22,1]]){
    poly(engraving,[[0,.025],[dir*.07,-.018],[dir*.12,-.09],[dir*.095,-.12],[dir*.05,-.075],[dir*.025,-.055]],0xd5ae60,x,y,-.158,.8,dir*.16,metal);
-   for(let c=0;c<3;c++)poly(engraving,[[0,.012],[.022,-.005],[.03,-.034],[.014,-.028]],0xeaf7ff,x+dir*(.085+c*.014),y-.09,-.166,.7,dir*.16,glow);
+   for(let c=0;c<3;c++)poly(engraving,[[0,.012],[.022,-.005],[.03,-.034],[.014,-.028]],0xeaf7ff,x+dir*(.055+c*.009),y-.075,-.166,.58,dir*.16,glow);
   }
   // Gold-backed raised scale diamonds travel the length of the spine.
-  for(let i=0;i<13;i++){const p=.06+i/12*.85,q=p*(spine.length-1),j=Math.min(spine.length-2,Math.floor(q)),f=q-j,x=spine[j][0]*(1-f)+spine[j+1][0]*f,y=spine[j][1]*(1-f)+spine[j+1][1]*f;poly(engraving,[[-.018,.03],[.018,.03],[.027,0],[0,-.038],[-.027,0]],i%3?0x8fdcf5:0xf0d18a,x,y,-.183,.72,Math.atan2(spine[j+1][1]-spine[j][1],spine[j+1][0]-spine[j][0]),i%3?glow:metal);if(i%2===0)add(engraving,gem,0xc8f6ff,x+.018,y+.012,-.198,.011,.011,.007,0,0,0,glow);}
+  for(let i=0;i<13;i++){const p=.06+i/12*.85,q=p*(spine.length-1),j=Math.min(spine.length-2,Math.floor(q)),f=q-j,x=spine[j][0]*(1-f)+spine[j+1][0]*f,y=spine[j][1]*(1-f)+spine[j+1][1]*f;poly(engraving,[[-.018,.03],[.018,.03],[.027,0],[0,-.038],[-.027,0]],i%3?0x8fdcf5:0xf0d18a,x,y,-.183,.55,Math.atan2(spine[j+1][1]-spine[j][1],spine[j+1][0]-spine[j][0]),i%3?glow:metal);if(i%2===0)add(engraving,gem,0xc8f6ff,x+.006,y+.007,-.198,.008,.008,.005,0,0,0,glow);}
  }
  const inner=new T.Group(),tilted=new T.Group();halo.add(inner,tilted);
  const backSword=new T.Group();backSword.name='azure-back-dao';backSword.position.set(-.33,1.69,.56);backSword.rotation.set(0,Math.PI,-.35);body.add(backSword);dragonDao(backSword);
@@ -167,6 +162,7 @@ export function createCelestialSkin(){
   body.updateMatrixWorld(true);sword.position.copy(body.worldToLocal(root.userData.arms[0].localToWorld(gripPoint.clone())));
   const viewing=draw*(1-returning);headRig.rotation.set(-.24*viewing,-.25*viewing,0);sword.rotation.set(.45*viewing,.10*viewing,.35+1.0*viewing);sword.scale.setScalar(1);
   inner.rotation.x=0;tilted.rotation.x=0;halo.rotation.z=Math.sin(t*.18)*.025;
+  for(const{geo,base,phase}of animatedDragonParts){const a=geo.attributes.position;for(let i=0;i<a.count;i++){const k=i*3,x=base[k],y=base[k+1];a.array[k]=x+Math.sin(t*2.4+y*8+phase)*.012;a.array[k+1]=y+Math.sin(t*1.9+x*9+phase)*.009;}a.needsUpdate=true;geo.computeVertexNormals();}
   core.rotation.z=Math.sin(t*.8)*.04;const strength=effects==='off'?0:effects==='reduced'?.38:1;dust.visible=effects!=='off';dust.geometry.setDrawRange(0,effects==='full'?192:effects==='reduced'?64:0);coreGlow.visible=effects!=='off';aura.visible=effects!=='off';glowMat.opacity=(.58+Math.sin(t*1.5)*.12)*strength;auraMat.opacity=.15*strength;dust.material.uniforms.time.value=t;dust.material.uniforms.strength.value=strength;dust.material.uniforms.pixelRatio.value=Math.min(2,pixelRatio);mantle.material.uniforms.time.value=t;mantle.material.uniforms.strength.value=strength;shortMantle.material.uniforms.time.value=t;shortMantle.material.uniforms.strength.value=strength;halo.visible=effects!=='off';for(const item of moving)if(item.type==='plate')item.node.visible=effects!=='off';
  }
  function dispose(){if(disposed)return;disposed=true;root.removeFromParent();owned.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}
