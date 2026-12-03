@@ -13,10 +13,10 @@ function cape({short=false}={}){
   for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
    const v=j/rows,local=i/columns,gap=short?0:Math.max(0,(v-.35)/.65)*.022;
    const u=(panel+local)/2+(panel===0?-gap*local:panel===2?gap*(1-local):gap*(local*2-1));
-   const width=short?.29+.04*v:.20+.06*v;
-   const length=short?.32+.055*Math.sin(u*Math.PI):panel===1?1.40:1.15;
+   const width=short?.43+.025*v:.40+.10*v;
+   const length=short?.32+.055*Math.sin(u*Math.PI):1.40;
    const scallop=Math.pow(v,8)*(short?.025*Math.cos(u*Math.PI*10):.04*Math.cos(local*Math.PI*2));
-   vertices.push(.26+(u-.5)*width*2,1.49-v*length+scallop,(short?.24:.14)+v*(short?.03:.11)+Math.sin(u*Math.PI)*.07+Math.cos(u*Math.PI*6)*.012);
+   vertices.push((u-.5)*width*2,1.49-v*length+scallop,(short?.24:.14)+v*(short?.03:.11)+Math.sin(u*Math.PI)*.07+Math.cos(u*Math.PI*6)*.012);
    uv.push(u,1-v);
   }
   for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){const a=offset+j*(columns+1)+i,b=a+columns+1;idx.push(a,a+1,b,a+1,b+1,b);}
@@ -129,10 +129,33 @@ export function createCelestialSkin(){
  const rings=48,sides=8,positions=new Float32Array((rings+1)*sides*3),colors=new Float32Array(positions.length),indices=[];
  for(let i=0;i<=rings;i++)for(let j=0;j<sides;j++){const col=new T.Color(j<4?0x398ac9:0xa7d9ec),k=(i*sides+j)*3;colors.set([col.r,col.g,col.b],k);if(i<rings){const a=i*sides+j,b=i*sides+(j+1)%sides;indices.push(a,a+sides,b,b,a+sides,b+sides);}}
  const dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage));dg.setAttribute('color',new T.BufferAttribute(colors,3));dg.setIndex(indices);owned.add(dg);const dm=new T.MeshStandardMaterial({vertexColors:true,metalness:.32,roughness:.38});materials.add(dm);const dragonBody=new T.Mesh(dg,dm);dragonBody.frustumCulled=false;dragon.add(dragonBody);
- const head=new T.Group();head.name='azure-dragon-head';head.scale.setScalar(1.3);dragon.add(head);
+ const head=new T.Group();head.name='azure-dragon-head';head.scale.setScalar(1.65);dragon.add(head);
  const sphere=new T.SphereGeometry(.5,12,8);shapes.push(sphere);
- add(head,sphere,0x5ba7d5,0,0,0,.14,.13,.19);add(head,box,0x8ac7e0,0,-.017,-.10,.105,.045,.12);add(head,box,ivory,0,-.047,-.105,.09,.017,.11);
- for(const side of[-1,1]){add(head,gem,cyan,side*.053,.017,-.064,.03,.022,.025,0,0,0,glow);poly(head,[[-.013,-.01],[-.012,.08],[.035,.145],[.025,.06],[.06,.10],[.02,.02]],gold,side*.055,.04,.015,1,side*-.28);poly(head,[[-.01,0],[.015,.04],[.07,.075],[.11,.055],[.07,.065],[.025,.025]],ivory,side*.05,-.02,-.13,1,side*-.35);poly(head,[[-.04,0],[0,.06],[.055,.03],[.035,-.025]],0x164e8a,side*.08,-.005,.035,1,side*-.4);}
+ function headCurve(points,tint,radius=.006){const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),g=new T.TubeGeometry(curve,18,radius,6,false);shapes.push(g);add(head,g,tint,0,0,0);}
+ // Sculpted elongated dragon skull and stepped muzzle, with an open jaw silhouette.
+ add(head,sphere,0x438fc6,0,.008,.014,.145,.125,.205);
+ add(head,sphere,0x73b9dd,0,-.003,-.097,.115,.072,.19);
+ add(head,sphere,0x102c4a,0,-.047,-.145,.103,.035,.14);
+ add(head,sphere,0xa9d4e5,0,-.073,-.135,.105,.032,.16);
+ add(head,sphere,0x91cfe6,0,.005,-.197,.105,.041,.049);
+ const fang=new T.ConeGeometry(.007,.033,7);shapes.push(fang);
+ for(const side of[-1,1]){
+  add(head,sphere,0x132c43,side*.033,.021,-.211,.018,.011,.009);
+  add(head,sphere,0x153552,side*.062,.029,-.062,.053,.041,.057);
+  add(head,gem,cyan,side*.077,.031,-.076,.026,.019,.029,0,0,0,glow);
+  add(head,box,0x112334,side*.085,.031,-.083,.004,.013,.013);
+  headCurve([[side*.041,.049,-.105],[side*.067,.061,-.071],[side*.083,.049,-.03]],gold,.007);
+  // Branching swept antlers extend in three dimensions, not flat polygon fins.
+  headCurve([[side*.048,.054,.027],[side*.064,.102,.045],[side*.094,.163,.092],[side*.075,.222,.157]],gold,.009);
+  headCurve([[side*.076,.129,.069],[side*.119,.161,.074],[side*.151,.188,.106]],ivory,.0055);
+  headCurve([[side*.088,.173,.106],[side*.121,.20,.149],[side*.135,.226,.178]],ivory,.0045);
+  // Long paired whiskers and a smaller jaw tendril.
+  headCurve([[side*.044,-.010,-.184],[side*.092,.002,-.226],[side*.161,.045,-.238],[side*.224,.075,-.204]],ivory,.0035);
+  headCurve([[side*.049,-.065,-.147],[side*.084,-.102,-.17],[side*.135,-.11,-.202]],gold,.003);
+  for(let j=0;j<3;j++)add(head,fang,0xe1e6da,side*.038,-.044,-.105-j*.033,1,1,1,0,0,Math.PI);
+  for(let j=0;j<3;j++)add(head,gem,j%2?ivory:0x29669e,side*(.074+j*.01),-.010-j*.014,.034+j*.025,.043,.045,.09,0,side*.3,side*-.3);
+ }
+ headCurve([[0,-.078,-.11],[0,-.12,-.12],[0,-.162,-.16]],ivory,.004);
  const fins=[],claws=[];
  for(let i=0;i<18;i++){const fin=new T.Group();dragon.add(fin);poly(fin,[[-.008,0],[0,.075],[.028,.025],[.04,.005]],gold,0,0,0,.7);fins.push(fin);}
  for(let i=0;i<4;i++){const claw=new T.Group();dragon.add(claw);add(claw,box,0x5ba7d5,0,-.035,0,.027,.08,.035,0,0,.5);for(let j=0;j<3;j++)add(claw,gem,ivory,(j-1)*.018,-.08,-.018,.012,.035,.045,0,0,(j-1)*.2);claws.push(claw);}

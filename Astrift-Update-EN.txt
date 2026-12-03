@@ -11,3 +11,4 @@ ASTRIFT Update · 2026-12-02
 - Swordsman Celestial preview: Azure Dragonblade, featuring deep-blue robes, a scale mantle and a broad dragon dao. Inspect to draw from the back as an articulated azure dragon coils and flies around the blade. Press V or tap the icon; not yet released in game. https://play.astrift.com/skillpreview/azure-dragonblade
 - Fixed Azure Dragonblade back-weapon/cape clipping by separating their depth layers and adjusting the drawing reach, including clearance for cape flutter.
 - Azure Dragonblade inspection now holds the dao across the chest with its face tilted toward the character, who looks down at the blade and supports it with the other hand. Cancelling restores the normal pose.
+- Rebuilt the Azure Dragonblade dragon head with an elongated muzzle, separate jaws, inset eyes, fangs, branching antlers and long whiskers. Restored a centered full-width cape while preserving back-weapon clearance.
