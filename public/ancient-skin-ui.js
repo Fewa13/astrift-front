@@ -54,7 +54,7 @@ export function createAncientSkinUI(){
    };
   }
   const layout=el(parent,'div');layout.className='ancientSkinLayout';
-  const list=el(layout,'div');list.className='ancientSkinList';
+  const list=el(layout,'div');list.className='ancientSkinList';list.tabIndex=0;list.setAttribute('role','region');list.setAttribute('aria-label',english?'Skin collection':'皮肤列表');
   const panel=el(layout,'section');panel.className='ancientSkinPreview';
   const stage=el(panel,'div');stage.className='ancientSkinStage';
   const caption=el(panel,'div');caption.className='ancientSkinCaption';

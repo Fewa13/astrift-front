@@ -45,3 +45,16 @@
 .ancientSkinDrawResult b{grid-area:1 / 3 / span 2;font-size:.82rem}
 .ancientSkinResultGem{grid-row:1 / span 2;height:24px;background:conic-gradient(from 25deg,var(--skin-color),#ecf6ff,var(--skin-color),#25344a,var(--skin-color));clip-path:polygon(50% 0,100% 39%,78% 80%,50% 100%,22% 80%,0 39%)}
 .ancientSkinStage{background:radial-gradient(ellipse at 50% 38%,#586358 0%,#243331 46%,#111b20 78%)}
+
+/* Keep every rarity reachable inside the wardrobe on desktop and touch screens. */
+.ancientSkinLayout{min-width:0;align-items:start}
+.ancientSkinList{min-width:0;max-height:min(58vh,560px);overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding:2px 7px 12px 2px;scrollbar-width:thin;scrollbar-color:#8ec9d4 #101c24}
+.ancientSkinList:focus-visible{outline:2px solid #8ec9d4;outline-offset:2px}
+.ancientSkinList section:last-child{padding-bottom:8px}
+@media(max-width:650px){.ancientSkinLayout{grid-template-columns:minmax(112px,.85fr) minmax(0,1.15fr);align-items:start}.ancientSkinList{max-height:min(54dvh,520px);padding-bottom:16px;overscroll-behavior:contain}.ancientSkinList button{min-height:42px}.ancientSkinPreview{grid-template-rows:auto auto;min-width:0}.ancientSkinStage{height:clamp(200px,36dvh,330px)}}
+@media(max-height:520px){.ancientSkinList{max-height:48dvh}.ancientSkinStage{height:clamp(170px,42dvh,250px)}}
+
+/* The wardrobe card needs a bounded scroll surface so its lower rarity groups stay reachable. */
+#ancientPanel.ancientSkinOpen{overflow:hidden;pointer-events:auto;min-height:0}
+#ancientPanel.ancientSkinOpen>.ancientCard{height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding-bottom:max(28px,env(safe-area-inset-bottom))}
+@media(max-width:650px){#ancientPanel.ancientSkinOpen{top:145px;bottom:max(12px,env(safe-area-inset-bottom))}#ancientPanel.ancientSkinOpen>.ancientCard{padding:16px 14px max(28px,env(safe-area-inset-bottom))}}
