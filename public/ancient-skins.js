@@ -1,7 +1,7 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 const DEFAULT_SKIN = "wanderer";
-const SKIN_RARITIES = [["\u666E\u901A", "Common"], ["\u7A00\u6709", "Rare"], ["\u53F2\u8BD7", "Epic"], ["\u4F20\u8BF4", "Legendary"], ["\u795E\u8BDD", "Mythic"], ["\u8D85\u5723", "Transcendent"]];
-const SKIN_COLORS = ["#c3c9c4", "#5bb8df", "#ac75ec", "#ffca5b", "#ee6b99", "#e7f9ff"];
+const SKIN_RARITIES = [["\u666E\u901A", "Common"], ["\u7A00\u6709", "Rare"], ["\u53F2\u8BD7", "Epic"], ["\u4F20\u8BF4", "Legendary"], ["\u795E\u8BDD", "Mythic"], ["\u8D85\u5723", "Transcendent"], ["\u5929\u7A79", "Celestial"]];
+const SKIN_COLORS = ["#c3c9c4", "#5bb8df", "#ac75ec", "#ffca5b", "#ee6b99", "#e7f9ff", "#80dfff"];
 const designs = [
   ["wanderer", "\u884C\u65C5\u8005", "Wanderer", 0, 6378823, 12887161, 4540490, "plain"],
   ["reed", "\u82C7\u539F\u65A5\u5019", "Reed Scout", 1, 4216647, 10192987, 3488560, "hood"],
@@ -20,14 +20,32 @@ const designs = [
   ["ivory", "\u767D\u66DC\u88C1\u51B3\u8005", "Ivory Arbiter", 5, 11576974, 16768933, 4866388, "ivory"],
   ["void", "\u865A\u7A7A\u7EC7\u8005", "Void Weaver", 5, 3746384, 14788348, 2366517, "void"]
 ];
-const ANCIENT_SKINS = designs.map(([id, zh, en, rarity, cloth, accent, boots, style]) => ({ id, zh, en, rarity, cloth, accent, boots, style }));
+const ORDINARY_ANCIENT_SKINS = designs.map(([id, zh, en, rarity, cloth, accent, boots, style]) => ({ id, zh, en, rarity, cloth, accent, boots, style }));
+const PREMIUM_ANCIENT_SKINS = [
+  { id: "celestial-astral-sovereign", zh: "\u661F\u7A79\u6267\u653F\u5B98", en: "Astral Sovereign", rarity: 6, cloth: 1057598, accent: 8777471, boots: 2505034, style: "orbit", profession: "spacelord" },
+  { id: "celestial-eternal-regent", zh: "\u6C38\u5E8F\u6267\u653F\u5B98", en: "Eternal Regent", rarity: 6, cloth: 2433329, accent: 16767882, boots: 2505034, style: "orbit", profession: "timelord" },
+  { id: "celestial-azure-dragonblade", zh: "\u82CD\u9F99\u5FA1\u5203", en: "Azure Dragonblade", rarity: 6, cloth: 1194332, accent: 4771839, boots: 2505034, style: "orbit", profession: "swordsman" }
+];
+const ANCIENT_SKINS = [...ORDINARY_ANCIENT_SKINS, ...PREMIUM_ANCIENT_SKINS];
+function ancientSkinProfession(id) {
+  return PREMIUM_ANCIENT_SKINS.find((s) => s.id === id)?.profession;
+}
+function grantRequestedAncientSkins(profile, name) {
+  const ids = name === "dragonheart" ? ["celestial-eternal-regent"] : name === "\u9F99\u60C5\u95EE\u60A6" ? ["celestial-astral-sovereign", "celestial-azure-dragonblade"] : [];
+  let changed = false;
+  for (const id of ids) if (!profile.ancientSkins?.includes(id)) {
+    (profile.ancientSkins ??= []).push(id);
+    changed = true;
+  }
+  return changed;
+}
 function ownedAncientSkins(profile) {
   const unlocked = /* @__PURE__ */ new Set([DEFAULT_SKIN, ...profile.ancientSkins || []]);
   return ANCIENT_SKINS.filter((skin) => unlocked.has(skin.id)).map((skin) => skin.id);
 }
 function equippedAncientSkin(profile) {
   const id = profile.ancientSkinByJob?.[profile.profession || "adventurer"] || profile.ancientSkin;
-  return id && ownedAncientSkins(profile).includes(id) ? id : DEFAULT_SKIN;
+  return id && ownedAncientSkins(profile).includes(id) && (!ancientSkinProfession(id) || ancientSkinProfession(id) === profile.profession) ? id : DEFAULT_SKIN;
 }
 const SKIN_DRAW_COST = 150;
 const SKIN_DRAW_COUNT = 10;
@@ -37,7 +55,7 @@ function skinFragmentCost(rarity) {
 }
 function drawAncientSkinFragments(profile, random = Math.random) {
   const owned = new Set(ownedAncientSkins(profile));
-  const pool = ANCIENT_SKINS.filter((skin) => !owned.has(skin.id));
+  const pool = ORDINARY_ANCIENT_SKINS.filter((skin) => !owned.has(skin.id));
   if (!pool.length) return { error: "\u6240\u6709\u76AE\u80A4\u5DF2\u89E3\u9501 / All skins unlocked" };
   if (profile.coins < SKIN_DRAW_COST) return { error: "\u8FDC\u53E4\u91D1\u5E01\u4E0D\u8DB3 / Not enough Ancient Gold" };
   const total = pool.reduce((sum, skin) => sum + SKIN_DRAW_WEIGHTS[skin.rarity], 0);
@@ -53,7 +71,7 @@ function drawAncientSkinFragments(profile, random = Math.random) {
   return { fragments };
 }
 function unlockAncientSkin(profile, id) {
-  const skin = ANCIENT_SKINS.find((skin2) => skin2.id === id);
+  const skin = ORDINARY_ANCIENT_SKINS.find((skin2) => skin2.id === id);
   if (!skin || ownedAncientSkins(profile).includes(id)) return "\u76AE\u80A4\u5DF2\u89E3\u9501\u6216\u4E0D\u5B58\u5728 / Skin already unlocked or unavailable";
   const cost = skinFragmentCost(skin.rarity);
   if (!profile.ancientSkinFragments || (profile.ancientSkinFragments[id] || 0) < cost) return "\u76AE\u80A4\u788E\u7247\u4E0D\u8DB3 / Not enough skin fragments";
@@ -81,19 +99,21 @@ const SKIN_PROFESSIONS = {
 function ancientProfessionSkins(profession) {
   const job = profession && Object.hasOwn(SKIN_PROFESSIONS, profession) ? profession : void 0;
   const theme = job && SKIN_PROFESSIONS[job];
-  if (!theme) return ANCIENT_SKINS.map((skin) => ({ ...skin, profession: "adventurer" }));
-  return ANCIENT_SKINS.map((skin) => ({
+  if (!theme) return ORDINARY_ANCIENT_SKINS.map((skin) => ({ ...skin, profession: "adventurer" }));
+  return [...ORDINARY_ANCIENT_SKINS.map((skin) => ({
     ...skin,
     profession: job,
     zh: theme.zh + " \xB7 " + (skin.rarity ? skin.zh : "\u5B66\u5F92\u670D"),
     en: theme.en + " \xB7 " + (skin.rarity ? skin.en : "Apprentice"),
     cloth: theme.cloth,
     accent: skin.rarity >= 2 ? skin.accent : theme.accent
-  }));
+  })), ...PREMIUM_ANCIENT_SKINS.filter((skin) => skin.profession === job)];
 }
 export {
   ANCIENT_SKINS,
   DEFAULT_SKIN,
+  ORDINARY_ANCIENT_SKINS,
+  PREMIUM_ANCIENT_SKINS,
   SKIN_COLORS,
   SKIN_DRAW_COST,
   SKIN_DRAW_COUNT,
@@ -101,8 +121,10 @@ export {
   SKIN_PROFESSIONS,
   SKIN_RARITIES,
   ancientProfessionSkins,
+  ancientSkinProfession,
   drawAncientSkinFragments,
   equippedAncientSkin,
+  grantRequestedAncientSkins,
   ownedAncientSkins,
   skinFragmentCost,
   unlockAncientSkin

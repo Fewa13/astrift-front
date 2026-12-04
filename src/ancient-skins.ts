@@ -1,7 +1,7 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 export const DEFAULT_SKIN='wanderer';
-export const SKIN_RARITIES=[['普通','Common'],['稀有','Rare'],['史诗','Epic'],['传说','Legendary'],['神话','Mythic'],['超圣','Transcendent']];
-export const SKIN_COLORS=['#c3c9c4','#5bb8df','#ac75ec','#ffca5b','#ee6b99','#e7f9ff'];
+export const SKIN_RARITIES=[['普通','Common'],['稀有','Rare'],['史诗','Epic'],['传说','Legendary'],['神话','Mythic'],['超圣','Transcendent'],['天穹','Celestial']];
+export const SKIN_COLORS=['#c3c9c4','#5bb8df','#ac75ec','#ffca5b','#ee6b99','#e7f9ff','#80dfff'];
 
 const designs=[
  ['wanderer','行旅者','Wanderer',0,0x615547,0xc4a479,0x45484a,'plain'],
@@ -22,7 +22,15 @@ const designs=[
  ['void','虚空织者','Void Weaver',5,0x392a50,0xe1a6fc,0x241c35,'void'],
 ] as const;
 
-export const ANCIENT_SKINS=designs.map(([id,zh,en,rarity,cloth,accent,boots,style])=>({id,zh,en,rarity,cloth,accent,boots,style}));
+export const ORDINARY_ANCIENT_SKINS=designs.map(([id,zh,en,rarity,cloth,accent,boots,style])=>({id,zh,en,rarity,cloth,accent,boots,style}));
+export const PREMIUM_ANCIENT_SKINS=[
+ {id:'celestial-astral-sovereign',zh:'星穹执政官',en:'Astral Sovereign',rarity:6,cloth:0x10233e,accent:0x85eeff,boots:0x26394a,style:'orbit',profession:'spacelord'},
+ {id:'celestial-eternal-regent',zh:'永序执政官',en:'Eternal Regent',rarity:6,cloth:0x252131,accent:0xffdb8a,boots:0x26394a,style:'orbit',profession:'timelord'},
+ {id:'celestial-azure-dragonblade',zh:'苍龙御刃',en:'Azure Dragonblade',rarity:6,cloth:0x12395c,accent:0x48cfff,boots:0x26394a,style:'orbit',profession:'swordsman'},
+];
+export const ANCIENT_SKINS=[...ORDINARY_ANCIENT_SKINS,...PREMIUM_ANCIENT_SKINS];
+export function ancientSkinProfession(id:string){return PREMIUM_ANCIENT_SKINS.find(s=>s.id===id)?.profession;}
+export function grantRequestedAncientSkins(profile:{ancientSkins?:string[]},name:string){const ids=name==='dragonheart'?['celestial-eternal-regent']:name==='龙情问悦'?['celestial-astral-sovereign','celestial-azure-dragonblade']:[];let changed=false;for(const id of ids)if(!profile.ancientSkins?.includes(id)){(profile.ancientSkins??=[]).push(id);changed=true;}return changed;}
 type SkinProfile={profession?:string;ancientSkin?:string;ancientSkinByJob?:Record<string,string>;ancientSkins?:string[];ancientSkinFragments?:Record<string,number>};
 export function ownedAncientSkins(profile:SkinProfile):string[]{
  const unlocked=new Set([DEFAULT_SKIN,...(profile.ancientSkins||[])]);
@@ -30,7 +38,7 @@ export function ownedAncientSkins(profile:SkinProfile):string[]{
 }
 export function equippedAncientSkin(profile:SkinProfile){
  const id=profile.ancientSkinByJob?.[profile.profession||'adventurer']||profile.ancientSkin;
- return id&&ownedAncientSkins(profile).includes(id)?id:DEFAULT_SKIN;
+ return id&&ownedAncientSkins(profile).includes(id)&&(!ancientSkinProfession(id)||ancientSkinProfession(id)===profile.profession)?id:DEFAULT_SKIN;
 }
 
 export const SKIN_DRAW_COST=150;
@@ -41,7 +49,7 @@ export function skinFragmentCost(rarity:number){
 }
 export function drawAncientSkinFragments(profile:SkinProfile&{coins:number},random=Math.random){
  const owned=new Set(ownedAncientSkins(profile));
- const pool=ANCIENT_SKINS.filter(skin=>!owned.has(skin.id));
+ const pool=ORDINARY_ANCIENT_SKINS.filter(skin=>!owned.has(skin.id));
  if(!pool.length)return {error:'所有皮肤已解锁 / All skins unlocked'};
  if(profile.coins<SKIN_DRAW_COST)return {error:'远古金币不足 / Not enough Ancient Gold'};
  const total=pool.reduce((sum,skin)=>sum+SKIN_DRAW_WEIGHTS[skin.rarity],0);
@@ -57,7 +65,7 @@ export function drawAncientSkinFragments(profile:SkinProfile&{coins:number},rand
  return {fragments};
 }
 export function unlockAncientSkin(profile:SkinProfile,id:string){
- const skin=ANCIENT_SKINS.find(skin=>skin.id===id);
+ const skin=ORDINARY_ANCIENT_SKINS.find(skin=>skin.id===id);
  if(!skin||ownedAncientSkins(profile).includes(id))return '皮肤已解锁或不存在 / Skin already unlocked or unavailable';
  const cost=skinFragmentCost(skin.rarity);
  if(!profile.ancientSkinFragments||(profile.ancientSkinFragments[id]||0)<cost)return '皮肤碎片不足 / Not enough skin fragments';
@@ -87,10 +95,10 @@ export const SKIN_PROFESSIONS={
 export function ancientProfessionSkins(profession?:string){
  const job=profession&&Object.hasOwn(SKIN_PROFESSIONS,profession)?profession as keyof typeof SKIN_PROFESSIONS:undefined;
  const theme=job&&SKIN_PROFESSIONS[job];
- if(!theme)return ANCIENT_SKINS.map(skin=>({...skin,profession:'adventurer'}));
- return ANCIENT_SKINS.map(skin=>({...skin,profession:job,
+ if(!theme)return ORDINARY_ANCIENT_SKINS.map(skin=>({...skin,profession:'adventurer'}));
+ return [...ORDINARY_ANCIENT_SKINS.map(skin=>({...skin,profession:job,
   zh:theme.zh+' · '+(skin.rarity?skin.zh:'学徒服'),
   en:theme.en+' · '+(skin.rarity?skin.en:'Apprentice'),
   cloth:theme.cloth,accent:skin.rarity>=2?skin.accent:theme.accent,
- }));
+ })),...PREMIUM_ANCIENT_SKINS.filter(skin=>skin.profession===job)];
 }

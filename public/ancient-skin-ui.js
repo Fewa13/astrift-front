@@ -1,3 +1,4 @@
+import {releaseAncientInstances} from './ancient-model-cleanup.js';
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 import * as T from './three.module.js';
 import {ancientProfessionSkins,SKIN_COLORS,SKIN_RARITIES,DEFAULT_SKIN,SKIN_DRAW_COST,SKIN_DRAW_COUNT,SKIN_DRAW_WEIGHTS,skinFragmentCost,ownedAncientSkins,equippedAncientSkin} from './ancient-skins.js?v=20261111-skin-polish-1';
@@ -22,7 +23,7 @@ export function createAncientSkinUI(){
    const drawButton=el(heading,'button',(english?'Draw · ':'抽奖 · ')+SKIN_DRAW_COST+(english?' Gold':' 金币'));
    drawButton.type='button';drawButton.disabled=profile.coins<SKIN_DRAW_COST||own.size===skins.length;
    const odds=el(banner,'details');el(odds,'summary',english?'Fragment odds':'碎片概率');
-   const pool=skins.filter(skin=>!own.has(skin.id));
+   const pool=skins.filter(skin=>skin.rarity<6&&!own.has(skin.id));
    const total=pool.reduce((sum,skin)=>sum+SKIN_DRAW_WEIGHTS[skin.rarity],0);
    if(total)for(const [rarity,labels] of SKIN_RARITIES.entries()){
     const weight=pool.filter(skin=>skin.rarity===rarity).length*SKIN_DRAW_WEIGHTS[rarity];
@@ -69,8 +70,8 @@ export function createAncientSkinUI(){
     const unlocked=own.has(skin.id),worn=skin.id===equipped;
     if(unlocked){
      const equip=el(caption,'button',worn?(english?'Equipped':'已装备'):(english?'Equip':'装备'));
-     equip.type='button';equip.disabled=worn;equip.onclick=()=>void action('equipSkin',{id:skin.id});
-    }else{
+     if(skin.rarity===6)el(caption,'small',english?'Inspect in game: V / ◇ on mobile':'游戏内检视：V / 手机 ◇ 按钮');equip.type='button';equip.disabled=worn;equip.onclick=()=>void action('equipSkin',{id:skin.id});
+    }else if(skin.rarity===6){el(caption,'span',english?'Exclusive cosmetic':'专属外观');}else{
      const count=profile.ancientSkinFragments?.[skin.id]||0,cost=skinFragmentCost(skin.rarity);
      el(caption,'span',(english?'Fragments ':'碎片 ')+count+' / '+cost);
      const progress=el(caption,'progress');progress.max=cost;progress.value=count;
@@ -121,6 +122,7 @@ function createPreview(){
   const framing=distance*Math.max(1,actor.userData.height/2.15,1/Math.max(.7,camera.aspect));
   const horizontal=Math.cos(elevation)*framing;
   camera.position.set(Math.sin(azimuth)*horizontal,focus+Math.sin(elevation)*framing,Math.cos(azimuth)*horizontal);
+  if(actor.userData.premium){actor.userData.premium.update(performance.now()/1000);schedule();}
   camera.lookAt(0,focus,0);renderer.render(scene,camera);
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(draw);}
@@ -145,13 +147,13 @@ function createPreview(){
   },
   show(nextId,nextProfession){
    if(actor&&id===nextId&&profession===nextProfession)return;
-   if(actor)scene.remove(actor);
+   if(actor)releaseAncientInstances(actor);
    id=nextId;profession=nextProfession;
    actor=createAncientSkinModel(id,profession);scene.add(actor);schedule();
   },
   dispose(){
    observer.disconnect();cancelAnimationFrame(frame);
-   renderer.dispose();renderer.forceContextLoss();canvas.remove();
+   if(actor)releaseAncientInstances(actor);actor=null;renderer.dispose();renderer.forceContextLoss();canvas.remove();
   }
  };
 }

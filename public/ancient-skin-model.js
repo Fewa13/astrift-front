@@ -1,3 +1,6 @@
+import {createCelestialSkin as createAzure} from './prototypes/azure-dragon/model.js';
+import {createCelestialSkin as createTime} from './prototypes/chronarch/model.js';
+import {createCelestialSkin as createSpace} from './prototypes/celestial/model.js';
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 import * as T from './three.module.js';
 import {ancientProfessionSkins} from './ancient-skins.js';
@@ -352,6 +355,9 @@ function makeModel(skin){
  return root;
 }
 export function createAncientSkinModel(id,profession){
+ const premium={'celestial-azure-dragonblade':createAzure,'celestial-eternal-regent':createTime,'celestial-astral-sovereign':createSpace}[id];
+ if(premium){const skin=premium(),root=skin.model;root.userData.premium=skin;skin.update(0);return root;}
+
  const choices=ancientProfessionSkins(profession);
  const skin=choices.find(item=>item.id===id)||choices[0];
  const key=skin.profession+':'+skin.id;

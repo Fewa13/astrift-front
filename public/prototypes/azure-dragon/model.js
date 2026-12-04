@@ -1,7 +1,7 @@
-// © 2026 Felix — Astrift. Unreleased visual prototype; no inventory/payment hooks.
+// © 2026 Felix — Astrift. Exclusive cosmetic model; acquisition is controlled by the server.
 import * as T from '../../three.module.js';
 import {createAncientSkinModel} from '../../ancient-skin-model.js';
-export const CELESTIAL_SKIN={id:'celestial-azure-dragonblade',zh:'苍龙御刃',en:'Azure Dragonblade',tier:'Celestial',profession:'swordsman',released:false};
+export const CELESTIAL_SKIN={id:'celestial-azure-dragonblade',zh:'苍龙御刃',en:'Azure Dragonblade',tier:'Celestial',profession:'swordsman',released:true};
 const gold=0xc9b681,ivory=0x9fbfd9,navy=0x112b50,cyan=0x8be9ff;
 function mergeParts(parts){const position=[],normal=[],color=[];for(const{geo,matrix,tint}of parts){const g=geo.index?geo.toNonIndexed():geo.clone();g.applyMatrix4(matrix);position.push(...g.attributes.position.array);normal.push(...g.attributes.normal.array);const c=new T.Color(tint);for(let i=0;i<g.attributes.position.count;i++)color.push(c.r,c.g,c.b);g.dispose();}const g=new T.BufferGeometry();for(const[key,a]of Object.entries({position,normal,color}))g.setAttribute(key,new T.Float32BufferAttribute(a,3));g.computeBoundingSphere();return g;}
 function plate(points,depth=.04){const s=new T.Shape();s.moveTo(...points[0]);for(const p of points.slice(1))s.lineTo(...p);s.closePath();const g=new T.ExtrudeGeometry(s,{depth,steps:1,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:2,curveSegments:1});g.translate(0,0,-depth/2);return g;}
