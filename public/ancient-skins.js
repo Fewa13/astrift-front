@@ -24,7 +24,7 @@ const ORDINARY_ANCIENT_SKINS = designs.map(([id, zh, en, rarity, cloth, accent, 
 const PREMIUM_ANCIENT_SKINS = [
   { id: "celestial-astral-sovereign", zh: "\u661F\u7A79\u6267\u653F\u5B98", en: "Astral Sovereign", rarity: 6, cloth: 1057598, accent: 8777471, boots: 2505034, style: "orbit", profession: "spacelord" },
   { id: "celestial-eternal-regent", zh: "\u6C38\u5E8F\u6267\u653F\u5B98", en: "Eternal Regent", rarity: 6, cloth: 2433329, accent: 16767882, boots: 2505034, style: "orbit", profession: "timelord" },
-  { id: "celestial-azure-dragonblade", zh: "\u82CD\u9F99\u5FA1\u5203", en: "Azure Dragonblade", rarity: 6, cloth: 1194332, accent: 4771839, boots: 2505034, style: "orbit", profession: "swordsman" }
+  { id: "celestial-azure-dragonblade", zh: "\u82CD\u9F99\u5FA1\u5203", en: "Azure Dragonblade", rarity: 6, cloth: 1194332, accent: 4771839, boots: 2505034, style: "orbit", profession: "voidsword" }
 ];
 const ANCIENT_SKINS = [...ORDINARY_ANCIENT_SKINS, ...PREMIUM_ANCIENT_SKINS];
 function ancientSkinInspectionDuration(id) {

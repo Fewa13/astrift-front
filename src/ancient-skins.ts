@@ -26,7 +26,7 @@ export const ORDINARY_ANCIENT_SKINS=designs.map(([id,zh,en,rarity,cloth,accent,b
 export const PREMIUM_ANCIENT_SKINS=[
  {id:'celestial-astral-sovereign',zh:'星穹执政官',en:'Astral Sovereign',rarity:6,cloth:0x10233e,accent:0x85eeff,boots:0x26394a,style:'orbit',profession:'spacelord'},
  {id:'celestial-eternal-regent',zh:'永序执政官',en:'Eternal Regent',rarity:6,cloth:0x252131,accent:0xffdb8a,boots:0x26394a,style:'orbit',profession:'timelord'},
- {id:'celestial-azure-dragonblade',zh:'苍龙御刃',en:'Azure Dragonblade',rarity:6,cloth:0x12395c,accent:0x48cfff,boots:0x26394a,style:'orbit',profession:'swordsman'},
+ {id:'celestial-azure-dragonblade',zh:'苍龙御刃',en:'Azure Dragonblade',rarity:6,cloth:0x12395c,accent:0x48cfff,boots:0x26394a,style:'orbit',profession:'voidsword'},
 ];
 export const ANCIENT_SKINS=[...ORDINARY_ANCIENT_SKINS,...PREMIUM_ANCIENT_SKINS];
 export function ancientSkinInspectionDuration(id?:string){return id==='celestial-azure-dragonblade'?14000:9000;}

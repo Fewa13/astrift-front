@@ -5,7 +5,7 @@ import {createRequire} from 'node:module';
 const {chromium}=createRequire('/Users/jingfeng/Documents/astrift-promo/record-worlds-v7.mjs')('playwright');
 const html=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/ancient.css"><link rel="stylesheet" href="/ancient-skins.css"><body class="ancientPage"><header id="ancientHeader"><div>ASTRIFT // ANCIENT</div><nav id="ancientNav">Navigation</nav></header><main id="ancientPanel" class="ancientSkinOpen"><section class="ancientCard"></section></main><script type="module">
 import{createAncientSkinUI}from'/ancient-skin-ui.js';
-const card=document.querySelector('.ancientCard'),ui=createAncientSkinUI(),profile={profession:'swordsman',ancientSkins:['celestial-azure-dragonblade']};
+const card=document.querySelector('.ancientCard'),ui=createAncientSkinUI(),profile={profession:'voidsword',ancientSkins:['celestial-azure-dragonblade']};
 window.equipped='';ui.render(card,{profile,english:true,account:'scroll-check',action:async(name,args)=>{if(name==='equipSkin'){window.equipped=args.id;return{ok:true}}}});window.uiReady=true;
 </script>`;
 const server=http.createServer((req,res)=>{const path=new URL(req.url,'http://local').pathname;try{res.setHeader('Content-Type',path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':'text/html');res.end(path==='/'?html:fs.readFileSync('public'+path));}catch{res.statusCode=404;res.end();}});

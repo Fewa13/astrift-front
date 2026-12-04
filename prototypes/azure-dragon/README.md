@@ -1,6 +1,6 @@
 # Celestial · 苍龙御刃 / Azure Dragonblade
 
-Exclusive Swordsman cosmetic, integrated into the game skin catalog. Account ownership and profession eligibility are checked by the server. It is excluded from ordinary gold draws and fragment unlocking.
+Exclusive Void Swordmaster cosmetic, integrated into the game skin catalog. Account ownership and profession eligibility are checked by the server. It is excluded from ordinary gold draws and fragment unlocking.
 
 Fourteen-second inspection: materialize a sword, turn and examine both faces, stroke from hilt to tip and back to the dragon head. The carved eye glows red and releases a towering spectral dragon. Look upward, crouch and leap, make perpendicular cuts that leave a persistent X above the blade; the X rises to strike the dragon, which fades and shatters. Return the weapon and settle both arms. The dragon uses instanced scales, animated spine segments, claws, jaws, horns and whiskers. Its overhead orientation stays independent of player yaw.
 
