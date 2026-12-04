@@ -118,7 +118,7 @@ export function createCelestialSkin(){
   const blade=[[-.095,-.12],[-.11,-1.26],[-.07,-1.51],[.09,-1.74],[.28,-1.52],[.31,-1.21],[.24,-.73],[.18,-.12]];
   poly(parent,blade,ivory,0,0,0);poly(parent,blade,0x224e85,.014,0,-.035,.89);
   // A continuous gilded-and-enamel dragon illustration, clipped to the actual blade silhouette.
-  const engraving=new T.Group();engraving.name='azure-coiling-dragon-engraving';parent.add(engraving);
+  const engraving=new T.Group();engraving.name='azure-coiling-dragon-engraving';engraving.position.z=.18;parent.add(engraving);
   const canvas=document.createElement('canvas');canvas.width=512;canvas.height=1024;const ctx=canvas.getContext('2d');
   const X=x=>(x+.29)/.74*512,Y=y=>(-.07-y)/1.72*1024;
   ctx.save();ctx.beginPath();[[ -.095,-.12],[-.11,-1.26],[-.07,-1.51],[.09,-1.74],[.28,-1.52],[.31,-1.21],[.24,-.73],[.18,-.12]].forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));ctx.closePath();ctx.clip();
@@ -212,7 +212,7 @@ export function createCelestialSkin(){
  const burstMaterial=new T.PointsMaterial({color:0x8eeaff,size:.035,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});materials.add(burstMaterial);const dragonBurst=new T.Points(burstGeo,burstMaterial);dragonBurst.name='azure-dragon-dispersal';dragonBurst.userData.nonBlockingCosmetic=true;root.add(dragonBurst);
  const cross=new T.Group();cross.name='azure-rising-cross';cross.userData.nonBlockingCosmetic=true;root.add(cross);
  const slashes=[0,1].map(i=>{const material=new T.MeshBasicMaterial({color:0x8beaff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});materials.add(material);const shape=new T.Shape();shape.moveTo(-1.1,0);shape.lineTo(-.65,.045);shape.lineTo(.65,.045);shape.lineTo(1.1,0);shape.lineTo(.65,-.045);shape.lineTo(-.65,-.045);shape.closePath();const geometry=new T.ShapeGeometry(shape);owned.add(geometry);const mesh=new T.Mesh(geometry,material);mesh.name='azure-dragon-dispersal-slash-'+i;mesh.rotation.z=i? -Math.PI/4:Math.PI/4;cross.add(mesh);return mesh;});
- const eyeMaterial=new T.MeshBasicMaterial({color:0xff1510,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});materials.add(eyeMaterial);const eyeGeometry=new T.SphereGeometry(.03,12,8);owned.add(eyeGeometry);const bladeEye=new T.Mesh(eyeGeometry,eyeMaterial);bladeEye.name='azure-awakened-blade-eye';bladeEye.position.set(.087,-.488,-.31);sword.add(bladeEye);const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64;const glowContext=glowCanvas.getContext('2d'),redGradient=glowContext.createRadialGradient(32,32,1,32,32,32);redGradient.addColorStop(0,'rgba(255,90,40,1)');redGradient.addColorStop(.25,'rgba(255,12,5,.8)');redGradient.addColorStop(1,'rgba(255,0,0,0)');glowContext.fillStyle=redGradient;glowContext.fillRect(0,0,64,64);const eyeGlowTexture=new T.CanvasTexture(glowCanvas);textures.add(eyeGlowTexture);const eyeHaloMaterial=new T.SpriteMaterial({map:eyeGlowTexture,color:0xff3020,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,depthTest:false});materials.add(eyeHaloMaterial);const eyeHalo=new T.Sprite(eyeHaloMaterial);eyeHalo.name='azure-dragon-eye-red-flare';eyeHalo.scale.setScalar(.23);bladeEye.add(eyeHalo);
+ const eyeMaterial=new T.MeshBasicMaterial({color:0xff1510,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});materials.add(eyeMaterial);const eyeGeometry=new T.SphereGeometry(.03,12,8);owned.add(eyeGeometry);const bladeEye=new T.Mesh(eyeGeometry,eyeMaterial);bladeEye.name='azure-awakened-blade-eye';bladeEye.position.set(.087,-.488,-.13);sword.add(bladeEye);const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64;const glowContext=glowCanvas.getContext('2d'),redGradient=glowContext.createRadialGradient(32,32,1,32,32,32);redGradient.addColorStop(0,'rgba(255,90,40,1)');redGradient.addColorStop(.25,'rgba(255,12,5,.8)');redGradient.addColorStop(1,'rgba(255,0,0,0)');glowContext.fillStyle=redGradient;glowContext.fillRect(0,0,64,64);const eyeGlowTexture=new T.CanvasTexture(glowCanvas);textures.add(eyeGlowTexture);const eyeHaloMaterial=new T.SpriteMaterial({map:eyeGlowTexture,color:0xff3020,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,depthTest:false});materials.add(eyeHaloMaterial);const eyeHalo=new T.Sprite(eyeHaloMaterial);eyeHalo.name='azure-dragon-eye-red-flare';eyeHalo.scale.setScalar(.23);bladeEye.add(eyeHalo);
  for(const y of[.98,1.015])add(body,box,ivory,0,y,-.225,.40,.014,.018);add(body,gem,gold,.02,1.0,-.25,.09,.09,.03);add(body,gem,cyan,.02,1.0,-.27,.04,.055,.018,0,0,0,glow);
  const gripPoint=new T.Vector3(0,.10,0);
  const handPoint=new T.Vector3(0,-.44,0);
@@ -237,17 +237,17 @@ export function createCelestialSkin(){
   const examine=smooth(1.7,2,inspect)*(1-smooth(3.6,4,inspect));
   const flip=Math.sin((inspect-1.7)*Math.PI*1.15)*examine;
 
-  const weaponScale=.72*Math.max(.015,draw*(1-returning));sword.scale.setScalar(weaponScale);sword.rotation.set(.18*flip,2.2*flip,Math.PI/2+flip*.22+(inspect>=9.85&&inspect<10.9?(inspect<10.3?-.9+first*1.8:.9-second*1.8):0));
+  const weaponScale=.72*Math.max(.015,draw*(1-returning));sword.scale.setScalar(weaponScale);sword.rotation.set(.10*flip,0,Math.PI/2+flip*.10+(inspect>=9.85&&inspect<10.9?(inspect<10.3?-.9+first*1.8:.9-second*1.8):0));sword.rotateY(2.2*flip);
   const cutX=inspect>=9.85&&inspect<10.3?first*.26:inspect>=10.3&&inspect<10.9?.26-second*.26:0;const cutY=inspect>=9.85&&inspect<10.3?first*.26:inspect>=10.3&&inspect<10.9?.26+second*.26:0;
-  const desiredGrip=new T.Vector3(-.30+cutX,1.22+(inspect>=9.4&&inspect<10.9?.20:0)+cutY,-.28).lerp(portalPoint,1-horizontal);
+  const desiredGrip=new T.Vector3(-.30+cutX,1.28+(inspect>=9.4&&inspect<10.9?.20:0)+cutY,-.43-.30*examine).lerp(portalPoint,1-horizontal);
   sword.position.copy(desiredGrip).sub(gripPoint.clone().multiplyScalar(weaponScale).applyEuler(sword.rotation));
   // Place the hand on the hilt, with the forearm reaching forward rather than through the torso.
   if(active){
    const shoulder=new T.Vector3(-.33,1.41,0),target=desiredGrip.clone(),reach=target.clone().sub(shoulder);
-   reach.setLength(handPoint.length());target.copy(shoulder).add(reach);
+   right.scale.y=1+.4*examine;reach.setLength(handPoint.length()*right.scale.y);target.copy(shoulder).add(reach);
    right.position.copy(shoulder);right.quaternion.setFromUnitVectors(handPoint.clone().normalize(),reach.clone().normalize());
    sword.position.copy(target).sub(gripPoint.clone().multiplyScalar(weaponScale).applyEuler(sword.rotation));
-   sword.updateMatrix();const stroke=smooth(4.35,5.65,inspect),toHead=smooth(5.65,6.3,inspect),strokeY=.1-1.55*stroke+.962*toHead;const supportShoulder=new T.Vector3(.33,1.41,0),strokePoint=new T.Vector3(.087,strokeY,-.46).applyMatrix4(sword.matrix),support=new T.Vector3(.35,1.02,-.20).lerp(strokePoint,touch*(1-smooth(6.35,6.8,inspect))).sub(supportShoulder);
+   sword.updateMatrix();const stroke=smooth(4.35,5.65,inspect),toHead=smooth(5.65,6.3,inspect),strokeY=.1-1.55*stroke+.962*toHead;const supportShoulder=new T.Vector3(.33,1.41,0),strokePoint=new T.Vector3(.087,strokeY,-.25).applyMatrix4(sword.matrix),support=new T.Vector3(.35,1.02,-.20).lerp(strokePoint,touch*(1-smooth(6.35,6.8,inspect))).sub(supportShoulder);
    left.scale.y=1+(Math.min(1.65,support.length()/handPoint.length())-1)*touch*(1-settle);left.position.copy(supportShoulder);left.quaternion.setFromUnitVectors(handPoint.clone().normalize(),support.normalize());
    if(settle>0){right.quaternion.slerp(new T.Quaternion(),settle);left.quaternion.slerp(new T.Quaternion(),settle);}
   }
