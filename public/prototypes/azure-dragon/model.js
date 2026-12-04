@@ -155,11 +155,12 @@ export function createCelestialSkin(){
  const backSword=new T.Group();backSword.name='azure-back-dao';backSword.position.set(-.33,1.69,.56);backSword.rotation.set(0,Math.PI,-.35);body.add(backSword);dragonDao(backSword);
  const sword=new T.Group();sword.name='azure-inspection-dao';body.add(sword);dragonDao(sword);
  // Articulated imperial dragon. Every ring, scale and limb follows the travelling spine wave.
- const flyingDragon=new T.Group();flyingDragon.name='azure-living-dragon';root.add(flyingDragon);
+ const flyingDragon=new T.Group();flyingDragon.name='azure-living-dragon';flyingDragon.userData.nonBlockingCosmetic=true;root.add(flyingDragon);
  const dragonMetal=new T.MeshStandardMaterial({color:0x17699a,metalness:.65,roughness:.32});
  const dragonGold=new T.MeshStandardMaterial({color:0xe8bf68,metalness:.8,roughness:.28});
  const dragonGlow=new T.MeshBasicMaterial({color:0x66dcff,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false});
  const dragonEye=new T.MeshBasicMaterial({color:0xff3026});
+ dragonMetal.emissive.setHex(0x126baf);dragonMetal.emissiveIntensity=.8;dragonGold.emissive.setHex(0x287da9);dragonGold.emissiveIntensity=.45;
  const darkDragon=new T.MeshStandardMaterial({color:0x102638,roughness:.65});
  [dragonMetal,dragonGold,dragonGlow,dragonEye,darkDragon].forEach(m=>materials.add(m));
  const dragonGeos={sphere:new T.SphereGeometry(1,16,10),cone:new T.ConeGeometry(1,1,7),box:new T.BoxGeometry(1,1,1),scale:new T.OctahedronGeometry(1,0)};
@@ -206,10 +207,10 @@ export function createCelestialSkin(){
   for(const {mesh,nodes}of dragonInstances){nodes.forEach((node,i)=>{dragonMatrix.multiplyMatrices(dragonInverse,node.matrixWorld);mesh.setMatrixAt(i,dragonMatrix);});mesh.instanceMatrix.needsUpdate=true;}
 
  }
- const portal=new T.Group();portal.name='azure-void-portal';root.add(portal);for(let i=0;i<3;i++){const ring=new T.Mesh(new T.TorusGeometry(.34-i*.055,.012,6,72),i===1?dragonGlow:dragonGold);ring.rotation.z=i*.12;portal.add(ring);}
+ const portal=new T.Group();portal.name='azure-void-portal';portal.userData.nonBlockingCosmetic=true;root.add(portal);for(let i=0;i<3;i++){const ring=new T.Mesh(new T.TorusGeometry(.34-i*.055,.012,6,72),i===1?dragonGlow:dragonGold);ring.rotation.z=i*.12;portal.add(ring);}
  const burstGeo=new T.BufferGeometry(),burstPositions=new Float32Array(72*3);burstGeo.setAttribute('position',new T.BufferAttribute(burstPositions,3));owned.add(burstGeo);
- const burstMaterial=new T.PointsMaterial({color:0x8eeaff,size:.035,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});materials.add(burstMaterial);const dragonBurst=new T.Points(burstGeo,burstMaterial);dragonBurst.name='azure-dragon-dispersal';root.add(dragonBurst);
- const slashes=[0,1].map(i=>{const material=new T.MeshBasicMaterial({color:0x69dfff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});materials.add(material);const mesh=new T.Mesh(new T.TorusGeometry(1,.035,6,48,Math.PI*1.12),material);mesh.name='azure-dragon-dispersal-slash-'+i;root.add(mesh);mesh.position.set(.35+i*.18,1.42-i*.15,.42);mesh.rotation.z=-.55+i*.18;return mesh});
+ const burstMaterial=new T.PointsMaterial({color:0x8eeaff,size:.035,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});materials.add(burstMaterial);const dragonBurst=new T.Points(burstGeo,burstMaterial);dragonBurst.name='azure-dragon-dispersal';dragonBurst.userData.nonBlockingCosmetic=true;root.add(dragonBurst);
+ const slashes=[0,1].map(i=>{const material=new T.MeshBasicMaterial({color:0x69dfff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});materials.add(material);const mesh=new T.Mesh(new T.TorusGeometry(1,.035,6,48,Math.PI*1.12),material);mesh.name='azure-dragon-dispersal-slash-'+i;mesh.userData.nonBlockingCosmetic=true;root.add(mesh);mesh.position.set(.35+i*.18,1.42-i*.15,.42);mesh.rotation.z=-.55+i*.18;return mesh});
  for(const y of[.98,1.015])add(body,box,ivory,0,y,-.225,.40,.014,.018);add(body,gem,gold,.02,1.0,-.25,.09,.09,.03);add(body,gem,cyan,.02,1.0,-.27,.04,.055,.018,0,0,0,glow);
  const gripPoint=new T.Vector3(0,.10,0);
  const handPoint=new T.Vector3(0,-.44,0);
@@ -245,7 +246,7 @@ export function createCelestialSkin(){
   const heldPos=body.localToWorld(desiredGrip.clone());
   flyingDragon.visible=flight>.01&&effects!=='off';dragonEye.color.setHex(0xff392e);
   const orbit=(inspect-4.4)*.62;
-  const path=phase=>new T.Vector3(Math.sin(phase)*.62,2.83+Math.sin(phase*1.7)*.17,-.10+Math.sin(phase*1.35+.5)*.42);
+  const path=phase=>new T.Vector3(Math.sin(phase)*.62,4.25+Math.sin(phase*1.7)*.24,-.10+Math.sin(phase*1.35+.5)*.42);
   const overhead=path(orbit),bladeDragon=new T.Vector3(-.28,1.25,-.55),lift=smooth(3.75,4.55,inspect);
   const localOverhead=root.worldToLocal(root.getWorldPosition(new T.Vector3()).add(overhead));
   flyingDragon.position.copy(bladeDragon).lerp(localOverhead,lift);
@@ -253,10 +254,10 @@ export function createCelestialSkin(){
   const tangent=path(orbit+.02).sub(path(orbit-.02)).normalize();
   const heading=new T.Quaternion().setFromUnitVectors(new T.Vector3(1,0,0),tangent);
   const parentHeading=root.getWorldQuaternion(new T.Quaternion()).invert();flyingDragon.quaternion.copy(parentHeading.multiply(heading));
-  flyingDragon.scale.setScalar(.82*lift);
+  flyingDragon.scale.setScalar(2.5*lift);
   const fade=smooth(6.85,7.35,inspect),dispersal=smooth(7.35,7.85,inspect);
-  for(const mat of [dragonMetal,dragonGold,dragonEye,darkDragon]){mat.transparent=true;mat.opacity=1-fade*.92;mat.depthWrite=fade<.1;}
-  dragonGlow.opacity=.8*(1-fade);
+  for(const mat of [dragonMetal,dragonGold,dragonEye,darkDragon]){mat.transparent=true;mat.opacity=(mat===darkDragon?.08:mat===dragonEye?.65:mat===dragonGold?.32:.22)*(1-fade*.96);mat.depthWrite=false;mat.blending=T.AdditiveBlending;}
+  dragonGlow.opacity=.36*(1-fade);
   dragonBurst.visible=active&&inspect>=7.35&&inspect<7.85&&effects!=='off';burstMaterial.opacity=Math.sin(dispersal*Math.PI);
   for(let i=0;i<72;i++){const a=i*2.39996,r=.12+dispersal*(.7+(i%9)*.12);burstPositions[i*3]=localOverhead.x+Math.cos(a)*r;burstPositions[i*3+1]=localOverhead.y+Math.sin(a)*r*.65;burstPositions[i*3+2]=localOverhead.z+Math.sin(i*1.7)*r*.6;}burstGeo.attributes.position.needsUpdate=true;
   flyingDragon.visible=active&&inspect>=3.75&&inspect<7.35&&effects!=='off';
