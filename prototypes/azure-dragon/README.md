@@ -2,7 +2,7 @@
 
 Exclusive Swordsman cosmetic, integrated into the game skin catalog. Account ownership and profession eligibility are checked by the server. It is excluded from ordinary gold draws and fragment unlocking.
 
-Nine-second inspection: materialize a sword from the void, hold it horizontally in front of the torso, stroke the dragon carving, awaken an articulated azure dragon above the player, disperse it with two sword-energy slashes, return the sword and settle both arms. The dragon uses instanced scales, animated spine segments, claws, jaws, horns and whiskers. Its overhead orientation stays independent of player yaw.
+Fourteen-second inspection: materialize a sword, turn and examine both faces, stroke from hilt to tip and back to the dragon head. The carved eye glows red and releases a towering spectral dragon. Look upward, crouch and leap, make perpendicular cuts that leave a persistent X above the blade; the X rises to strike the dragon, which fades and shatters. Return the weapon and settle both arms. The dragon uses instanced scales, animated spine segments, claws, jaws, horns and whiskers. Its overhead orientation stays independent of player yaw.
 
 Desktop V or the icon-only mobile diamond button starts/cancels inspection. Attacking cancels it. Mobile controls hide in lobby, loading, pause, inventory, death and disconnect. Character disposal releases cosmetic resources.
 

@@ -34,7 +34,7 @@ import {ADVANCEMENT_COMBAT_ROUTES,consumeBloodRebirth,queueVoltCounter,winterPro
 import {migrateArtifacts,ARTIFACT_COMBAT,ARTIFACT_TRACE_COUNT,ARTIFACT_CLUES,artifactClueFound,ARTIFACTS,ARTIFACT_ROUTES,canStartArtifactTrial,completeArtifactTrial,recordArtifactVictory,artifactStage,type ArtifactId} from './ancient-artifacts';
 import {awardMastery,masteryReward} from './ancient-mastery';
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
-import {grantRequestedAncientSkins,ancientSkinProfession,ownedAncientSkins,equippedAncientSkin,drawAncientSkinFragments,unlockAncientSkin} from './ancient-skins';
+import {ancientSkinInspectionDuration,grantRequestedAncientSkins,ancientSkinProfession,ownedAncientSkins,equippedAncientSkin,drawAncientSkinFragments,unlockAncientSkin} from './ancient-skins';
 import {PUZZLE_FLOORS,newPuzzleState,upgradePuzzleState,expireTimedPuzzle,puzzleOperate,puzzleRoomGold,puzzleView,type PuzzleState} from './ancient-puzzle';
 import {gearHuntEligible,gearHuntCounts,gearHuntQuota,gearRerollQuote,gearPromotion,GEAR_LEVELS} from './ancient-gear';
 import {CLIENT_OUTDATED,currentClient,worldActionRequiresVersion} from './client-version';
@@ -1040,7 +1040,7 @@ else this.ctx.acceptWebSocket(server);const p=this.read(row.name,communityId(map
    this.send(ws,{type:'mapSecret',profile:p,solved:p.secrets?.[map]===2,wrong:progress===1&&typeof d.choice==='number'&&d.choice!==secret.story.answer});
    return;
   }
-  if(d.type==='skinInspect'){if(a.hp>0&&ancientSkinProfession(a.skin||'')===a.profession&&!a.drinking){a.skinInspectAt=a.skinInspectAt&&now-a.skinInspectAt<9000?undefined:now;this.writeSocket(ws,a);}return;}
+  if(d.type==='skinInspect'){if(a.hp>0&&ancientSkinProfession(a.skin||'')===a.profession&&!a.drinking){a.skinInspectAt=a.skinInspectAt&&now-a.skinInspectAt<ancientSkinInspectionDuration(a.skin)?undefined:now;this.writeSocket(ws,a);}return;}
   if(d.type==='questTalk'||d.type==='questAccept'){const p=this.read(a.name),npc=String(d.npc||''),q=currentQuest(p);if(q&&questCanTalk(p,npc,a,(ax,az,bx,bz)=>clear(ax,ground(ax,az)+1.5,az,bx,ground(bx,bz)+1.5,bz))){if(d.type==='questTalk')this.send(ws,{type:'questDialogue',id:q.id,npc,profile:p});else if(d.id===q.id){if(q.resonance){this.startTerminusResonance(ws,a,p,q);return;}if(q.terminusCore!==undefined){if(map!=='terminus'||!TERMINUS_RECORDS.every(id=>p.terminus?.records?.[id])){this.send(ws,{type:'questSync',profile:p});return;}p.terminus!.cores=(p.terminus!.cores||0)|(1<<q.terminusCore);const state=this.chapterState(map);state.terminusCores=(state.terminusCores||0)|(1<<q.terminusCore);this.saveChapterState(map,state);}const feature=questChapterFeature(map,npc);if(feature)this.saveChapterState(map,useChapterFeature(this.chapterState(map),feature,true));const completed=advanceQuest(p,{kind:'talk',npc,map});this.save(a.name,p);this.syncQuestHealth(a,p);this.send(ws,{type:'questUpdate',profile:p,completed});}else this.send(ws,{type:'questSync',profile:p});}else this.send(ws,{type:'questSync',profile:p});this.persistAbilities(a);this.persistHealth(a);this.writeSocket(ws,a);return;}
   if(['skill','slot','auxShot','melee','respawn'].includes(String(d.type))){delete a.leisure;delete a.skinInspectAt;}
   if(d.type==='skill'||d.type==='slot'||d.type==='auxShot'){const p=this.read(a.name),oldPosition={x:a.x,y:a.y,z:a.z},oldHealth=a.hp,world=this.world(map),c=this.skillContext(ws,a,world.monsters,map);let error:string|null|undefined;if(d.type==='skill'){

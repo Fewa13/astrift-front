@@ -29,6 +29,7 @@ export const PREMIUM_ANCIENT_SKINS=[
  {id:'celestial-azure-dragonblade',zh:'苍龙御刃',en:'Azure Dragonblade',rarity:6,cloth:0x12395c,accent:0x48cfff,boots:0x26394a,style:'orbit',profession:'swordsman'},
 ];
 export const ANCIENT_SKINS=[...ORDINARY_ANCIENT_SKINS,...PREMIUM_ANCIENT_SKINS];
+export function ancientSkinInspectionDuration(id?:string){return id==='celestial-azure-dragonblade'?14000:9000;}
 export function ancientSkinProfession(id:string){return PREMIUM_ANCIENT_SKINS.find(s=>s.id===id)?.profession;}
 export function grantRequestedAncientSkins(profile:{ancientSkins?:string[]},name:string){const ids=name==='dragonheart'?['celestial-eternal-regent']:name==='龙情问悦'?['celestial-astral-sovereign','celestial-azure-dragonblade']:[];let changed=false;for(const id of ids)if(!profile.ancientSkins?.includes(id)){(profile.ancientSkins??=[]).push(id);changed=true;}return changed;}
 type SkinProfile={profession?:string;ancientSkin?:string;ancientSkinByJob?:Record<string,string>;ancientSkins?:string[];ancientSkinFragments?:Record<string,number>};

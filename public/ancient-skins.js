@@ -27,6 +27,9 @@ const PREMIUM_ANCIENT_SKINS = [
   { id: "celestial-azure-dragonblade", zh: "\u82CD\u9F99\u5FA1\u5203", en: "Azure Dragonblade", rarity: 6, cloth: 1194332, accent: 4771839, boots: 2505034, style: "orbit", profession: "swordsman" }
 ];
 const ANCIENT_SKINS = [...ORDINARY_ANCIENT_SKINS, ...PREMIUM_ANCIENT_SKINS];
+function ancientSkinInspectionDuration(id) {
+  return id === "celestial-azure-dragonblade" ? 14e3 : 9e3;
+}
 function ancientSkinProfession(id) {
   return PREMIUM_ANCIENT_SKINS.find((s) => s.id === id)?.profession;
 }
@@ -121,6 +124,7 @@ export {
   SKIN_PROFESSIONS,
   SKIN_RARITIES,
   ancientProfessionSkins,
+  ancientSkinInspectionDuration,
   ancientSkinProfession,
   drawAncientSkinFragments,
   equippedAncientSkin,
