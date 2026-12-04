@@ -21,7 +21,7 @@ export function createAncientSkinUI(){
    el(text,'strong',english?'Skin Draw':'皮肤抽奖');
    el(text,'p',english?`Get ${SKIN_DRAW_COUNT} fragments per draw`:`每次获得 ${SKIN_DRAW_COUNT} 块碎片`);
    const drawButton=el(heading,'button',(english?'Draw · ':'抽奖 · ')+SKIN_DRAW_COST+(english?' Gold':' 金币'));
-   drawButton.type='button';drawButton.disabled=profile.coins<SKIN_DRAW_COST||own.size===skins.length;
+   drawButton.type='button';drawButton.disabled=profile.coins<SKIN_DRAW_COST||!skins.some(skin=>skin.rarity<6&&!own.has(skin.id));
    const odds=el(banner,'details');el(odds,'summary',english?'Fragment odds':'碎片概率');
    const pool=skins.filter(skin=>skin.rarity<6&&!own.has(skin.id));
    const total=pool.reduce((sum,skin)=>sum+SKIN_DRAW_WEIGHTS[skin.rarity],0);
