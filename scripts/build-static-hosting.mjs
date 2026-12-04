@@ -27,7 +27,7 @@ const revision=createHash('sha256');for(const file of (await fs.readdir(source))
 async function versionFiles(dir){for(const e of await fs.readdir(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory()){await versionFiles(p);continue}if(!/\.(js|html)$/.test(e.name)||e.name.startsWith('three-')||e.name==='three.module.js')continue;let s=await fs.readFile(p,'utf8');s=s.replace(/(['"])(\.{0,2}\/[^'"\s]+\.js)(?:\?[^'"]*)?\1/g,(_,q,url)=>q+url+'?v='+stamp+q);await fs.writeFile(p,s)}}
 // Publish the current unreleased Dragonblade inspection prototype for review.
 const dragonPreview=path.join(out,'prototypes','azure-dragon');await fs.cp(path.join(root,'prototypes','azure-dragon'),dragonPreview,{recursive:true});
-for(const file of ['model.js']){const p=path.join(dragonPreview,file),s=await fs.readFile(p,'utf8');await fs.writeFile(p,s.replaceAll('../../public/three.module.js','../../three.module.js').replaceAll('../../public/ancient-skin-model.js','../../ancient-skin-model.js'))}
+for(const file of ['model.js','preview.js']){const p=path.join(dragonPreview,file),s=await fs.readFile(p,'utf8');await fs.writeFile(p,s.replaceAll('../../public/three.module.js','../../three.module.js').replaceAll('../../public/ancient-skin-model.js','../../ancient-skin-model.js'))}
 await versionFiles(out);startupManifest(out);
 const devBuild=path.resolve(root,'../astrift-html/Astrift-DevBuildAncient.html');
 try{

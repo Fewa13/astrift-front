@@ -154,30 +154,65 @@ export function createCelestialSkin(){
  const inner=new T.Group(),tilted=new T.Group();halo.add(inner,tilted);
  const backSword=new T.Group();backSword.name='azure-back-dao';backSword.position.set(-.33,1.69,.56);backSword.rotation.set(0,Math.PI,-.35);body.add(backSword);dragonDao(backSword);
  const sword=new T.Group();sword.name='azure-inspection-dao';body.add(sword);dragonDao(sword);
- // Reuse the finished engraved relief as the flight silhouette, so its horns, claws and face remain legible in motion.
- const carvedDragon=sword.getObjectByName('azure-coiling-dragon-engraving').clone(true);carvedDragon.name='azure-dragon-carved-relief';carvedDragon.position.set(0,1.02,.10);carvedDragon.scale.setScalar(.74);
- // A separate sculpted dragon leaves the blade as a complete figure, not a glowing loop.
- const flyingDragon=new T.Group();flyingDragon.name='azure-living-dragon';flyingDragon.add(carvedDragon);root.add(flyingDragon);
- const dragonMetal=new T.MeshStandardMaterial({color:0x267cb8,metalness:.78,roughness:.23,emissive:0x07538a,emissiveIntensity:.75});
- const dragonGold=new T.MeshStandardMaterial({color:0xe5c174,metalness:.86,roughness:.23,emissive:0x69451a,emissiveIntensity:.28});
- const dragonGlow=new T.MeshBasicMaterial({color:0x55dfff,transparent:true,opacity:.92,blending:T.AdditiveBlending,depthWrite:false});
- const dragonEye=new T.MeshBasicMaterial({color:0xff392e,emissive:0xff1000,emissiveIntensity:2});
- materials.add(dragonMetal);materials.add(dragonGold);materials.add(dragonGlow);materials.add(dragonEye);
- const spineCurve=new T.CatmullRomCurve3([[-.95,-.48,0],[-.73,-.25,.015],[-.38,-.18,0],[-.16,-.43,-.015],[.10,-.35,0],[.18,.02,.015],[.42,.14,0],[.52,.42,0],[.72,.56,0]].map(([x,y,z])=>new T.Vector3(x,y,z)));
- const spineGeo=new T.TubeGeometry(spineCurve,72,.073,12,false);owned.add(spineGeo);flyingDragon.add(new T.Mesh(spineGeo,dragonMetal));
- const highlightGeo=new T.TubeGeometry(spineCurve,72,.027,8,false);owned.add(highlightGeo);const highlight=new T.Mesh(highlightGeo,dragonGold);highlight.position.z=.048;flyingDragon.add(highlight);
- const eyeL=new T.Mesh(new T.SphereGeometry(.034,12,8),dragonEye),eyeR=eyeL.clone();eyeL.name='azure-dragon-eye-left';eyeR.name='azure-dragon-eye-right';eyeL.position.set(.82,.61,.067);eyeR.position.set(.72,.66,.067);flyingDragon.add(eyeL,eyeR);
- const skull=new T.Mesh(new T.SphereGeometry(1,20,14),dragonMetal);skull.name='azure-dragon-flight-head';skull.position.set(.72,.54,0);skull.scale.set(.22,.15,.105);flyingDragon.add(skull);
- const muzzle=new T.Mesh(new T.ConeGeometry(.105,.29,8),dragonGold);muzzle.rotation.z=-Math.PI/2;muzzle.position.set(.91,.49,.012);flyingDragon.add(muzzle);
- function dragonTube(points,radius,material){const curve=new T.CatmullRomCurve3(points.map(([x,y,z])=>new T.Vector3(x,y,z))),geo=new T.TubeGeometry(curve,20,radius,8,false);owned.add(geo);flyingDragon.add(new T.Mesh(geo,material));}
- dragonTube([[.65,.63,0],[.58,.79,0],[.45,.91,0],[.35,.98,0]],.027,dragonGold);dragonTube([[.78,.64,0],[.80,.80,0],[.74,.94,0],[.66,1.02,0]],.024,dragonGold);
- dragonTube([[.72,.48,.04],[.84,.39,.04],[.97,.38,.04]],.014,dragonGlow);dragonTube([[.70,.46,-.04],[.82,.35,-.04],[.94,.32,-.04]],.012,dragonGold);
- for(const [x,y,dir] of [[-.62,-.27,-1],[-.18,-.26,-1],[.24,-.22,1],[.34,.17,1]]){dragonTube([[x,y,0],[x+dir*.09,y-.10,.015],[x+dir*.12,y-.17,.03]],.036,dragonMetal);dragonTube([[x+dir*.12,y-.17,.03],[x+dir*.18,y-.19,.04]],.016,dragonGold);}
- for(let i=0;i<15;i++){const point=spineCurve.getPoint(.12+i*.047),scale=new T.Mesh(new T.OctahedronGeometry(.084,0),i%3===0?dragonGold:dragonMetal);scale.position.copy(point);scale.position.z=.071;scale.scale.set(.8,1.35,.42);flyingDragon.add(scale);}
+ // Articulated imperial dragon. Every ring, scale and limb follows the travelling spine wave.
+ const flyingDragon=new T.Group();flyingDragon.name='azure-living-dragon';root.add(flyingDragon);
+ const dragonMetal=new T.MeshStandardMaterial({color:0x17699a,metalness:.65,roughness:.32});
+ const dragonGold=new T.MeshStandardMaterial({color:0xe8bf68,metalness:.8,roughness:.28});
+ const dragonGlow=new T.MeshBasicMaterial({color:0x66dcff,transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false});
+ const dragonEye=new T.MeshBasicMaterial({color:0xff3026});
+ const darkDragon=new T.MeshStandardMaterial({color:0x102638,roughness:.65});
+ [dragonMetal,dragonGold,dragonGlow,dragonEye,darkDragon].forEach(m=>materials.add(m));
+ const dragonGeos={sphere:new T.SphereGeometry(1,16,10),cone:new T.ConeGeometry(1,1,7),box:new T.BoxGeometry(1,1,1),scale:new T.OctahedronGeometry(1,0)};
+ Object.values(dragonGeos).forEach(g=>owned.add(g));
+ function dragonPart(parent,shape,mat,p,scale,rotation=0){const m=new T.Mesh(dragonGeos[shape],mat);m.position.set(...p);m.scale.set(...scale);m.rotation.z=rotation;parent.add(m);return m;}
+ function dragonWire(parent,points,radius,mat){const g=new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),20,radius,7,false);owned.add(g);const m=new T.Mesh(g,mat);parent.add(m);return m;}
+ const dragonRings=[];
+ for(let i=0;i<38;i++){const ring=new T.Group(),u=i/37,r=.07+.055*Math.sin(Math.PI*u),tail=Math.min(1,.12+u*6);ring.name='azure-dragon-spine-'+i;flyingDragon.add(ring);dragonRings.push(ring);
+  dragonPart(ring,'sphere',dragonMetal,[0,0,0],[.085,r*tail,r*.86*tail]);
+  for(let j=0;j<3;j++)dragonPart(ring,'scale',j===1?dragonGold:dragonMetal,[0,(j-1)*r*.63,-r*.76],[.058,.047,.021]);
+  if(i%2===0)dragonPart(ring,'cone',dragonGold,[0,r+.037,0],[.035,.105,.027],-.3);
+  dragonPart(ring,'sphere',dragonGold,[0,-r*.80,-.01],[.052,.022,r*.65]);
+ }
+ const dragonHead=new T.Group();dragonHead.name='azure-dragon-flight-head';flyingDragon.add(dragonHead);
+ dragonPart(dragonHead,'sphere',dragonMetal,[.045,.02,0],[.21,.155,.14]);
+ dragonPart(dragonHead,'box',dragonGold,[.19,-.035,0],[.23,.085,.20]);
+ dragonPart(dragonHead,'box',darkDragon,[.20,-.079,-.002],[.24,.024,.18]);
+ const jaw=dragonPart(dragonHead,'box',dragonMetal,[.16,-.115,0],[.26,.045,.16]);
+ for(const side of [-1,1]){
+  dragonPart(dragonHead,'sphere',dragonGold,[.105,.067,side*.117],[.10,.065,.035]);
+  dragonPart(dragonHead,'sphere',dragonEye,[.14,.066,side*.143],[.044,.025,.018]);
+  dragonPart(dragonHead,'box',darkDragon,[.15,.067,side*.16],[.010,.032,.009]);
+  dragonPart(dragonHead,'sphere',darkDragon,[.285,-.008,side*.065],[.026,.014,.019]);
+  for(let j=0;j<3;j++)dragonPart(dragonHead,'cone',dragonGold,[.11+j*.065,-.087,side*.075],[.018,.052,.018],Math.PI);
+  dragonWire(dragonHead,[[-.05,.10,side*.09],[-.14,.24,side*.12],[-.28,.31,side*.16],[-.36,.30,side*.17]],.025,dragonGold);
+  dragonWire(dragonHead,[[.23,-.025,side*.10],[.34,-.02,side*.18],[.39,.065,side*.24],[.30,.13,side*.28]],.010,dragonGold);
+  for(let j=0;j<4;j++)dragonPart(dragonHead,'cone',j%2?dragonGold:dragonMetal,[-.10-j*.035,-.02+j*.04,side*(.11+j*.02)],[.045,.17,.025],.8);
+ }
+ dragonWire(dragonHead,[[.13,-.13,0],[.07,-.23,-.02],[-.06,-.26,-.02],[-.12,-.20,0]],.018,dragonGold);
+ const dragonLimbs=[];
+ for(const [index,side]of [[12,-1],[16,1],[25,-1],[29,1]]){const limb=new T.Group();flyingDragon.add(limb);dragonLimbs.push({limb,index,side});
+  dragonPart(limb,'sphere',dragonMetal,[0,-.07,side*.10],[.055,.11,.055],side*.6);
+  dragonPart(limb,'sphere',dragonGold,[.04,-.16,side*.14],[.07,.055,.06]);
+  for(let j=0;j<3;j++)dragonPart(limb,'cone',dragonGold,[.07+j*.032,-.21,side*(.11+j*.03)],[.018,.09,.018],-.5);
+ }
+ const dragonBatches=new Map();flyingDragon.traverse(node=>{if(!node.isMesh)return;const key=node.geometry.uuid+node.material.uuid;if(!dragonBatches.has(key))dragonBatches.set(key,[]);dragonBatches.get(key).push(node);node.visible=false;});
+ const dragonInstances=[];for(const nodes of dragonBatches.values()){const mesh=new T.InstancedMesh(nodes[0].geometry,nodes[0].material,nodes.length);mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;flyingDragon.add(mesh);dragonInstances.push({mesh,nodes});}
+ const dragonInverse=new T.Matrix4(),dragonMatrix=new T.Matrix4();
+ function dragonSpine(u,t){return new T.Vector3(-1.0+u*1.9,.16*Math.sin(u*Math.PI*3-t*3.1),.07*Math.sin(u*Math.PI*3-t*3.1+.7));}
+ function swimDragon(t){for(let i=0;i<dragonRings.length;i++){const u=i/37,r=dragonRings[i];r.position.copy(dragonSpine(u,t));r.rotation.z=Math.atan2(.16*Math.PI*3*Math.cos(u*Math.PI*3-t*3.1),1.9);}
+  dragonHead.position.copy(dragonSpine(1,t));dragonHead.rotation.z=dragonRings[37].rotation.z*.65;jaw.rotation.z=.08+Math.sin(t*3)*.04;
+  for(const {limb,index,side}of dragonLimbs){limb.position.copy(dragonRings[index].position);limb.rotation.set(Math.sin(t*4+index)*.22,side*.35,Math.sin(t*3+index)*.25);} 
+  flyingDragon.updateMatrixWorld(true);dragonInverse.copy(flyingDragon.matrixWorld).invert();
+  for(const {mesh,nodes}of dragonInstances){nodes.forEach((node,i)=>{dragonMatrix.multiplyMatrices(dragonInverse,node.matrixWorld);mesh.setMatrixAt(i,dragonMatrix);});mesh.instanceMatrix.needsUpdate=true;}
+
+ }
  const portal=new T.Group();portal.name='azure-void-portal';root.add(portal);for(let i=0;i<3;i++){const ring=new T.Mesh(new T.TorusGeometry(.34-i*.055,.012,6,72),i===1?dragonGlow:dragonGold);ring.rotation.z=i*.12;portal.add(ring);}
+ const burstGeo=new T.BufferGeometry(),burstPositions=new Float32Array(72*3);burstGeo.setAttribute('position',new T.BufferAttribute(burstPositions,3));owned.add(burstGeo);
+ const burstMaterial=new T.PointsMaterial({color:0x8eeaff,size:.035,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});materials.add(burstMaterial);const dragonBurst=new T.Points(burstGeo,burstMaterial);dragonBurst.name='azure-dragon-dispersal';root.add(dragonBurst);
  const slashes=[0,1].map(i=>{const material=new T.MeshBasicMaterial({color:0x69dfff,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false});materials.add(material);const mesh=new T.Mesh(new T.TorusGeometry(1,.035,6,48,Math.PI*1.12),material);mesh.name='azure-dragon-dispersal-slash-'+i;root.add(mesh);mesh.position.set(.35+i*.18,1.42-i*.15,.42);mesh.rotation.z=-.55+i*.18;return mesh});
  for(const y of[.98,1.015])add(body,box,ivory,0,y,-.225,.40,.014,.018);add(body,gem,gold,.02,1.0,-.25,.09,.09,.03);add(body,gem,cyan,.02,1.0,-.27,.04,.055,.018,0,0,0,glow);
- const gripPoint=new T.Vector3(0,-.45,-.075);
+ const gripPoint=new T.Vector3(0,.10,0);
+ const handPoint=new T.Vector3(0,-.44,0);
  const dust=particles();dust.name='celestial-stardust';body.add(dust);owned.add(dust.geometry);materials.add(dust.material);
  for(const[parent,groups]of batches)for(const[mat,parts]of groups){const g=mergeParts(parts),mesh=new T.Mesh(g,mat);owned.add(g);parent.add(mesh);}shapes.forEach(g=>g.dispose());
  root.name=CELESTIAL_SKIN.id;root.userData.height=2.95;let disposed=false;
@@ -187,20 +222,40 @@ export function createCelestialSkin(){
   const smooth=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
   const reach=smooth(0,.55,inspect),draw=smooth(.55,1.55,inspect),touch=smooth(3.25,3.75,inspect),flight=smooth(3.75,4.45,inspect)*(1-smooth(6.45,6.85,inspect)),returning=smooth(7.45,8.35,inspect),settle=smooth(8.35,9.0,inspect);
   body.rotation.y=active?(-.10*reach+.16*draw)*(1-settle):0;
-  for(let i=0;i<root.userData.arms.length;i++){const arm=root.userData.arms[i];arm.rotation.z=0;arm.position.z=0;arm.position.x=i===0?-.33:.33;}
+  for(let i=0;i<root.userData.arms.length;i++){const arm=root.userData.arms[i];arm.rotation.z=0;arm.position.set(i===0?-.33:.33,1.41,0);arm.rotation.y=0;}
   const right=root.userData.arms[0],left=root.userData.arms[1];
   if(active){right.position.x=-.33-.08*reach-.12*draw;right.position.z=.10*reach;right.rotation.x=-1.28*reach+.22*draw;right.rotation.z=-.08*reach;left.rotation.x=-.35*draw-.42*touch;left.rotation.z=.10*draw;left.position.z=.10*draw;const gesture=Math.sin(Math.max(0,inspect-3.2)*Math.PI*1.4)*touch;left.rotation.x-=gesture*.24;}
-  const shown=active&&inspect>.52&&inspect<8.55;sword.visible=shown;backSword.visible=!shown;body.updateMatrixWorld(true);
-  const portalPoint=body.localToWorld(new T.Vector3(-.78,1.52,.34)),heldPos=right.localToWorld(gripPoint.clone());
-  const drawT=draw*(1-returning),horizontal=drawT*(1-smooth(7.25,8.0,inspect)),gripTarget=portalPoint.lerp(heldPos,drawT);
-  const finalSwordRot=new T.Euler(0,0,Math.PI*.5),restSwordRot=new T.Euler(0,Math.PI,-.35);
-  sword.rotation.set(restSwordRot.x+(finalSwordRot.x-restSwordRot.x)*horizontal,restSwordRot.y*(1-horizontal),restSwordRot.z*(1-horizontal)+finalSwordRot.z*horizontal);
-  const gripOffset=gripPoint.clone().applyEuler(sword.rotation);sword.position.copy(gripTarget.sub(gripOffset));if(drawT>.98){sword.updateMatrixWorld(true);const actualGrip=sword.localToWorld(gripPoint.clone());sword.position.add(heldPos.clone().sub(actualGrip));}
-  flyingDragon.visible=flight>.01&&effects!=='off';dragonEye.color.setHex(touch>0?0xff392e:0x48cfff);const orbit=inspect*1.85,overhead=new T.Vector3(Math.cos(orbit)*.75,2.55+Math.sin(orbit*1.6)*.22,.32+Math.sin(orbit)*.26),bladeDragon=body.localToWorld(new T.Vector3(-.55,1.9,.48));
-  flyingDragon.position.copy(bladeDragon).lerp(body.localToWorld(overhead),flight);flyingDragon.rotation.set(Math.sin(orbit)*.18,-body.rotation.y,.12+Math.sin(orbit*1.4)*.12);flyingDragon.scale.setScalar(.76+.10*Math.sin(orbit*2));
-  portal.visible=active&&((inspect>.08&&inspect<1.65)||(inspect>7.35&&inspect<8.55));portal.position.copy(portalPoint);portal.rotation.z=inspect*1.3;portal.scale.setScalar(.72+.18*Math.sin(inspect*8));
-  for(const [i,mesh]of slashes.entries()){const age=inspect-(6.62+i*.34),p=Math.max(0,Math.min(1,age/.46));mesh.visible=active&&age>=0&&age<.46;mesh.position.x=.12+p*1.25+i*.18;mesh.position.y=1.48-p*.12-i*.16;mesh.rotation.z=-.52+i*.22;mesh.scale.setScalar(.18+p*.62);mesh.material.opacity=mesh.visible?Math.sin(p*Math.PI)*.95:0;}
-  headRig.rotation.set(-.18*horizontal,-.20*horizontal-.18*touch,0);
+  const shown=active&&inspect>.52&&inspect<8.35;sword.visible=shown;backSword.visible=!shown;body.updateMatrixWorld(true);
+  // All weapon poses stay in body-local space; negative Z is in front of the chest.
+  const portalPoint=new T.Vector3(-.88,1.45,-.58),horizontal=draw*(1-returning);
+  const slashPhase=Math.max(0,inspect-6.35),swing=inspect>6.35&&inspect<7.4?Math.sin(slashPhase*Math.PI*3.7):0;
+  const weaponScale=.72*Math.max(.015,draw*(1-returning));sword.scale.setScalar(weaponScale);sword.rotation.set(0,0,Math.PI/2+swing*.62);
+  const desiredGrip=new T.Vector3(-.30,1.22,-.43).lerp(portalPoint,1-horizontal);
+  sword.position.copy(desiredGrip).sub(gripPoint.clone().multiplyScalar(weaponScale).applyEuler(sword.rotation));
+  // Place the hand on the hilt, with the forearm reaching forward rather than through the torso.
+  if(active){
+   const shoulder=new T.Vector3(-.33,1.41,0),target=desiredGrip.clone(),reach=target.clone().sub(shoulder);
+   reach.setLength(handPoint.length());target.copy(shoulder).add(reach);
+   right.position.copy(shoulder);right.quaternion.setFromUnitVectors(handPoint.clone().normalize(),reach.clone().normalize());
+   sword.position.copy(target).sub(gripPoint.clone().multiplyScalar(weaponScale).applyEuler(sword.rotation));
+   sword.updateMatrix();const supportShoulder=new T.Vector3(.33,1.41,0),strokePoint=new T.Vector3(.04,-.40,-.05).applyMatrix4(sword.matrix),support=new T.Vector3(.30,1.30,-.39).lerp(strokePoint,touch*(1-flight)).sub(supportShoulder);
+   left.position.copy(supportShoulder);left.quaternion.setFromUnitVectors(handPoint.clone().normalize(),support.normalize());
+   if(settle>0){right.quaternion.slerp(new T.Quaternion(),settle);left.quaternion.slerp(new T.Quaternion(),settle);}
+  }
+  const heldPos=body.localToWorld(desiredGrip.clone());
+  flyingDragon.visible=flight>.01&&effects!=='off';dragonEye.color.setHex(0xff392e);
+  const orbit=(inspect-4.4)*1.8,overhead=new T.Vector3(Math.cos(orbit)*.38,2.35+Math.sin(orbit)*.08,-.12+Math.sin(orbit)*.24);
+  const bladeDragon=new T.Vector3(-.28,1.25,-.70);
+  flyingDragon.position.copy(bladeDragon).lerp(overhead,flight);
+  flyingDragon.rotation.set(0,-root.rotation.y,.12+Math.sin(orbit)*.12);
+  flyingDragon.scale.setScalar(.52*smooth(3.75,4.45,inspect));
+  const dispersal=smooth(6.45,7.15,inspect);dragonBurst.visible=active&&dispersal>0&&dispersal<1&&effects!=='off';burstMaterial.opacity=Math.sin(dispersal*Math.PI);
+  for(let i=0;i<72;i++){const a=i*2.39996,r=.12+dispersal*(.4+(i%9)*.08);burstPositions[i*3]=Math.cos(a)*r;burstPositions[i*3+1]=2.35+Math.sin(a)*r*.6;burstPositions[i*3+2]=Math.sin(i*1.7)*r*.5;}burstGeo.attributes.position.needsUpdate=true;
+  flyingDragon.visible=active&&inspect>=3.75&&inspect<6.65&&effects!=='off'; 
+  swimDragon(t);
+  portal.visible=active&&((inspect>.08&&inspect<1.65)||(inspect>7.35&&inspect<8.55));portal.position.copy(body.localToWorld(portalPoint.clone()));portal.rotation.z=inspect*1.3;portal.scale.setScalar(.72+.18*Math.sin(inspect*8));
+  for(const [i,mesh]of slashes.entries()){const age=inspect-(6.62+i*.34),p=Math.max(0,Math.min(1,age/.46));mesh.visible=active&&age>=0&&age<.46;mesh.position.x=.12+p*1.25+i*.18;mesh.position.y=1.65+p*.75-i*.16;mesh.rotation.z=-.52+i*.22;mesh.scale.setScalar(.18+p*.85);mesh.material.opacity=mesh.visible?Math.sin(p*Math.PI)*.95:0;}
+  headRig.rotation.set(.22*horizontal,.15*horizontal,0);
   inner.rotation.x=0;tilted.rotation.x=0;halo.rotation.z=Math.sin(t*.18)*.025;
   for(const item of animatedDragonParts)item.material.uniforms.time.value=t;
   core.rotation.z=Math.sin(t*.8)*.04;const strength=effects==='off'?0:effects==='reduced'?.38:1;dust.visible=effects!=='off';dust.geometry.setDrawRange(0,effects==='full'?192:effects==='reduced'?64:0);coreGlow.visible=effects!=='off';aura.visible=effects!=='off';glowMat.opacity=(.58+Math.sin(t*1.5)*.12)*strength;auraMat.opacity=.15*strength;dust.material.uniforms.time.value=t;dust.material.uniforms.strength.value=strength;dust.material.uniforms.pixelRatio.value=Math.min(2,pixelRatio);mantle.material.uniforms.time.value=t;mantle.material.uniforms.strength.value=strength;shortMantle.material.uniforms.time.value=t;shortMantle.material.uniforms.strength.value=strength;halo.visible=effects!=='off';for(const item of moving)if(item.type==='plate')item.node.visible=effects!=='off';
