@@ -1,6 +1,6 @@
 // Sandbox-only experimental active abilities. All damage returns to the world's authoritative entry.
 import type {ArtifactId} from './ancient-artifacts';
-export type ArtifactCast={id:ArtifactId;stage:number;map:string;started:number;next:number;step:number;base:number;x:number;y:number;z:number;direction:number[];victims:string[];amplified?:string[];echoes?:{x:number;y:number;z:number;next:number;step:number}[]};
+export type ArtifactCast={id:ArtifactId;stage:number;target?:string;source?:{x:number;y:number;z:number};map:string;started:number;next:number;step:number;base:number;x:number;y:number;z:number;direction:number[];victims:string[];amplified?:string[];echoes?:{x:number;y:number;z:number;next:number;step:number}[]};
 export type ArtifactTarget={id:string;hp:number;maxHp:number;x:number;y?:number;z:number;air?:number;weakUntil?:number;slowUntil?:number;vulnerableUntil?:number;artifactHoldUntil?:number;artifactSandMarks?:Record<string,number>;artifactElements?:Record<string,number>};
 export const ARTIFACT_ACTIVE_SECONDS:Record<ArtifactId,number>={hourglass:15,elements:10,void:15,abyss:13,crown:11,divinity:8,origin:9};
 export function tickArtifactCast(c:ArtifactCast,targets:ArtifactTarget[],now:number,owner:string,hit:(m:ArtifactTarget,n:number)=>void,random=Math.random){
@@ -18,7 +18,7 @@ export function tickArtifactCast(c:ArtifactCast,targets:ArtifactTarget[],now:num
  if(c.id==='void'&&[0,3,8,9,11,12,14].includes(i)&&(i<3||c.stage>=2&&i===3||c.stage>=3&&i<=9||c.stage>=4))for(const m of near(i>=11?18:12)){strike(m,i===14?10:i===3?8:4);if(i===3)m.artifactHoldUntil=now+500;}
  if(c.id==='abyss'&&(i===5||i===6&&c.stage>=2||i>=7&&i<13&&c.stage>=3))for(const m of near(c.stage===4?20:14)){strike(m,i===5?8:i===6?5:1.5);m.weakUntil=Math.max(m.weakUntil||0,now+3000);}
  if(c.id==='crown'&&(i===1||i===6&&c.stage>=3||i===8&&c.stage>=4))for(const m of near(18)){strike(m,i===8?12:i===6?8:4);if(c.stage>=2)m.artifactHoldUntil=now+1500;}
- if(c.id==='divinity'&&i===5){const len=Math.hypot(...c.direction)||1,d=c.direction.map(v=>v/len);for(const m of near(35)){const dx=m.x-c.x,dy=(m.y||0)+1-c.y,dz=m.z-c.z,along=dx*d[0]+dy*d[1]+dz*d[2];if(along>=0&&along<=32&&Math.hypot(dx-along*d[0],dy-along*d[1],dz-along*d[2])<3+c.stage)strike(m,6+c.stage*2);}}
+ if(c.id==='divinity'&&i===5)for(const m of near(8))strike(m,6+c.stage*2);
  if(c.id==='origin'&&(i===0||i===6)){for(const m of near(i===6?25:16))strike(m,i===6?6+c.stage*2:4);}
  if(at>=ARTIFACT_ACTIVE_SECONDS[c.id])break;
  }
