@@ -232,14 +232,23 @@ function versionTwoXPNeeded(level) {
 function versionThreeXPNeeded(level) {
   return versionTwoXPNeeded(level) * 2;
 }
-function xpNeeded(level) {
+function versionFourXPNeeded(level) {
   return Math.ceil(versionThreeXPNeeded(level) * 0.75);
 }
+function ancientNormalKillXP(kind, level) {
+  return ancientKillExperience(Math.floor(ancientMonsterXP(kind, level) * (level > 200 ? 0.85 : level >= 150 ? 0.95 : 1)), level);
+}
+function xpNeeded(level) {
+  return Math.max(1, Math.min(versionFourXPNeeded(level), 80 * ancientNormalKillXP("grox", level)));
+}
+function ancientStandardKillXP(kind, level) {
+  return kind === "chief" || kind === "lord" || ANCIENT_KINDS[kind]?.boss ? Math.ceil(xpNeeded(level) / 4) : Math.max(ancientNormalKillXP(kind, level), ancientNormalKillXP("grox", level));
+}
 function migrateAncientGrowth(p) {
-  if ((p.growthVersion || 0) >= 4) return false;
-  const old = p.growthVersion === 3 ? versionThreeXPNeeded(p.level) : p.growthVersion === 2 ? versionTwoXPNeeded(p.level) : p.growthVersion === 1 ? previousXPNeeded(p.level) : legacyXPNeeded(p.level), needed = xpNeeded(p.level), progress = Math.max(0, Math.min(1 - Number.EPSILON, (Number.isFinite(p.xp) ? p.xp : 0) / old));
+  if ((p.growthVersion || 0) >= 5) return false;
+  const old = p.growthVersion === 4 ? versionFourXPNeeded(p.level) : p.growthVersion === 3 ? versionThreeXPNeeded(p.level) : p.growthVersion === 2 ? versionTwoXPNeeded(p.level) : p.growthVersion === 1 ? previousXPNeeded(p.level) : legacyXPNeeded(p.level), needed = xpNeeded(p.level), progress = Math.max(0, Math.min(1 - Number.EPSILON, (Number.isFinite(p.xp) ? p.xp : 0) / old));
   p.xp = Math.min(needed - 1, needed === old ? Math.max(0, Math.floor(Number.isFinite(p.xp) ? p.xp : 0)) : Math.floor(needed * progress));
-  p.growthVersion = 4;
+  p.growthVersion = 5;
   return true;
 }
 function gainXP(p, amount, applyBoost = true) {
@@ -254,7 +263,7 @@ function gainXP(p, amount, applyBoost = true) {
 }
 function newAncientProfile() {
   const weapon = { id: crypto.randomUUID(), gun: "R6", quality: 1, level: 1, stars: 1 };
-  const p = { artifactRevision: 2, growthVersion: 4, level: 1, xp: 0, coins: 0, potions: {}, materials: { wood: 20, stone: 15, bone: 10, core: 0 }, weapons: [weapon], equipped: weapon.id };
+  const p = { artifactRevision: 2, growthVersion: 5, level: 1, xp: 0, coins: 0, potions: {}, materials: { wood: 20, stone: 15, bone: 10, core: 0 }, weapons: [weapon], equipped: weapon.id };
   ensureAncientGear(p);
   return p;
 }
@@ -406,10 +415,12 @@ export {
   ancientMoveCredit,
   ancientMovementMultiplier,
   ancientMovementPath,
+  ancientNormalKillXP,
   ancientObstacles,
   ancientSpread,
   ancientSpreadOffset,
   ancientStacks,
+  ancientStandardKillXP,
   ancientSyncHealth,
   ancientTarget,
   ancientWeaponLoot,
@@ -432,6 +443,7 @@ export {
   tribeSafePosition,
   tribeSurface,
   upgradeCost,
+  versionFourXPNeeded,
   versionThreeXPNeeded,
   versionTwoXPNeeded,
   weaponDamage,

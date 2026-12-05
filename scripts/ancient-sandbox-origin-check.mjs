@@ -5,7 +5,7 @@ const bundle=await build({stdin:{contents:"export * from './src/ancient-origin';
 const R=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 for(const name of ['Admin2','ADMINTEST','龙情问悦','SYNB666','Eno']){assert(R.isAncientSandboxAccount(name));const p=R.newAncientProfile();assert.equal(R.setTestPlayerLevel(name,p,380,true),null);assert.equal(R.setTestPlayerLevel(name,p,380),R.isAncientTestAccount(name)?null:'AdminTest only');}
 assert(!R.isAncientSandboxAccount('admintest2'));assert(!R.isAncientSandboxAccount('random'));
-for(const l of [1,30,65,150,220,300,340,380]){const p=R.newAncientProfile();p.growthVersion=3;p.level=l;p.xp=Math.floor(R.versionThreeXPNeeded(l)*.47);R.migrateAncientGrowth(p);assert.equal(p.level,l);assert.equal(R.xpNeeded(l),Math.ceil(R.versionThreeXPNeeded(l)*.75));assert(Math.abs(p.xp/R.xpNeeded(l)-.47)<.001);assert.equal(R.migrateAncientGrowth(p),false);}
+for(const l of [1,30,65,150,220,300,340,380]){const p=R.newAncientProfile();p.growthVersion=3;p.level=l;p.xp=Math.floor(R.versionThreeXPNeeded(l)*.47);R.migrateAncientGrowth(p);assert.equal(p.level,l);assert(R.xpNeeded(l)<=80*R.ancientNormalKillXP('grox',l));assert(Math.abs(p.xp/R.xpNeeded(l)-.47)<.001);assert.equal(R.migrateAncientGrowth(p),false);}
 for(const v of [...R.ORIGIN_SPAWNS,...R.ORIGIN_BOSSES])assert(!R.chapterBlocked('origin',v.x,v.z,1.8),v.kind+' spawn blocked');
 for(const n of Object.values(R.QUEST_NPCS).filter(n=>n.map==='origin'))assert(!R.chapterBlocked('origin',n.x,n.z,.6),n.name+' blocked');
 const prod=await balanceFixture(),test=await balanceFixture();test.server.enableSandbox();assert.equal(prod.server.sandbox(),false);assert.equal(test.server.sandbox(),true);
