@@ -24,7 +24,7 @@ import {tutorialContext,tutorialEvent,openTutorialManager} from './smart-onboard
 import {buildAuthorityScene} from './ancient-authority-scene.js';
 import {createAuthorityTokens} from './ancient-authority-ui.js';
 import {previewArtifact} from './ancient-artifact-model.js';
-import {ARTIFACTS,ARTIFACT_TRACE_COUNT,ARTIFACT_CLUES,ARTIFACT_ROUTES,ARTIFACT_STAGES,artifactMastery,artifactMasteryRequirement,artifactRequirement,artifactClueFound,canStartArtifactTrial} from './ancient-artifacts.js';
+import {artifactFragmentPlan,artifactFragmentProgress,ARTIFACTS,ARTIFACT_TRACE_COUNT,ARTIFACT_CLUES,ARTIFACT_ROUTES,ARTIFACT_STAGES,artifactMastery,artifactMasteryRequirement,artifactRequirement,artifactClueFound,canStartArtifactTrial} from './ancient-artifacts.js';
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 import {formatAncientNumber} from './ancient-number-format.js';
 import {createAncientSkinUI} from './ancient-skin-ui.js?v=20261111-skin-polish-1';
@@ -300,9 +300,9 @@ function measureAncientNavigation(){const identity=$('ancientHeader').firstEleme
 const navigationResize=new ResizeObserver(measureAncientNavigation);navigationResize.observe($('ancientNav'));navigationResize.observe($('ancientHeader').firstElementChild);if($('ancientQuestTracker'))navigationResize.observe($('ancientQuestTracker'));
 
 function renderPanel(){const end=entryTimer('entry.panel');syncGameplayControls();panelMemory.capture();drawPanel();end({view});if(profile)panelMemory.restore(view+':'+(view==='bag'?inventoryUI.category:view==='shop'?shopCategory:tab));}
-artifactDiscoveryUI=createArtifactDiscovery({scene,camera,en,mobile,canUse:gameplayInputReady,inspect:async id=>{
+artifactDiscoveryUI=createArtifactDiscovery({scene,camera,en,mobile,canUse:gameplayInputReady,inspect:async (id,fragment)=>{
  const ticket=entryEpoch,mapTicket=mapLoadEpoch,map=currentMap,token=accountSession()?.token;
- try{const response=await activityRequest('artifactTrail',{id,check:true});if(ticket!==entryEpoch||mapTicket!==mapLoadEpoch||map!==currentMap||token!==accountSession()?.token)return;if(response.profile)profile=response.profile;identity();combatNotices.push(L('已发现隐藏遗物','Hidden relic discovered'),2500);}catch(error){if(ticket===entryEpoch&&mapTicket===mapLoadEpoch&&map===currentMap&&token===accountSession()?.token)status(error.message);throw error;}
+ try{const response=await activityRequest('artifactTrail',{id,check:true,fragment});if(ticket!==entryEpoch||mapTicket!==mapLoadEpoch||map!==currentMap||token!==accountSession()?.token)return;if(response.profile)profile=response.profile;identity();combatNotices.push(L('已发现隐藏遗物','Hidden relic discovered'),2500);}catch(error){if(ticket===entryEpoch&&mapTicket===mapLoadEpoch&&map===currentMap&&token===accountSession()?.token)status(error.message);throw error;}
 }});
 function renderArtifactAttunement(parent){const run=dungeonUI.getRun();if(run?.status!=='active'||run.artifact?.id!=='elements')return;node('h3',L('五行调谐','Elemental attunement'),parent);for(const [i,element]of ARTIFACT_ELEMENTS.entries())button(L(['火','水','木','金','土'][i],element),async()=>{await dungeonUI.act('artifactAttune',{element});renderPanel()},parent).disabled=run.artifact.attunement===element;}
 let closeArtifactPreview;
@@ -364,6 +364,7 @@ function drawPanel(){closeArtifactPreview?.();closeArtifactPreview=undefined;if(
    if(stage<4){node('p',L(...ARTIFACT_CHALLENGES[id][stage]),item);node('small',L('沉睡：发现与初试 · 觉醒：专属任务 · 超越：高难挑战 · 神化：最终守护者','Dormant: discovery · Awakened: dedicated objectives · Transcendent: hard challenge · Divine: final guardian'),item);}
    if(record?.legacy)node('small',L('旧进度已保留：','Previous progress retained: ')+Math.round(record.legacy.credit*100)+'%'+(record.legacy.ready?L(' · 已解锁初次试炼',' · Initial trial unlocked'):''),item);
    if(stage)node('p',L(...descriptions[id]),item);
+   if(stage>0&&stage<4){const progress=artifactFragmentProgress(profile,id);node('p',L('晋升碎片：','Ascension fragments: ')+progress.found+' / '+progress.total,item);for(const f of artifactFragmentPlan(id,stage)){node('small',(record.fragments?.[f.key]?'✓ ':'◇ ')+L(...AUTHORITY_MAP_NAMES[f.map])+' · '+L(...ARTIFACT_CLUES[f.relic].riddle)+(f.core?L(' · 核心残片',' · Core fragment'):''),item);}}
    node('p',L(...ARTIFACT_CLUES[id].story),item);node('p',L(...ARTIFACT_CLUES[id].riddle),item);
    if(!stage&&artifactClueFound(profile,id)){
     const found=Math.min(record?.trail||0,ARTIFACT_TRACE_COUNT);node('small',found?L('遗物已发现','Relic discovered'):L('探索环境，留意声音、微光与共鸣；靠近后可以交互。','Explore the environment. Listen for a faint tone, watch for motes and resonance, then interact nearby.'),item);

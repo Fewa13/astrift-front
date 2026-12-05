@@ -10,7 +10,7 @@ export const ARTIFACTS={
  divinity:{zh:'破碎神格',en:'Shattered Divinity',level:240,targets:['hourglass_regent','buried_marshal','sky_sovereign','starbound_heart','furnace_regent'],job:'',color:'#f8ace9'},
 };
 export type ArtifactId=keyof typeof ARTIFACTS;
-export type ArtifactRecord={stage:number;trail?:number;marks:Record<string,number>;revision?:number;clue?:boolean;legacy?:{trail:number;marks:Record<string,number>;ready:boolean;credit:number};tasks?:Record<string,number>};
+export type ArtifactRecord={stage:number;fragments?:Record<string,boolean>;trail?:number;marks:Record<string,number>;revision?:number;clue?:boolean;legacy?:{trail:number;marks:Record<string,number>;ready:boolean;credit:number};tasks?:Record<string,number>};
 export const ARTIFACT_STAGES=[['沉睡','Dormant'],['觉醒','Awakened'],['超越','Transcendent'],['神化','Divine']];
 export function artifactStage(p:AncientProfile){return p.artifactEquipped?p.artifacts?.[p.artifactEquipped]?.stage||0:0}
 export function recordArtifactVictory(p:AncientProfile,kind:string,share:number){
@@ -58,6 +58,7 @@ export function canStartArtifactTrial(p:AncientProfile,id:ArtifactId){
  const spec=ARTIFACTS[id],record=p.artifacts?.[id],stage=record?.stage||0;
  if(p.level<spec.level||stage>=4)return false;
  if(stage===0&&record?.legacy?.ready)return true;
+ if(stage>0&&!artifactFragmentsReady(p,id))return false;
  return (stage>0||(record?.trail||0)>=ARTIFACT_TRACE_COUNT)
   &&artifactMastery(p,id)>=artifactMasteryRequirement(id,stage)
   &&(id!=='origin'||originEligible(p));
@@ -97,3 +98,13 @@ export const ARTIFACT_CLUES:Record<ArtifactId,{story:[string,string];riddle:[str
  divinity:{story:['雷声曾被星仪收走，陨落的权能却仍系在高空的遗构上。','The astrolabes captured thunder; fallen power still clings to the structures above.'],riddle:['沿着升高的天桥，来到最高的观星台。断索与失声星仪相望之处，破碎的光还记得神明的重量。','Follow the rising bridges to the highest observatory. Where broken cables face a silent orrery, fractured light remembers the weight of a god.']},
  origin:{story:['被抹去的罪名终有尽头，被保留的名字却仍有明天。','An erased accusation has an ending; a preserved name still has a tomorrow.'],riddle:['循圣域的光走过高台，直到最后的圆环。不要只寻找审判的终点；在环外的静默里，起源等待重新开始。','Follow the sanctum’s light across the terraces to the final circle. Beyond the end of judgment, in the quiet outside the ring, Origin waits to begin again.']},
 };
+
+// Public fragment clues deliberately exclude coordinates and bearings.
+export function artifactFragmentPlan(id:ArtifactId,stage:number){
+ if(stage<1||stage>3)return [];
+ const routes:ArtifactId[]=['elements','abyss','origin','void','crown','divinity','hourglass'];
+ const offset=routes.indexOf(id),count=[0,3,5,7][stage],maps=[0,3,4,5][stage];
+ return Array.from({length:count},(_,i)=>{const relic=routes[(offset+i%maps)%routes.length];return {key:stage+':'+i,relic,map:ARTIFACT_ROUTES[relic].clue,second:i>=maps,core:i===count-1&&stage>=2};});
+}
+export function artifactFragmentProgress(p:AncientProfile,id:ArtifactId){const stage=p.artifacts?.[id]?.stage||0,plan=artifactFragmentPlan(id,stage);return {found:plan.filter(v=>p.artifacts?.[id]?.fragments?.[v.key]).length,total:plan.length};}
+export function artifactFragmentsReady(p:AncientProfile,id:ArtifactId){const v=artifactFragmentProgress(p,id);return v.total>0&&v.found===v.total;}

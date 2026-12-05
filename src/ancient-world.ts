@@ -331,7 +331,7 @@ export class AncientWorld extends DurableObject<Env>{
     if(latest.artifact?.revision===2?!artifactObjectivesComplete(latest):(stage>0&&used.length<required)||(stage>0&&((id==='hourglass'&&!latest.artifact?.rewound)||(id==='crown'&&(latest.artifact?.challenge||0)<stage*3)))){
      latest.status='failed';latest.reason='objectives';latest.finished=Date.now();this.dungeons().save(latest);return;
     }
-    if(!completeArtifactTrial(p,id,stage,latest.artifact?.revision!==2))return;
+    if(!completeArtifactTrial(p,id,stage,true))return;
     this.save(run.leader,p);
     latest.status='complete';latest.rewarded=true;latest.finished=Date.now();this.dungeons().save(latest);
     if(id==='origin'&&stage===0){
@@ -762,6 +762,7 @@ private read(name:string,preview=0){const id=preview||this.previewId(name);if(id
    if(!Object.hasOwn(ARTIFACTS,id)||!artifactClueFound(p,id))return fail('Artifact clue not discovered.');
    const clue={id,map:ARTIFACT_ROUTES[id].clue,...ARTIFACT_CLUES[id]};
    if(data.check!==true)return {ok:true,artifactTrail:null,artifactClue:clue};
+   if(data.fragment){const actor=this.connections().map(ws=>this.readSocket(ws) as Player|null).find(a=>a?.name===name&&a.hp>0&&Date.now()-a.seen<=15000),presence=actor&&artifactPresence(this.ctx.storage.sql,p,actor);if(presence?.id!==id||presence.fragment!==data.fragment||presence.band!==4)return fail('碎片不在交互范围 / Fragment is not within reach');const record=p.artifacts?.[id];if(!record||record.stage<1||record.stage>=4)return fail('Invalid artifact stage');(record.fragments??={})[presence.fragment]=true;this.save(name,p);return {ok:true,profile:p,discovered:true};}
    const record=p.artifacts?.[id];if((record?.trail||0)>=ARTIFACT_TRACE_COUNT)return {ok:true,profile:p,artifactTrail:null,discovered:true};
    const actor=this.connections().map(ws=>this.readSocket(ws) as Player|null).find(a=>a?.name===name&&a.map===clue.map&&a.hp>0&&Date.now()-a.seen<=15000),presence=actor&&artifactPresence(this.ctx.storage.sql,p,actor);
    if(!actor||presence?.id!==id||presence.band!==4)return fail('附近没有可交互的遗物 / No relic is within reach');

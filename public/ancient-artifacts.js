@@ -61,6 +61,7 @@ function canStartArtifactTrial(p, id) {
   const spec = ARTIFACTS[id], record = p.artifacts?.[id], stage = record?.stage || 0;
   if (p.level < spec.level || stage >= 4) return false;
   if (stage === 0 && record?.legacy?.ready) return true;
+  if (stage > 0 && !artifactFragmentsReady(p, id)) return false;
   return (stage > 0 || (record?.trail || 0) >= ARTIFACT_TRACE_COUNT) && artifactMastery(p, id) >= artifactMasteryRequirement(id, stage) && (id !== "origin" || originEligible(p));
 }
 function migrateArtifacts(p) {
@@ -105,6 +106,23 @@ const ARTIFACT_CLUES = {
   divinity: { story: ["\u96F7\u58F0\u66FE\u88AB\u661F\u4EEA\u6536\u8D70\uFF0C\u9668\u843D\u7684\u6743\u80FD\u5374\u4ECD\u7CFB\u5728\u9AD8\u7A7A\u7684\u9057\u6784\u4E0A\u3002", "The astrolabes captured thunder; fallen power still clings to the structures above."], riddle: ["\u6CBF\u7740\u5347\u9AD8\u7684\u5929\u6865\uFF0C\u6765\u5230\u6700\u9AD8\u7684\u89C2\u661F\u53F0\u3002\u65AD\u7D22\u4E0E\u5931\u58F0\u661F\u4EEA\u76F8\u671B\u4E4B\u5904\uFF0C\u7834\u788E\u7684\u5149\u8FD8\u8BB0\u5F97\u795E\u660E\u7684\u91CD\u91CF\u3002", "Follow the rising bridges to the highest observatory. Where broken cables face a silent orrery, fractured light remembers the weight of a god."] },
   origin: { story: ["\u88AB\u62B9\u53BB\u7684\u7F6A\u540D\u7EC8\u6709\u5C3D\u5934\uFF0C\u88AB\u4FDD\u7559\u7684\u540D\u5B57\u5374\u4ECD\u6709\u660E\u5929\u3002", "An erased accusation has an ending; a preserved name still has a tomorrow."], riddle: ["\u5FAA\u5723\u57DF\u7684\u5149\u8D70\u8FC7\u9AD8\u53F0\uFF0C\u76F4\u5230\u6700\u540E\u7684\u5706\u73AF\u3002\u4E0D\u8981\u53EA\u5BFB\u627E\u5BA1\u5224\u7684\u7EC8\u70B9\uFF1B\u5728\u73AF\u5916\u7684\u9759\u9ED8\u91CC\uFF0C\u8D77\u6E90\u7B49\u5F85\u91CD\u65B0\u5F00\u59CB\u3002", "Follow the sanctum\u2019s light across the terraces to the final circle. Beyond the end of judgment, in the quiet outside the ring, Origin waits to begin again."] }
 };
+function artifactFragmentPlan(id, stage) {
+  if (stage < 1 || stage > 3) return [];
+  const routes = ["elements", "abyss", "origin", "void", "crown", "divinity", "hourglass"];
+  const offset = routes.indexOf(id), count = [0, 3, 5, 7][stage], maps = [0, 3, 4, 5][stage];
+  return Array.from({ length: count }, (_, i) => {
+    const relic = routes[(offset + i % maps) % routes.length];
+    return { key: stage + ":" + i, relic, map: ARTIFACT_ROUTES[relic].clue, second: i >= maps, core: i === count - 1 && stage >= 2 };
+  });
+}
+function artifactFragmentProgress(p, id) {
+  const stage = p.artifacts?.[id]?.stage || 0, plan = artifactFragmentPlan(id, stage);
+  return { found: plan.filter((v) => p.artifacts?.[id]?.fragments?.[v.key]).length, total: plan.length };
+}
+function artifactFragmentsReady(p, id) {
+  const v = artifactFragmentProgress(p, id);
+  return v.total > 0 && v.found === v.total;
+}
 export {
   ARTIFACTS,
   ARTIFACT_CLUES,
@@ -113,6 +131,9 @@ export {
   ARTIFACT_STAGES,
   ARTIFACT_TRACE_COUNT,
   artifactClueFound,
+  artifactFragmentPlan,
+  artifactFragmentProgress,
+  artifactFragmentsReady,
   artifactMastery,
   artifactMasteryRequirement,
   artifactRequirement,
