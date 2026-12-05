@@ -502,7 +502,7 @@ function equipAncientGear(p, slot, id) {
   return null;
 }
 function ancientBossGearWeights(map) {
-  const center = { tribe: 2, forest: 4, city: 5, blight: 6, sanctum: 6, starfall: 6, frostcourt: 6, skyreach: 6, dunes: 6, terminus: 6 }[map] || 2;
+  const center = { tribe: 2, forest: 4, city: 5, blight: 6, sanctum: 6, starfall: 6, frostcourt: 6, skyreach: 6, dunes: 6, terminus: 6, origin: 6 }[map] || 2;
   const weights = Array(8).fill(0);
   if (center === 2) {
     weights[0] = 30;
@@ -520,14 +520,14 @@ function ancientBossGearWeights(map) {
     weights[center] = center === 5 ? 5 : 4.5;
     if (center < 5) weights[center + 1] = 0.5;
   }
-  if (map === "frostcourt" || map === "skyreach" || map === "dunes" || map === "terminus") {
+  if (map === "frostcourt" || map === "skyreach" || map === "dunes" || map === "terminus" || map === "origin") {
     weights[5] -= 0.35;
     weights[6] = 0.3;
     weights[7] = 0.05;
   }
   return weights;
 }
-const gearBossMaps = { memory_severer: "terminus", first_witness: "terminus", buried_marshal: "dunes", hourglass_regent: "dunes", chief: "tribe", lord: "tribe", rootwarden: "forest", oathknight: "city", emptyking: "city", blight_lord: "blight", immaculate_judge: "sanctum", starbound_heart: "starfall", frost_crowned: "frostcourt", furnace_regent: "frostcourt", sky_sovereign: "skyreach", thunder_warden: "skyreach" };
+const gearBossMaps = { first_artificer: "origin", covenant_heart: "origin", memory_severer: "terminus", first_witness: "terminus", buried_marshal: "dunes", hourglass_regent: "dunes", chief: "tribe", lord: "tribe", rootwarden: "forest", oathknight: "city", emptyking: "city", blight_lord: "blight", immaculate_judge: "sanctum", starbound_heart: "starfall", frost_crowned: "frostcourt", furnace_regent: "frostcourt", sky_sovereign: "skyreach", thunder_warden: "skyreach" };
 function ancientGearLoot(kind, random = Math.random, level = 0, map) {
   if (map?.startsWith("community:")) return [];
   const home = gearBossMaps[kind] || (["metal", "wood", "water", "fire", "earth"].some((e) => kind === "crystal_" + e) ? "forest" : "");

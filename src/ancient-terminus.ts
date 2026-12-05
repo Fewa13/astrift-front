@@ -4,6 +4,12 @@ import {ancientBaseAttack,ancientBaseHealth} from './ancient-gear.js';
 import {ancientMobHealth,ancientMobDamageScale} from './ancient-mob-stats.js';
 export const TERMINUS_LEVEL=300;
 export const TERMINUS_KINDS:Record<string,{name:string;en:string;size:number;range:number;speed:number;boss:boolean}>={
+ oath_drudge:{name:'负誓劳役',en:'Oathbound Drudge',size:1.5,range:3.2,speed:3.5,boss:false},
+ forge_bound:{name:'缚炉铸卫',en:'Furnacebound Guardian',size:1.9,range:4,speed:3,boss:false},
+ relic_keeper:{name:'遗器看守',en:'Relic Keeper',size:1.5,range:23,speed:3.1,boss:false},
+ covenant_guard:{name:'初誓执卫',en:'Covenant Warden',size:2,range:4.8,speed:3.3,boss:false},
+ first_artificer:{name:'初代铸权者',en:'The First Artificer',size:3.6,range:9,speed:3.4,boss:true},
+ covenant_heart:{name:'初誓之心',en:'Heart of the First Covenant',size:4.5,range:19,speed:3,boss:true},
  runic_sentinel:{name:'碑文守卫',en:'Runic Sentinel',size:1.65,range:3.2,speed:3.3,boss:false},
  history_echo:{name:'历史残影',en:'Echo of History',size:1.35,range:4,speed:4.2,boss:false},
  memory_weaver:{name:'记忆编织者',en:'Memory Weaver',size:1.5,range:23,speed:3.1,boss:false},
@@ -16,9 +22,9 @@ export const terminusHeight=(x:number,z:number)=>chapterHeight('terminus',x,z);
 export const terminusBlocked=(x:number,z:number,r=.6,feet=terminusHeight(x,z))=>chapterBlocked('terminus',x,z,r,feet);
 export const terminusLineClear=(ax:number,ay:number,az:number,bx:number,by:number,bz:number)=>chapterClear('terminus',ax,ay,az,bx,by,bz);
 export const terminusPath=(ax:number,az:number,bx:number,bz:number)=>chapterPath('terminus',ax,az,bx,bz);
-export function terminusMonsterHP(kind:string,level:number){const d=TERMINUS_KINDS[kind];if(!d)return 0;const factor=kind==='terminus_warden'?1.35:kind==='memory_weaver'?.9:1,base=ancientMobHealth(level,ancientBaseAttack(level)*12*factor)*.75;return Math.round(base*(kind==='memory_severer'?7:kind==='first_witness'?10:1));}
+export function terminusMonsterHP(kind:string,level:number){const d=TERMINUS_KINDS[kind];if(!d)return 0;const factor=kind==='terminus_warden'?1.35:kind==='memory_weaver'?.9:1,base=ancientMobHealth(level,ancientBaseAttack(level)*12*factor)*.75;return Math.round(base*(kind==='memory_severer'?7:kind==='first_witness'||kind==='covenant_heart'?10:d.boss?7:1));}
 export function terminusMonsterDamage(kind:string,level:number){const d=TERMINUS_KINDS[kind];return d?Math.round(ancientBaseHealth(level)*(d.boss?(kind==='first_witness'?.18:.16):kind==='terminus_warden'?.065:kind==='memory_weaver'?.045:.05)*(d.boss?1:ancientMobDamageScale(level))):0;}
-export const TERMINUS_SPAWNS=Array.from({length:40},(_,i)=>{const region=Math.floor(i/10),kind=['runic_sentinel','history_echo','memory_weaver','terminus_warden'][region],p=chapterPoint('terminus',[-24,-9,9,24][i%4],[45,180,320,485][region]+Math.floor(i%10/4)*22);return {kind,level:300+region*10+i%10,...chapterSafe('terminus',p.x,p.z,2.1),region};});
+export const TERMINUS_SPAWNS=Array.from({length:24},(_,i)=>{const region=Math.floor(i/6),slot=i%6,kind=['runic_sentinel','history_echo','memory_weaver','terminus_warden'][region],p=chapterPoint('terminus',[-24,-9,9,24][slot%4],[45,180,320,485][region]+Math.floor(slot/4)*22);return {kind,level:300+region*10+Math.floor(slot*10/6),...chapterSafe('terminus',p.x,p.z,2.1),region};});
 export const TERMINUS_BOSSES=[{kind:'memory_severer',level:320,...chapterPoint('terminus',0,380),region:2},{kind:'first_witness',level:340,...chapterPoint('terminus',0,550),region:3}];
 export type TerminusProgress={unlocked?:boolean;records?:Record<string,boolean>;cores?:number;pending?:{record:string;ids:string[];until:number}};
 export const TERMINUS_RECORDS=['founding','war','archive'] as const;

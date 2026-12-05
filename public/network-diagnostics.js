@@ -8,6 +8,7 @@ function trustedPage(){
  return ['https://astrift.com','https://www.astrift.com',...BACKENDS,'https://astrift-front.surge.sh','https://polite-gold-qcohaxy8.edgeone.dev','https://astrift-front.web.app','https://astrift-front.firebaseapp.com','https://astrift.codeberg.page','https://astrift-2b44b8.gitlab.io','https://cadencepark-iusd.my.canva.site','https://www.canva.com'].includes(origin)||/^https:\/\/[0-9]{1,20}-atari-embeds\.googleusercontent\.com$/.test(origin)||/^https:\/\/[a-z0-9-]+\.canvacode\.com$/.test(origin)||origin==='null';
 }
 export function apiURL(path){
+ if(globalThis.window?.__ASTRIFT_TEST_SERVER__&&path.startsWith("/api/ancient/"))path=path.replace("/api/ancient/","/api/test/ancient/");
  const page=globalThis.location;
  const host=page?.hostname||'';
  const native=['play.astrift.com','astrift-front.fewa3729.workers.dev','localhost','127.0.0.1'].includes(host);

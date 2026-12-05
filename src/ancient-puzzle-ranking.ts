@@ -1,5 +1,6 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 import {irvineDay,nextIrvineMidnight} from './ancient-joinlog';
+import {isLeaderboardExcludedAccount} from './ancient-test-accounts';
 export type PuzzleTitle={rank:number;expires:number;worn:boolean};
 type Score={name:string;rooms:number;reached:number};
 export function initPuzzleRanking(sql:SqlStorage){
@@ -9,11 +10,11 @@ export function initPuzzleRanking(sql:SqlStorage){
  sql.exec('CREATE TABLE IF NOT EXISTS ancient_puzzle_settled(day TEXT PRIMARY KEY)');
 }
 export function creditPuzzleRooms(sql:SqlStorage,name:string,rooms:number,now:number){
- if(rooms<=0||['admintest','maptest_e673e6'].includes(name.toLowerCase()))return;
+ if(rooms<=0||isLeaderboardExcludedAccount(name))return;
  sql.exec('INSERT INTO ancient_puzzle_daily VALUES(?,?,?,?) ON CONFLICT(day,name) DO UPDATE SET rooms=rooms+excluded.rooms,reached=excluded.reached',irvineDay(now),name,rooms,now);
 }
 const standings=`SELECT name,SUM(rooms) AS rooms,MAX(reached) AS reached
- FROM ancient_puzzle_daily WHERE day<=? GROUP BY name`;
+ FROM ancient_puzzle_daily WHERE day<=? AND lower(name) NOT IN ('admintest','admintest2','maptest_e673e6') GROUP BY name`;
 export function settlePuzzleRanking(sql:SqlStorage,now:number){
  const day=irvineDay(now),previous=new Date(Date.parse(day+'T00:00:00Z')-86400000).toISOString().slice(0,10);
  if(!sql.exec('INSERT OR IGNORE INTO ancient_puzzle_settled VALUES(?) RETURNING day',previous).toArray().length)return;

@@ -1,4 +1,5 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
+import { ORIGIN_NPCS, ORIGIN_QUESTS } from "./ancient-origin-quests.js";
 import { TERMINUS_NPCS, TERMINUS_QUESTS } from "./ancient-terminus-quests.js";
 import { DUNES_NPCS, DUNES_QUESTS } from "./ancient-dunes-quests.js";
 import { SANCTUM_NPCS, SANCTUM_QUESTS } from "./ancient-sanctum-quests.js";
@@ -314,6 +315,8 @@ for (const q of TERMINUS_QUESTS) if (q.kind === "talk" && q.npc && !q.resonance)
   q.goal = [(q.npc.endsWith("seal") ? "\u8C03\u67E5" : "\u4E0E") + n.name + (q.npc.endsWith("seal") ? "" : "\u4EA4\u8C08"), (q.npc.endsWith("seal") ? "Investigate " : "Talk to ") + n.en];
 }
 steps.push(...TERMINUS_QUESTS);
+Object.assign(QUEST_NPCS, ORIGIN_NPCS);
+steps.push(...ORIGIN_QUESTS);
 const QUEST_MONSTER_NAMES = { grox: { name: "\u7A74\u5C45\u517D", en: "Grox" }, hunter: { name: "\u788E\u7259\u730E\u624B", en: "Fangbreaker Hunter" }, chief: { name: "\u788E\u9AA8\u914B\u957F", en: "Bonebreaker Chieftain" }, lord: { name: "\u8FDC\u53E4\u5927\u914B\u957F\xB7\u6208\u62C9\u4EC0", en: "Ancient Warchief Gorash" }, ...ANCIENT_KINDS };
 for (const q of steps) if (q.kind === "kill" && q.kinds?.length) {
   const names = q.kinds.map((k) => QUEST_MONSTER_NAMES[k]?.name || k), english = q.kinds.map((k) => QUEST_MONSTER_NAMES[k]?.en || k);
@@ -356,12 +359,14 @@ function questState(p) {
   return state;
 }
 function questMapUnlocked(p, map) {
+  if (map === "origin" && !p.sandbox) return false;
   if (map === "tribe") return true;
   const entry = MAIN_QUESTS.findIndex((q) => q.kind === "enter" && q.map === map);
   return entry < 0 || questState(p).step >= entry;
 }
 function currentQuest(p) {
-  return MAIN_QUESTS[questState(p).step];
+  const q = MAIN_QUESTS[questState(p).step];
+  return q?.id.startsWith("origin-") && !p.sandbox ? void 0 : q;
 }
 function questText(text, p, english = false) {
   const job = p.profession && Object.hasOwn(PROFESSIONS, p.profession) ? PROFESSIONS[p.profession] : void 0;

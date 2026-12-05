@@ -1,6 +1,6 @@
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 function isAncientBoss(kind) {
-  return kind === "memory_severer" || kind === "first_witness" || kind === "buried_marshal" || kind === "hourglass_regent" || kind === "sky_sovereign" || kind === "thunder_warden" || kind === "frost_crowned" || kind === "furnace_regent" || kind === "starbound_heart" || kind === "immaculate_judge" || kind === "blight_lord" || kind === "chief" || kind === "oathknight" || kind === "emptyking" || kind === "lord" || kind === "rootwarden" || ["metal", "wood", "water", "fire", "earth"].some((e) => kind === "crystal_" + e);
+  return kind === "first_artificer" || kind === "covenant_heart" || kind === "memory_severer" || kind === "first_witness" || kind === "buried_marshal" || kind === "hourglass_regent" || kind === "sky_sovereign" || kind === "thunder_warden" || kind === "frost_crowned" || kind === "furnace_regent" || kind === "starbound_heart" || kind === "immaculate_judge" || kind === "blight_lord" || kind === "chief" || kind === "oathknight" || kind === "emptyking" || kind === "lord" || kind === "rootwarden" || ["metal", "wood", "water", "fire", "earth"].some((e) => kind === "crystal_" + e);
 }
 function bossAreaHit(a, x, z) {
   const dx = x - a.x, dz = z - a.z;
@@ -16,6 +16,8 @@ function bossAreaHit(a, x, z) {
   return d <= a.radius && d >= (a.inner || 0);
 }
 const basicRanges = {
+  first_artificer: 9,
+  covenant_heart: 19,
   memory_severer: 9,
   first_witness: 19,
   chief: 6,
@@ -92,6 +94,8 @@ function tickAncientBoss(m, target, now, fx, hit, visible = true) {
   const skill = (id, areas, power = 1, delay = 1350) => ({ id, areas, power, delay });
   const phase = m.hp / (m.maxHp || m.hp) > 0.65 ? 1 : m.hp / (m.maxHp || m.hp) > 0.3 ? 2 : 3;
   const patterns = {
+    first_artificer: () => [skill("forgeHammer", [circle(8, aim)], 1.15, 1600), skill("forgeVents", [-1, 1].map((i) => line(28, 3, angle + i * 0.45)), 1.1, 1850)],
+    covenant_heart: () => phase === 1 ? [skill("covenantRay", [line(35, 4)], 1.1, 1700)] : phase === 2 ? [skill("covenantRing", [circle(24, origin, 10)], 1.2, 2e3)] : [skill("covenantJudgment", [0, 1, 2].map((i) => arc(28, Math.PI * 0.23, angle + i * Math.PI * 2 / 3)), 1.2, 2100)],
     memory_severer: () => [skill("archiveRay", [line(32, 4)], 1.1, 1450), skill("severingSweep", [arc(14, Math.PI * 0.8)], 1.15, 1550), ...m.hp / (m.maxHp || m.hp) < 0.5 ? [skill("brokenRecord", [line(28, 3, angle + 0.45), line(28, 3, angle - 0.45)], 1.2, 1700)] : []],
     first_witness: () => phase === 1 ? [skill("firstSun", [line(38, 4.5)], 1.1, 1600), skill("witnessSeal", [circle(6, aim)], 1.05, 1650)] : phase === 2 ? [skill("sealedHorizon", [circle(23, origin, 9)], 1.2, 1800), skill("memoryCollapse", [-1, 1].map((i) => circle(5, offset(i * 8, i * 6))), 1.15, 1750)] : [skill("lastTestimony", [0, 1, 2].map((i) => arc(29, Math.PI * 0.25, angle + i * Math.PI * 2 / 3)), 1.25, 1900), skill("unwrittenDawn", [circle(7, aim), line(34, 3.4, angle + Math.PI / 2)], 1.2, 1850)],
     chief: () => [skill("quake", [circle(7)], 1, 1e3), skill("boneSweep", [arc(10, Math.PI * 0.72)], 1.1)],

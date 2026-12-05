@@ -2,6 +2,7 @@
 import {DurableObject} from 'cloudflare:workers';
 import {TOWER_WEEK_MS,towerWeekStart,towerTeamKey,validTowerResult} from './survival-ranking-rules';
 import type {TowerResult,TowerMember} from './survival-ranking-rules';
+import {isLeaderboardExcludedAccount} from './ancient-test-accounts';
 type Entry={week:number;team:string;names:string;elapsed:number;completed:number;run_id:string};
 type Settlement={week:number;champion:string;expires:number;delivered:number};
 export class SurvivalLeaderboard extends DurableObject<Env>{
@@ -14,6 +15,7 @@ export class SurvivalLeaderboard extends DurableObject<Env>{
     ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS tower_settlements(week INTEGER PRIMARY KEY,champion TEXT NOT NULL,expires INTEGER NOT NULL,delivered INTEGER NOT NULL DEFAULT 0)');
   }
   async record(result:TowerResult){
+    if(result.members.some(member=>isLeaderboardExcludedAccount(member.account)))return {ok:false,error:'测试账号不能记录排行榜成绩'};
     const now=Date.now();if(!validTowerResult(result,now))return {ok:false,error:'成绩无效'};
     const week=towerWeekStart(result.finishedAt),current=towerWeekStart(now);
     if(week<current||week>current)return {ok:false,error:'本周成绩已结算'};
@@ -25,7 +27,7 @@ export class SurvivalLeaderboard extends DurableObject<Env>{
   }
   async board(){
     await this.settleDue();
-    const now=Date.now(),week=towerWeekStart(now),rows=this.ctx.storage.sql.exec<Entry>('SELECT * FROM tower_entries WHERE week=? ORDER BY elapsed DESC,completed ASC,team ASC LIMIT 100',week).toArray();
+    const now=Date.now(),week=towerWeekStart(now),rows=this.ctx.storage.sql.exec<Entry>('SELECT * FROM tower_entries WHERE week=? ORDER BY elapsed DESC,completed ASC,team ASC LIMIT 100',week).toArray().filter(row=>!(JSON.parse(row.names) as TowerMember[]).some(member=>isLeaderboardExcludedAccount(member.account)));
     const previous=this.ctx.storage.sql.exec<Settlement>('SELECT * FROM tower_settlements ORDER BY week DESC LIMIT 1').toArray()[0];
     await this.schedule();
     return {ok:true,serverNow:now,weekStart:week,settlesAt:week+TOWER_WEEK_MS,timeZone:'Asia/Shanghai',entries:rows.map((row,index)=>({rank:index+1,names:(JSON.parse(row.names) as TowerMember[]).map(m=>m.name),elapsedMs:row.elapsed})),champion:previous?{names:(JSON.parse(previous.champion) as {members:TowerMember[]}).members.map(m=>m.name),elapsedMs:(JSON.parse(previous.champion) as {elapsedMs:number}).elapsedMs,expiresAt:previous.expires}:null};
@@ -43,7 +45,8 @@ export class SurvivalLeaderboard extends DurableObject<Env>{
     const now=Date.now(),current=towerWeekStart(now);
     const weeks=this.ctx.storage.sql.exec<{week:number}>('SELECT DISTINCT week FROM tower_entries WHERE week<? AND week NOT IN(SELECT week FROM tower_settlements) ORDER BY week',current).toArray();
     for(const {week} of weeks){
-      const winner=this.ctx.storage.sql.exec<Entry>('SELECT * FROM tower_entries WHERE week=? ORDER BY elapsed DESC,completed ASC,team ASC LIMIT 1',week).one();
+      const winner=this.ctx.storage.sql.exec<Entry>('SELECT * FROM tower_entries WHERE week=? ORDER BY elapsed DESC,completed ASC,team ASC',week).toArray().find(entry=>!(JSON.parse(entry.names) as TowerMember[]).some(member=>isLeaderboardExcludedAccount(member.account)));
+      if(!winner){this.ctx.storage.sql.exec('INSERT OR IGNORE INTO tower_settlements VALUES(?,?,?,1)',week,JSON.stringify({members:[],elapsedMs:0}),week+2*TOWER_WEEK_MS);continue;}
       const champion=JSON.stringify({members:JSON.parse(winner.names),elapsedMs:winner.elapsed});
       this.ctx.storage.sql.exec('INSERT OR IGNORE INTO tower_settlements VALUES(?,?,?,0)',week,champion,week+2*TOWER_WEEK_MS);
     }

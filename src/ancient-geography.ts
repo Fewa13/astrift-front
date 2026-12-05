@@ -4,6 +4,7 @@
 type Stop=[number,number,number,number,number]; // story progress, x, z, width, height
 export type GeoProp={x:number;z:number;w:number;d:number;h:number;kind:string};
 export const CHAPTER_ROUTES:Record<string,Stop[]>={
+ origin:[[0,0,0,28,0],[70,-48,55,34,0],[130,-45,120,24,0],[190,25,170,38,0],[260,85,210,42,0],[310,80,285,24,0],[380,-30,330,42,0],[440,-70,405,24,0],[500,0,470,36,0],[555,0,545,46,0],[610,0,605,35,0]],
  terminus:[[0,0,0,30,0],[90,-55,80,48,0],[150,15,140,28,0],[230,95,220,48,0],[280,35,285,24,0],[350,-65,350,48,0],[400,-65,415,46,0],[450,0,465,16,0],[500,0,510,44,0],[550,0,560,48,0],[600,0,605,45,0]],
  starfall:[[0,0,0,24,0],[90,100,35,29,0],[150,105,145,28,-6],[250,-75,160,30,-6],[290,-115,65,23,-12],[330,-65,20,25,-12],[378,0,88,34,-12],[420,0,140,34,-12]],
  frostcourt:[[0,0,0,26,0],[70,0,65,30,0],[90,-65,95,25,0],[170,-115,160,30,0],[190,-35,205,28,0],[270,90,160,30,0],[290,105,245,26,0],[360,0,310,38,0],[395,-35,335,32,0]],
@@ -17,8 +18,9 @@ export const CHAPTER_EXTRAS:Record<string,{x:number;z:number;w:number;d:number}[
 export function chapterDistance(map:string,x:number,z:number){const p=chapterProjection(map,x,z);let d=p.width-p.distance;for(const e of CHAPTER_EXTRAS[map]||[])d=Math.max(d,Math.min(e.w/2-Math.abs(x-e.x),e.d/2-Math.abs(z-e.z)));return d;}
 export const DUNES_OASIS={x:15,z:180,rx:12,rz:7,water:-.42};
 export function dunesOasisRadius(x:number,z:number){const o=DUNES_OASIS;return Math.hypot((x-o.x)/o.rx,(z-o.z)/o.rz);}
-export function chapterHeight(map:string,x:number,z:number){if(map==='frostcourt')return 8*smooth((z-245)/45)+4*smooth((-x-65)/40)*(1-smooth((z-190)/30))-6*smooth((x-55)/40)*(1-smooth((z-200)/35));if(map==='dunes'){const r=dunesOasisRadius(x,z);return 10*smooth((z-265)/60)+Math.sin(x*.026)*Math.sin(z*.028)*2.4*(1-smooth((z-300)/25))*smooth((r-1.2)/.65)-(1-smooth((r-.48)/.83))*1.45;}let total=0,sum=0;const route=CHAPTER_ROUTES[map]||[];for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],dx=b[1]-a[1],dz=b[2]-a[2],t=Math.max(0,Math.min(1,((x-a[1])*dx+(z-a[2])*dz)/(dx*dx+dz*dz))),dist=Math.hypot(x-a[1]-t*dx,z-a[2]-t*dz),w=a[3]+(b[3]-a[3])*t,weight=Math.max(0,1-dist/(w+12))**3;sum+=(a[4]+(b[4]-a[4])*t)*weight;total+=weight;}return total?sum/total:chapterProjection(map,x,z).height;}
+export function chapterHeight(map:string,x:number,z:number){if(map==='terminus'||map==='origin')return 0;if(map==='frostcourt')return 8*smooth((z-245)/45)+4*smooth((-x-65)/40)*(1-smooth((z-190)/30))-6*smooth((x-55)/40)*(1-smooth((z-200)/35));if(map==='dunes'){const r=dunesOasisRadius(x,z);return 10*smooth((z-265)/60)+Math.sin(x*.026)*Math.sin(z*.028)*2.4*(1-smooth((z-300)/25))*smooth((r-1.2)/.65)-(1-smooth((r-.48)/.83))*1.45;}let total=0,sum=0;const route=CHAPTER_ROUTES[map]||[];for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i],dx=b[1]-a[1],dz=b[2]-a[2],t=Math.max(0,Math.min(1,((x-a[1])*dx+(z-a[2])*dz)/(dx*dx+dz*dz))),dist=Math.hypot(x-a[1]-t*dx,z-a[2]-t*dz),w=a[3]+(b[3]-a[3])*t,weight=Math.max(0,1-dist/(w+12))**3;sum+=(a[4]+(b[4]-a[4])*t)*weight;total+=weight;}return total?sum/total:chapterProjection(map,x,z).height;}
 export const CHAPTER_PROPS:Record<string,GeoProp[]>={
+ origin:[],
  terminus:[],
  starfall:[{x:145,z:70,w:24,d:70,h:24,kind:'broken-hull'},{x:68,z:180,w:20,d:18,h:20,kind:'sunken-arch'},{x:-120,z:140,w:14,d:26,h:13,kind:'coral-tower'},{x:-60,z:-10,w:30,d:12,h:8,kind:'wreck-ribs'},{x:43,z:124,w:8,d:10,h:17,kind:'vault-pylon'},{x:-44,z:115,w:8,d:10,h:17,kind:'vault-pylon'}],
  frostcourt:[{x:-150,z:110,w:17,d:35,h:24,kind:'ice-bastion'},{x:-155,z:185,w:18,d:28,h:19,kind:'ice-bastion'},{x:145,z:138,w:20,d:35,h:22,kind:'blast-furnace'},{x:145,z:190,w:16,d:18,h:15,kind:'blast-furnace'},{x:-25,z:125,w:12,d:12,h:12,kind:'fountain'},{x:25,z:190,w:12,d:12,h:14,kind:'bell-tower'},{x:-46,z:307,w:12,d:30,h:22,kind:'throne-wing'},{x:46,z:307,w:12,d:30,h:22,kind:'throne-wing'}],
@@ -28,7 +30,7 @@ export const CHAPTER_PROPS:Record<string,GeoProp[]>={
 for(let z=270;z<340;z+=14)for(const x of [-28,28])CHAPTER_PROPS.frostcourt.push({x,z,w:3,d:3,h:20,kind:'nave-column'});
 for(const x of [-45,45])CHAPTER_PROPS.dunes.push({x,z:350,w:30,d:90,h:30,kind:'temple-wing'});
 for(const u of [40,70,100,180,210,310,340,390,500,540,580])for(const side of [-1,1]){const p=chapterPoint('terminus',side*32,u);CHAPTER_PROPS.terminus.push({...p,w:5,d:7,h:18+u%17,kind:u<150?'history-stele':u<280?'battle-pillar':u<450?'archive-pylon':'throne-stele'});}
-export const CHAPTER_SCENERY:Record<string,GeoProp[]>={terminus:[],starfall:[],frostcourt:[],skyreach:[],dunes:[]};
+export const CHAPTER_SCENERY:Record<string,GeoProp[]>={origin:[],terminus:[],starfall:[],frostcourt:[],skyreach:[],dunes:[]};
 const scenery=(map:string,kind:string,x:number,z:number,w:number,d:number,h:number)=>{
  CHAPTER_SCENERY[map].push({kind,x,z,w,d,h});
 };
@@ -61,6 +63,13 @@ for(let i=0;i<12;i++){
  if(i%2)for(const side of [-1,1])scenery('dunes','canopy-post',x+side*3,z,.2,.2,4);
 }
 for(let z=320;z<390;z+=14)for(const x of [-24,24])scenery('dunes','temple-column',x,z,4,4,22);
+// New chapter furnishings share physical footprints with the client geometry.
+for(const [side,u]of [[-1,180],[1,220],[-1,260]]){const p=chapterPoint('origin',side*34,u);CHAPTER_PROPS.origin.push({...p,w:16,d:16,h:22,kind:'origin-furnace'});}
+for(const u of [145,305,445]){const p=chapterPoint('origin',0,u);for(const side of [-1,1])CHAPTER_PROPS.origin.push({x:p.x+side*22,z:p.z,w:7,d:10,h:15,kind:'origin-gate'});}
+for(const side of [-1,1]){const p=chapterPoint('origin',side*40,370);CHAPTER_PROPS.origin.push({...p,w:7,d:42,h:26,kind:'origin-vault'});}
+for(const [x,u]of [[-22,45],[24,75],[-22,110]]){const p=chapterPoint('origin',x,u);CHAPTER_PROPS.origin.push({...p,w:12,d:23,h:1.4,kind:'origin-quay'});}
+for(let i=0;i<10;i++){const p=chapterPoint('origin',(i%2?1:-1)*27,318+Math.floor(i/2)*18);CHAPTER_PROPS.origin.push({...p,w:5.6,d:6.6,h:2.95,kind:'origin-display'});}
+{const p=chapterPoint('origin',20,260);CHAPTER_PROPS.origin.push({...p,w:11,d:4,h:5.6,kind:'origin-anvil'});}
 const chapterSolids=Object.fromEntries(Object.entries(CHAPTER_PROPS).map(([map,props])=>[
  map,[...props.flatMap(o=>o.kind==='sunken-arch'?[-1,1].map(side=>({...o,x:o.x+side*8,w:5,d:5,h:16})): [o]),...CHAPTER_SCENERY[map]]
 ]));

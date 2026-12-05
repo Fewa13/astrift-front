@@ -257,15 +257,15 @@ export function ancientMeleeInterval(p:AncientProfile){return (equippedGear(p,'w
 export function equipAncientGear(p:AncientProfile,slot:string,id:string){if(!Object.hasOwn(GEAR_SLOTS,slot))return '装备槽不存在';if(!id){p.gearEquipped??={};delete p.gearEquipped[slot as GearSlot];return null}const item=p.gear?.find(i=>i.id===id),d=item&&gearDefinition(item.key);if(!d||d.slot!==slot)return '装备不存在';if(p.level<GEAR_LEVELS[d.quality-1])return '玩家等级不足';p.gearEquipped??={};p.gearEquipped[slot as GearSlot]=id;return null}
 // Weights are conditional on an equipment drop; map progression, never player level, sets the tier.
 export function ancientBossGearWeights(map:string):number[]{
- const center=({tribe:2,forest:4,city:5,blight:6,sanctum:6,starfall:6,frostcourt:6,skyreach:6,dunes:6,terminus:6} as Record<string,number>)[map]||2;
+ const center=({tribe:2,forest:4,city:5,blight:6,sanctum:6,starfall:6,frostcourt:6,skyreach:6,dunes:6,terminus:6,origin:6} as Record<string,number>)[map]||2;
  const weights=Array(8).fill(0) as number[];
  if(center===2){weights[0]=30;weights[1]=65;weights[2]=4.5;weights[3]=.5}
  else if(center===6){weights[3]=5;weights[4]=30;weights[5]=65}
  else{weights[center-3]=5;weights[center-2]=30;weights[center-1]=60;weights[center]=center===5?5:4.5;if(center<5)weights[center+1]=.5}
- if(map==='frostcourt'||map==='skyreach'||map==='dunes'||map==='terminus'){weights[5]-=.35;weights[6]=.3;weights[7]=.05}
+ if(map==='frostcourt'||map==='skyreach'||map==='dunes'||map==='terminus'||map==='origin'){weights[5]-=.35;weights[6]=.3;weights[7]=.05}
  return weights;
 }
-const gearBossMaps:Record<string,string>={memory_severer:'terminus',first_witness:'terminus',buried_marshal:'dunes',hourglass_regent:'dunes',chief:'tribe',lord:'tribe',rootwarden:'forest',oathknight:'city',emptyking:'city',blight_lord:'blight',immaculate_judge:'sanctum',starbound_heart:'starfall',frost_crowned:'frostcourt',furnace_regent:'frostcourt',sky_sovereign:'skyreach',thunder_warden:'skyreach'};
+const gearBossMaps:Record<string,string>={first_artificer:'origin',covenant_heart:'origin',memory_severer:'terminus',first_witness:'terminus',buried_marshal:'dunes',hourglass_regent:'dunes',chief:'tribe',lord:'tribe',rootwarden:'forest',oathknight:'city',emptyking:'city',blight_lord:'blight',immaculate_judge:'sanctum',starbound_heart:'starfall',frost_crowned:'frostcourt',furnace_regent:'frostcourt',sky_sovereign:'skyreach',thunder_warden:'skyreach'};
 export function ancientGearLoot(kind:string,random=Math.random,level=0,map?:string){
  if(map?.startsWith('community:'))return [];
  const home=gearBossMaps[kind]||(['metal','wood','water','fire','earth'].some(e=>kind==='crystal_'+e)?'forest':'');if(!home)return [];

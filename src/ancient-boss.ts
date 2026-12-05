@@ -2,9 +2,9 @@
 export type BossArea={x:number;z:number;radius:number;arc?:number;inner?:number;angle?:number;length?:number;width?:number};
 export type BossCast={id:string;kind:string;x:number;z:number;areas:BossArea[];started:number;hitAt:number;power:number;basic?:boolean;echo?:boolean};
 export type BossState={huntBoss?:boolean;id:string;kind:string;x:number;z:number;hp:number;maxHp?:number;attackAt:number;action:string;actionAt:number;bossCast?:BossCast;bossStep?:number;bossSkillAt?:number;bossNeedsBasic?:boolean;attackFacing?:number};
-export function isAncientBoss(kind:string){return kind==='memory_severer'||kind==='first_witness'||kind==='buried_marshal'||kind==='hourglass_regent'||kind==='sky_sovereign'||kind==='thunder_warden'||kind==='frost_crowned'||kind==='furnace_regent'||kind==='starbound_heart'||kind==='immaculate_judge'||kind==='blight_lord'||kind==='chief'||kind==='oathknight'||kind==='emptyking'||kind==='lord'||kind==='rootwarden'||['metal','wood','water','fire','earth'].some(e=>kind==='crystal_'+e)}
+export function isAncientBoss(kind:string){return kind==='first_artificer'||kind==='covenant_heart'||kind==='memory_severer'||kind==='first_witness'||kind==='buried_marshal'||kind==='hourglass_regent'||kind==='sky_sovereign'||kind==='thunder_warden'||kind==='frost_crowned'||kind==='furnace_regent'||kind==='starbound_heart'||kind==='immaculate_judge'||kind==='blight_lord'||kind==='chief'||kind==='oathknight'||kind==='emptyking'||kind==='lord'||kind==='rootwarden'||['metal','wood','water','fire','earth'].some(e=>kind==='crystal_'+e)}
 export function bossAreaHit(a:BossArea,x:number,z:number){const dx=x-a.x,dz=z-a.z;if(a.arc){const angle=Math.atan2(dx,dz)-(a.angle||0),wrapped=Math.atan2(Math.sin(angle),Math.cos(angle));return Math.hypot(dx,dz)<=a.radius&&Math.abs(wrapped)<=a.arc/2}if(a.length){const along=dx*Math.sin(a.angle||0)+dz*Math.cos(a.angle||0),side=dx*Math.cos(a.angle||0)-dz*Math.sin(a.angle||0);return along>=0&&along<=a.length&&Math.abs(side)<=(a.width||3)/2}const d=Math.hypot(dx,dz);return d<=a.radius&&d>=(a.inner||0)}
-const basicRanges: Record<string, number> = {memory_severer:9,first_witness:19,
+const basicRanges: Record<string, number> = {first_artificer:9,covenant_heart:19,memory_severer:9,first_witness:19,
  chief: 6, lord: 8, rootwarden: 7, crystal_metal: 19, crystal_wood: 7,
  crystal_water: 17, crystal_fire: 18, crystal_earth: 8, oathknight: 6,
  emptyking: 8, blight_lord: 9, immaculate_judge: 18, starbound_heart: 20,
@@ -76,6 +76,8 @@ export function tickAncientBoss(
  // Resolve the locked aim once. Each pattern leaves an escape route.
  const phase=m.hp/(m.maxHp||m.hp)>.65?1:m.hp/(m.maxHp||m.hp)>.3?2:3;
  const patterns: Record<string, ()=>ReturnType<typeof skill>[]> = {
+ first_artificer:()=>[skill('forgeHammer',[circle(8,aim)],1.15,1600),skill('forgeVents',[-1,1].map(i=>line(28,3,angle+i*.45)),1.1,1850)],
+ covenant_heart:()=>phase===1?[skill('covenantRay',[line(35,4)],1.1,1700)]:phase===2?[skill('covenantRing',[circle(24,origin,10)],1.2,2000)]:[skill('covenantJudgment',[0,1,2].map(i=>arc(28,Math.PI*.23,angle+i*Math.PI*2/3)),1.2,2100)],
  memory_severer:()=>[skill('archiveRay',[line(32,4)],1.1,1450),skill('severingSweep',[arc(14,Math.PI*.8)],1.15,1550),...(m.hp/(m.maxHp||m.hp)<.5?[skill('brokenRecord',[line(28,3,angle+.45),line(28,3,angle-.45)],1.2,1700)]:[])],
  first_witness:()=>phase===1?[skill('firstSun',[line(38,4.5)],1.1,1600),skill('witnessSeal',[circle(6,aim)],1.05,1650)]:phase===2?[skill('sealedHorizon',[circle(23,origin,9)],1.2,1800),skill('memoryCollapse',[-1,1].map(i=>circle(5,offset(i*8,i*6))),1.15,1750)]:[skill('lastTestimony',[0,1,2].map(i=>arc(29,Math.PI*.25,angle+i*Math.PI*2/3)),1.25,1900),skill('unwrittenDawn',[circle(7,aim),line(34,3.4,angle+Math.PI/2)],1.2,1850)],
 

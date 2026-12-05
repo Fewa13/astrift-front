@@ -1,3 +1,4 @@
+import {isAncientSandboxAccount} from './ancient-test-accounts';
 export {VoiceHub} from './voice-hub';
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 import {requiresClientVersion,currentClient,clientVersionResponse} from './client-version';
@@ -386,7 +387,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       const origin=request.headers.get('Origin');if(!origin||origin==='null'||!allowedApiOrigin(origin,url.origin)||googleEmbedOrigin(origin)||canvaEmbedOrigin(origin))return Response.json({error:'管理请求来源无效'},{status:403});return adminAPI(request,env);
     }
     if(['/admin','/admin/'].includes(url.pathname)){const response=await env.ASSETS.fetch(new Request(new URL('/admin/',url),request));const headers=new Headers(response.headers);headers.set('Cache-Control','no-store');headers.set('X-Frame-Options','DENY');return new Response(response.body,{status:response.status,headers})}
-    if(request.headers.get('Upgrade')==='websocket'&&!url.pathname.startsWith('/api/ancient/')&&url.pathname!=='/api/voice/socket'){
+    if(request.headers.get('Upgrade')==='websocket'&&!url.pathname.startsWith('/api/ancient/')&&!url.pathname.startsWith('/api/test/ancient/')&&url.pathname!=='/api/voice/socket'){
       const account=await env.ACCOUNT_SESSIONS.getByName('global-v1').consumeSocketTicket(url.searchParams.get('ticket')||'',url.pathname);
       if(!account)return Response.json({error:'请重新登录 / Please log in again'},{status:401});
       socketAccount=account;
@@ -394,16 +395,19 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
       const headers=new Headers(request.headers);headers.set('X-Astrift-Account',encodeURIComponent(account));request=new Request(request,{headers});
     }
     if(['/joinlog','/joinlog/','/joinlog.html'].includes(url.pathname)){const target=new URL('/joinlog',url);const response=await env.ASSETS.fetch(new Request(target,request)),headers=new Headers(response.headers);headers.set('Cache-Control','no-store');headers.set('X-Frame-Options','DENY');headers.set('Referrer-Policy','no-referrer');return new Response(response.body,{status:response.status,headers});}
-    if(url.pathname.startsWith('/api/ancient/')){
+    if(url.pathname.startsWith('/api/ancient/')||url.pathname.startsWith('/api/test/ancient/')){
+      const sandbox=url.pathname.startsWith('/api/test/');if(sandbox)url.pathname=url.pathname.replace('/api/test/','/api/');
       const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
       if(request.headers.get('Origin')&&!allowedApiOrigin(request.headers.get('Origin'),url.origin))return json({error:'请求来源无效'},403);
-      const world=env.ANCIENT_WORLDS.getByName('tribe-v1');
+      const world=env.ANCIENT_WORLDS.getByName(sandbox?'sandbox-new-map-v1':'tribe-v1');
+      if(sandbox)await world.enableSandbox();
       if(url.pathname==='/api/ancient/connect'&&request.headers.get('Upgrade')==='websocket')return world.fetch(request);
       if(!['/api/ancient/profile','/api/ancient/http'].includes(url.pathname)||request.method!=='POST')return json({error:'请求无效'},405);
       if(Number(request.headers.get('Content-Length'))>800000)return json({error:'请求过大'},413);
       let body:Record<string,unknown>;try{const text=await request.text();if(text.length>800000)return json({error:'请求过大'},413);body=JSON.parse(text);if(text.length>350000&&body?.action!=='communitySave')return json({error:'请求过大'},413);if(!body||Array.isArray(body)||typeof body!=='object')throw Error()}catch{return json({error:'请求格式无效'},400)}
       if(requiresClientVersion(url.pathname,String(body?.action||''))&&!currentClient(body?.clientVersion))return clientVersionResponse();
       const name=String(body.name||'').toLowerCase();if(!/^[-_\p{L}\p{N}]{2,14}$/u.test(name)||!await env.PLAYER_ACCOUNTS.getByName('account:'+name).validate(String(body.token||''),String(body.device||'')))return json({error:'请先登录账号'},401);
+      if(sandbox&&!isAncientSandboxAccount(name))return json({error:'此账号没有测试服权限 / Test server access denied'},403);
       if(url.pathname==='/api/ancient/http'){
        if(body.action==='connect'){const result=await world.httpConnect(name,body);return json(result,result.ok?200:409);}
        if(body.action!=='exchange')return json({ok:false,error:'Invalid action'},400);

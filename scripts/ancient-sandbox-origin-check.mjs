@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {balanceFixture} from './ancient-balance-fixture.mjs';
+const bundle=await build({stdin:{contents:"export * from './src/ancient-origin';export * from './src/ancient-geography';export * from './src/ancient-test-accounts';export * from './src/ancient-rules';export * from './src/ancient-test-skills';export {MAIN_QUESTS,QUEST_NPCS} from './src/ancient-quests';",resolveDir:process.cwd()},bundle:true,write:false,format:'esm',platform:'node'});
+const R=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+for(const name of ['Admin2','ADMINTEST','龙情问悦','SYNB666','Eno']){assert(R.isAncientSandboxAccount(name));const p=R.newAncientProfile();assert.equal(R.setTestPlayerLevel(name,p,380,true),null);assert.equal(R.setTestPlayerLevel(name,p,380),R.isAncientTestAccount(name)?null:'AdminTest only');}
+assert(!R.isAncientSandboxAccount('admintest2'));assert(!R.isAncientSandboxAccount('random'));
+for(const l of [1,30,65,150,220,300,340,380]){const p=R.newAncientProfile();p.growthVersion=3;p.level=l;p.xp=Math.floor(R.versionThreeXPNeeded(l)*.47);R.migrateAncientGrowth(p);assert.equal(p.level,l);assert.equal(R.xpNeeded(l),Math.ceil(R.versionThreeXPNeeded(l)*.75));assert(Math.abs(p.xp/R.xpNeeded(l)-.47)<.001);assert.equal(R.migrateAncientGrowth(p),false);}
+for(const v of [...R.ORIGIN_SPAWNS,...R.ORIGIN_BOSSES])assert(!R.chapterBlocked('origin',v.x,v.z,1.8),v.kind+' spawn blocked');
+for(const n of Object.values(R.QUEST_NPCS).filter(n=>n.map==='origin'))assert(!R.chapterBlocked('origin',n.x,n.z,.6),n.name+' blocked');
+const prod=await balanceFixture(),test=await balanceFixture();test.server.enableSandbox();assert.equal(prod.server.sandbox(),false);assert.equal(test.server.sandbox(),true);
+prod.server.save('eno',{...R.newAncientProfile(),level:65});test.server.save('eno',{...R.newAncientProfile(),level:380});assert.equal(prod.server.read('eno').level,65);assert.equal(test.server.read('eno').level,380);
+const w=test.server.world('origin');assert.equal(w.monsters.length,26);for(const m of w.monsters){assert(m.hp>0&&Number.isFinite(m.maxHp));m.hp=Math.floor(m.maxHp*.4);}test.server.persist(w);const again=test.server.world('origin');assert.equal(again.monsters.length,26);assert(again.monsters.every(m=>Math.abs(m.hp/m.maxHp-.4)<.001));
+assert.equal(test.server.world('terminus').monsters.filter(m=>!R.ANCIENT_KINDS[m.kind].boss).length,24);
+test.server.env.ACCOUNT_SESSIONS={getByName:()=>({officialInbox:async()=>[],banState:async()=>null})};const initial=await test.server.command('eno','profile',{});assert(initial.ok&&initial.profile.sandbox);assert.equal(initial.profile.level,340);assert((await test.server.command('eno','testPlayerLevel',{level:380})).ok);assert((await test.server.command('eno','ticket',{map:'origin'})).ok);assert.equal((await test.server.command('random','profile',{})).ok,false);prod.db.close();test.db.close();console.log('PASS: sandbox account boundaries, separate stores, XP percentage migration, all origin spawns/NPCs, world persistence, Terminus population');

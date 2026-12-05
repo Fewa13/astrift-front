@@ -29,7 +29,7 @@ export function createAncientConnection({session,map,origin,onSocket,onMessage,o
    if(data?.code==='CLIENT_UPDATE_REQUIRED'){stop();requireClientUpdate(data);onStatus('error',data.error);return}
    if(!response.ok||!data?.ok||typeof data.ticket!=='string'){if(response.status===409){enabled=false;onStatus('error',data?.error);return}throw Error('Ticket request failed')}
    if(epoch!==generation||!enabled)return;
-   const url=new URL('/api/ancient/connect',origin());url.protocol=url.protocol==='https:'?'wss:':'ws:';url.searchParams.set('ticket',data.ticket);url.searchParams.set('map',map());url.searchParams.set('resume',reconnect?'1':'0');url.searchParams.set('clientVersion',clientVersion);
+   const url=new URL(globalThis.window?.__ASTRIFT_TEST_SERVER__?'/api/test/ancient/connect':'/api/ancient/connect',origin());url.protocol=url.protocol==='https:'?'wss:':'ws:';url.searchParams.set('ticket',data.ticket);url.searchParams.set('map',map());url.searchParams.set('resume',reconnect?'1':'0');url.searchParams.set('clientVersion',clientVersion);
    const ws=windowHttp()?new AncientHttpTransport(url,session,origin()):socketFactory(url);socket=ws;welcomed=false;lastServerTime=0;outstanding.clear();onSocket(ws);guard(ws,12000);
    ws.onmessage=event=>{
     if(socket!==ws||epoch!==generation||!enabled)return;let data;try{data=JSON.parse(event.data)}catch{return}

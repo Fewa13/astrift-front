@@ -15,6 +15,13 @@ for(const [world,file]of [['main','index.html'],['ancient','ancient.html']])awai
 await fs.writeFile(path.join(out,'fps.html'),prepare(await fs.readFile(path.join(source,'index.html'),'utf8')));
 await fs.writeFile(path.join(out,'ancient.html'),prepare(await fs.readFile(path.join(source,'ancient.html'),'utf8')));
 await fs.writeFile(path.join(out,'index.html'),prepare(await fs.readFile(path.join(source,'world-shell.html'),'utf8')));
+// /play is the ordinary online game; /test has separate server-side worlds and saves.
+await fs.mkdir(path.join(out,'play'),{recursive:true});
+await fs.writeFile(path.join(out,'play/index.html'),prepare(await fs.readFile(path.join(source,'world-shell.html'),'utf8')));
+await fs.mkdir(path.join(out,'test'),{recursive:true});
+const testFlag='<script>window.__ASTRIFT_TEST_SERVER__=true;</script>';
+const testHTML=prepare(await fs.readFile(path.join(source,'ancient.html'),'utf8')).replace('<head>','<head>'+testFlag).replace('<title>ASTRIFT // ANCIENT</title>','<title>ASTRIFT // TEST SERVER</title>');
+await fs.writeFile(path.join(out,'test/index.html'),testHTML);
 let shell=await fs.readFile(path.join(source,'world-shell.js'),'utf8');shell=shell.replace("'/_world/'+world+(search.size", "'/_world/'+world+'.html'+(search.size");await fs.writeFile(path.join(out,'world-shell.js'),shell);
 // A mirror needs no offline API fallback; remove old registrations/caches on upgrade.
 await fs.writeFile(path.join(out,'sw.js'),`// © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.\nself.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',event=>event.waitUntil((async()=>{await Promise.all((await caches.keys()).filter(k=>k.startsWith('astrift-offline-')).map(k=>caches.delete(k)));await self.clients.claim()})()));`);

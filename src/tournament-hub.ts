@@ -2,6 +2,7 @@
 import {DurableObject} from 'cloudflare:workers';
 import {sendTournamentPush,validSubscription} from './tournament-push';
 import {WarriorWeekly} from './warrior-weekly';
+import {isLeaderboardExcludedAccount} from './ancient-test-accounts';
 
 type EventRow={id:string;kind:string;name:string;description:string;details:string;status:string;created:number;started:number;finished:number};
 type Participant={account:string;name:string;lives:number;eliminated_at:number;place:number;claimed:number;disqualified:number};
@@ -53,7 +54,7 @@ export class TournamentHub extends DurableObject<Env>{
     const players=this.ctx.storage.sql.exec<{count:number}>('SELECT COUNT(*) AS count FROM participants WHERE event_id=?',row.id).one().count;
     const alive=this.ctx.storage.sql.exec<{count:number}>('SELECT COUNT(*) AS count FROM participants WHERE event_id=? AND lives>0',row.id).one().count;
     const mine=account?this.participant(row.id,account):undefined;
-    const ranking=this.ctx.storage.sql.exec<Participant>('SELECT account,name,lives,eliminated_at,place,claimed,disqualified FROM participants WHERE event_id=? AND disqualified=0 ORDER BY CASE WHEN lives>0 THEN 0 ELSE 1 END,lives DESC,eliminated_at DESC,name LIMIT 50',row.id).toArray().map(p=>({name:p.name,lives:p.lives,place:p.place,eliminatedAt:p.eliminated_at}));
+    const ranking=this.ctx.storage.sql.exec<Participant>('SELECT account,name,lives,eliminated_at,place,claimed,disqualified FROM participants WHERE event_id=? AND disqualified=0 ORDER BY CASE WHEN lives>0 THEN 0 ELSE 1 END,lives DESC,eliminated_at DESC,name LIMIT 100',row.id).toArray().filter(p=>!isLeaderboardExcludedAccount(p.account)).slice(0,50).map(p=>({name:p.name,lives:p.lives,place:p.place,eliminatedAt:p.eliminated_at}));
     return {id:row.id,kind:row.kind,name:row.name,description:row.description,details:row.details,status:row.status,created:row.created,started:row.started,finished:row.finished,players,alive,mine:mine?{lives:mine.lives,place:mine.place,claimed:!!mine.claimed,disqualified:!!mine.disqualified}:null,ranking,...(row.kind==='warriorWeekly'?{weekly:this.weekly.summary(row.id,account||'')}: {})};
   }
   list(account=''){

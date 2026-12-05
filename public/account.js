@@ -34,6 +34,8 @@ export function localSave(){const data={};for(const key of CLOUD_KEYS){const val
 function applyCloudSave(data,name){for(const key of CLOUD_KEYS){if(typeof data[key]==='string')localStorage.setItem(key,key==='astrift.onboarding.v2'?mergeTutorialProgress(localStorage.getItem(key)||undefined,data[key]):data[key]);else if(key!=='astrift.onboarding.v2')localStorage.removeItem(key)}localStorage.setItem('astrift.callsign',name)}
 export async function accountApi(path,body){
   assertClientAvailable();
+  if(window.__ASTRIFT_TEST_SERVER__&&path==='account/save')return {ok:true};
+  if(window.__ASTRIFT_TEST_SERVER__&&['account/season-claim'].includes(path))throw Error('测试服不能领取正式服奖励 / Unavailable on test server');
   if(!await accountPageLease())throw Error('此设备已有游戏页面打开，请先关闭另一个页面。 / Another game page is open on this device. Close it first.');
   const response=await diagnosticFetch(apiURL('/api/'+path),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,device,clientVersion}),cache:'no-store'});
   let result;try{result=await response.json()}catch{throw Error('服务器响应无效')}
