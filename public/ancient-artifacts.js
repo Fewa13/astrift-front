@@ -123,8 +123,10 @@ function artifactFragmentsReady(p, id) {
   const v = artifactFragmentProgress(p, id);
   return v.total > 0 && v.found === v.total;
 }
+const ARTIFACT_ACTIVE_COOLDOWNS = { hourglass: 20, elements: 30, void: 25, abyss: 30, crown: 35, divinity: 30, origin: 40 };
 export {
   ARTIFACTS,
+  ARTIFACT_ACTIVE_COOLDOWNS,
   ARTIFACT_CLUES,
   ARTIFACT_COMBAT,
   ARTIFACT_ROUTES,

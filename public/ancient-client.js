@@ -25,7 +25,7 @@ import {tutorialContext,tutorialEvent,openTutorialManager} from './smart-onboard
 import {buildAuthorityScene} from './ancient-authority-scene.js';
 import {createAuthorityTokens} from './ancient-authority-ui.js';
 import {previewArtifact} from './ancient-artifact-model.js';
-import {artifactFragmentPlan,artifactFragmentProgress,ARTIFACTS,ARTIFACT_TRACE_COUNT,ARTIFACT_CLUES,ARTIFACT_ROUTES,ARTIFACT_STAGES,artifactMastery,artifactMasteryRequirement,artifactRequirement,artifactClueFound,canStartArtifactTrial} from './ancient-artifacts.js';
+import {ARTIFACT_ACTIVE_COOLDOWNS,artifactFragmentPlan,artifactFragmentProgress,ARTIFACTS,ARTIFACT_TRACE_COUNT,ARTIFACT_CLUES,ARTIFACT_ROUTES,ARTIFACT_STAGES,artifactMastery,artifactMasteryRequirement,artifactRequirement,artifactClueFound,canStartArtifactTrial} from './ancient-artifacts.js';
 // © 2026 Felix — Astrift / ASTRIFT FRONT. All rights reserved.
 import {formatAncientNumber} from './ancient-number-format.js';
 import {createAncientSkinUI} from './ancient-skin-ui.js?v=20261111-skin-polish-1';
@@ -155,7 +155,7 @@ let renderFrameMs=16,touchControls=null,resetCameraTouch=()=>{},lastInputReady=f
 function gameplayInputReady(){return active&&!paused&&!mapLoadingWorld&&!mapWarming&&!!me&&me.hp>0&&accountSession()?.name?.toLowerCase()===me.name?.toLowerCase()&&graphicsReady&&worldReady&&worldConnection.isReady()&&socket?.readyState===1&&!screenLayout.editing&&!accountEmailUI.isOpen&&!document.hidden&&!window.__ASTRIFT_SCENE_SUSPENDED__&&!document.querySelector('.gameGuide[open],.communityEditor:not([hidden]),#astriftNetworkFailure:not([hidden])')&&!questUI.isOpen()&&!communityPlay.isOpen()&&!(mobileDevice&&innerHeight>innerWidth)}
 function resetGameplayInput(){touchControls?.reset();resetCameraTouch();touchSprint=false;stick={x:0,y:0};fire=aim=false;keys.clear();move.set(0,0,0);meleeBuffer.clear();swordLiftUntil=0;}
 let premiumInspectButton;
-function syncGameplayControls(){const allowed=gameplayInputReady();if(artifactActiveButton){artifactActiveButton.hidden=!allowed||!profile?.artifactEquipped;const left=Math.max(0,Math.ceil(((me?.skillRuntime?.cooldowns?.artifactActive||0)-combatNow())/1000));artifactActiveButton.textContent=left?String(left):'✦';}if(premiumInspectButton){const hidden=!allowed||!me?.skin?.startsWith('celestial-');if(premiumInspectButton.hidden!==hidden)premiumInspectButton.hidden=hidden;}artifactDiscoveryUI?.eligible(allowed);if(touchControls&&touchControls.root.hidden===allowed)touchControls.root.hidden=!allowed;if(!allowed)for(const id of ['ancientSkillHud','ancientQuickbar']){const hud=$(id);if(hud&&!hud.hidden)hud.hidden=true;}if(lastInputReady&&!allowed)resetGameplayInput();lastInputReady=allowed;}
+function syncGameplayControls(){const allowed=gameplayInputReady();if(artifactActiveButton){artifactActiveButton.hidden=!allowed||!profile?.artifactEquipped;const left=Math.max(0,Math.ceil(((me?.skillRuntime?.cooldowns?.['artifactActive:'+profile?.artifactEquipped]||0)-combatNow())/1000));artifactActiveButton.textContent=left?String(left):'✦';}if(premiumInspectButton){const hidden=!allowed||!me?.skin?.startsWith('celestial-');if(premiumInspectButton.hidden!==hidden)premiumInspectButton.hidden=hidden;}artifactDiscoveryUI?.eligible(allowed);if(touchControls&&touchControls.root.hidden===allowed)touchControls.root.hidden=!allowed;if(!allowed)for(const id of ['ancientSkillHud','ancientQuickbar']){const hud=$(id);if(hud&&!hud.hidden)hud.hidden=true;}if(lastInputReady&&!allowed)resetGameplayInput();lastInputReady=allowed;}
 
 const meleeBuffer=createMeleeBuffer(),moveCorrection=new THREE.Vector3(),panelMemory=createPanelMemory($('ancientPanel'));
 const monsters=new Map(),players=new Map(),keys=new Set(),effects=[],mobile=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let stick={x:0,y:0},touchSprint=false;
@@ -374,7 +374,7 @@ function drawPanel(){closeArtifactPreview?.();closeArtifactPreview=undefined;if(
    }
 
    if(id==='divinity'&&stage>=2)node('small',L('元素窃取传播，次元终结追加三斩，深渊化身释放侵蚀，时间静止扩大三米。','Siphon spreads, Execution adds three cuts, Avatar releases corruption, and Chronostasis expands by three meters.'),item);
-   if(stage&&window.__ASTRIFT_TEST_SERVER__)node('small',L('测试主动能力：右键 / 手游按钮 · 技能结束后冷却20秒','Test active: RMB / touch button · 20s cooldown after effect'),item);
+   if(stage&&window.__ASTRIFT_TEST_SERVER__)node('small',L('测试主动能力：右键 / 手游按钮 · 效果结束后冷却','Test active: RMB / touch button · Cooldown after effect: ')+ARTIFACT_ACTIVE_COOLDOWNS[id]+L('秒','s'),item);
    if(stage){const equipped=profile.artifactEquipped===id;button(equipped?L('卸下','Unequip'):L('装备','Equip'),()=>void action('equipArtifact',{id:equipped?'':id}),item);}
    if(artifactClueFound(profile,id)&&stage<4)button(L('进入挑战：','Enter challenge: ')+L(...ARTIFACT_CHALLENGES[id][stage]),async()=>{
     try{

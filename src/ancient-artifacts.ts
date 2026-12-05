@@ -108,3 +108,5 @@ export function artifactFragmentPlan(id:ArtifactId,stage:number){
 }
 export function artifactFragmentProgress(p:AncientProfile,id:ArtifactId){const stage=p.artifacts?.[id]?.stage||0,plan=artifactFragmentPlan(id,stage);return {found:plan.filter(v=>p.artifacts?.[id]?.fragments?.[v.key]).length,total:plan.length};}
 export function artifactFragmentsReady(p:AncientProfile,id:ArtifactId){const v=artifactFragmentProgress(p,id);return v.total>0&&v.found===v.total;}
+
+export const ARTIFACT_ACTIVE_COOLDOWNS:Record<ArtifactId,number>={hourglass:20,elements:30,void:25,abyss:30,crown:35,divinity:30,origin:40};
